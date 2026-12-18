@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e47b69a8eca1e8e49b036cc525007d45, type: 3}
+  m_Name: FlowFieldSettings
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Horde.FlowFieldSettings
+  center: {x: 0, y: 0, z: 0}
+  size: {x: 130, y: 130}
+  cellSize: 1
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4160
+  obstacleHeightBand: {x: 0.3, y: 1.6}
+  probeInset: 0.1
+  playerFieldInterval: 0.3
+  playerMoveThreshold: 0.75

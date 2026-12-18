@@ -781,6 +781,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &14809817
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 14809818}
+  m_Layer: 0
+  m_Name: Spawn_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &14809818
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 14809817}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 35, y: 0, z: -45}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1439236143}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &43124284
 GameObject:
   m_ObjectHideFlags: 0
@@ -865,6 +896,7 @@ Transform:
   m_Children:
   - {fileID: 1759821612}
   - {fileID: 424055486}
+  - {fileID: 674613042}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!43 &46023139
@@ -3382,7 +3414,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291618546
   m_fontColor: {r: 0.95, g: 0.9, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3395,7 +3427,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -9274,6 +9306,7 @@ GameObject:
   - component: {fileID: 508368171}
   - component: {fileID: 508368170}
   - component: {fileID: 508368169}
+  - component: {fileID: 508368173}
   m_Layer: 12
   m_Name: Gate
   m_TagString: Untagged
@@ -9592,6 +9625,22 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &508368173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 508368167}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 208cd3bed44c07d468adbaa538a8a046, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Combat::SonKandil.Combat.Health
+  maxHealth: 1500
+  resetOnEnable: 0
+  invulnerabilityAfterHit: 0
+  damageReportChannel: {fileID: 0}
 --- !u!1 &518865949
 GameObject:
   m_ObjectHideFlags: 0
@@ -9923,6 +9972,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &530331147
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 530331148}
+  m_Layer: 0
+  m_Name: Spawn_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &530331148
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 530331147}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -35, y: 0, z: -42}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1439236143}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &547843650
 GameObject:
   m_ObjectHideFlags: 0
@@ -11853,6 +11933,101 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 664226885}
   m_CullTransparentMesh: 1
+--- !u!1 &674613041
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 674613042}
+  - component: {fileID: 674613045}
+  - component: {fileID: 674613044}
+  - component: {fileID: 674613043}
+  m_Layer: 0
+  m_Name: AI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &674613042
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674613041}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 44772135}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &674613043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674613041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: defece91167078b4583bf6254b5932e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.DebugTools::SonKandil.DebugTools.HordeTestSpawner
+  horde: {fileID: 674613044}
+  prefab: {fileID: 7746421075195785666, guid: c887eb662b349c845b612f6dae4e7599, type: 3}
+  data: {fileID: 11400000, guid: d25ba58f33a07954196d52930db1fa70, type: 2}
+  spawnPoints:
+  - {fileID: 903899604}
+  - {fileID: 530331148}
+  - {fileID: 14809818}
+  spawnRadius: 4
+  spawnsPerSecond: 6
+  maxAlive: 120
+  spawnOnStart: 0
+--- !u!114 &674613044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674613041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10bf39d459d0088459219e9b9f663044, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Horde.HordeManager
+  flowFields: {fileID: 674613045}
+  pool: {fileID: 424055487}
+  player: {fileID: 679450719}
+  playerHealth: {fileID: 2848464874442295763}
+  siegeHealth: {fileID: 508368173}
+  playerReachableHeight: 1.5
+  groundHeight: 0
+  initialCapacity: 256
+--- !u!114 &674613045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674613041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b588ce1b5e322d44ac7afa86668795a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Horde.FlowFieldManager
+  settings: {fileID: 11400000, guid: bdc224f7deb4f28438c6eeeaa28a1957, type: 2}
+  siegeTarget: {fileID: 508368169}
+  player: {fileID: 679450719}
+  drawGizmos: 0
+  gizmoShowPlayerField: 0
+  gizmoStride: 2
 --- !u!43 &678227252
 Mesh:
   m_ObjectHideFlags: 0
@@ -12034,6 +12209,11 @@ Mesh:
 --- !u!1 &679450718 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6686625729561986786, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
+  m_PrefabInstance: {fileID: 2848464874442295761}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &679450719 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7288025633613760711, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
   m_PrefabInstance: {fileID: 2848464874442295761}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &687949316
@@ -18168,6 +18348,37 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &903899603
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 903899604}
+  m_Layer: 0
+  m_Name: Spawn_0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &903899604
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 903899603}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -50}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1439236143}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!43 &924391934
 Mesh:
   m_ObjectHideFlags: 0
@@ -19832,7 +20043,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 10
@@ -31152,6 +31363,40 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1439236142
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1439236143}
+  m_Layer: 0
+  m_Name: SpawnPoints
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1439236143
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1439236142}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 903899604}
+  - {fileID: 530331148}
+  - {fileID: 14809818}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1442680925
 GameObject:
   m_ObjectHideFlags: 0
@@ -45819,7 +46064,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291618546
   m_fontColor: {r: 0.95, g: 0.9, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -45832,7 +46077,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -46138,6 +46383,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2600219349336382810, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
   m_PrefabInstance: {fileID: 2848464874442295761}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2848464874442295763 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4021822964926429374, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
+  m_PrefabInstance: {fileID: 2848464874442295761}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 679450718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 208cd3bed44c07d468adbaa538a8a046, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Combat::SonKandil.Combat.Health
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -46150,3 +46406,4 @@ SceneRoots:
   - {fileID: 44772135}
   - {fileID: 205785396}
   - {fileID: 1034787239}
+  - {fileID: 1439236143}

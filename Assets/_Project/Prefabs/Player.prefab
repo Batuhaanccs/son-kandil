@@ -117,6 +117,7 @@ GameObject:
   - component: {fileID: 3162994022864492600}
   - component: {fileID: 3517149086130718204}
   - component: {fileID: 8595711007208988064}
+  - component: {fileID: 4021822964926429374}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -401,6 +402,22 @@ MonoBehaviour:
   ammoChannel: {fileID: 11400000, guid: e35f5c8ca8e966340b451c5dbbc0a243, type: 2}
   weaponChannel: {fileID: 11400000, guid: 73051841e13ce3046aefa014f32ebb64, type: 2}
   pitchVariation: {x: 0.94, y: 1.06}
+--- !u!114 &4021822964926429374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6686625729561986786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 208cd3bed44c07d468adbaa538a8a046, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Combat::SonKandil.Combat.Health
+  maxHealth: 100
+  resetOnEnable: 1
+  invulnerabilityAfterHit: 0.25
+  damageReportChannel: {fileID: 0}
 --- !u!1 &8554671742918901864
 GameObject:
   m_ObjectHideFlags: 0

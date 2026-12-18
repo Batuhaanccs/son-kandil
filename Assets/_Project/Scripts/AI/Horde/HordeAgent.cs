@@ -1,0 +1,97 @@
+using System;
+using SonKandil.Combat;
+using SonKandil.Core.Pooling;
+using UnityEngine;
+
+namespace SonKandil.AI.Horde
+{
+    /// <summary>
+    /// Data holder for one swarm creature. It has no Update of its own: <see cref="HordeManager"/>
+    /// moves every agent in a single loop, which is what keeps hundreds of them cheap.
+    /// </summary>
+    [RequireComponent(typeof(Health), typeof(PooledObject))]
+    public sealed class HordeAgent : MonoBehaviour
+    {
+        public enum AgentState { Moving, Attacking, Dying }
+
+        [SerializeField] private Renderer spriteRenderer;
+        [SerializeField] private Collider bodyCollider;
+
+        public event Action<HordeAgent, DamageInfo> Killed;
+
+        public EnemyData Data { get; private set; }
+        public Health Health { get; private set; }
+        public PooledObject Pooled { get; private set; }
+        public AgentState State { get; set; }
+        public Vector3 Velocity { get; set; }
+        public float Speed { get; private set; }
+        public bool ChasingPlayer { get; set; }
+        public float StateTimer { get; set; }
+        public float AttackCooldown { get; set; }
+        public bool AttackLanded { get; set; }
+        public float AnimTime { get; set; }
+        public float FlashTimer { get; set; }
+
+        private static readonly int FrameId = Shader.PropertyToID("_Frame");
+        private static readonly int FlashId = Shader.PropertyToID("_Flash");
+        private MaterialPropertyBlock _block;
+        private float _lastFrame = -1f, _lastFlash = -1f;
+
+        private void Awake()
+        {
+            Health = GetComponent<Health>();
+            Pooled = GetComponent<PooledObject>();
+            _block = new MaterialPropertyBlock();
+        }
+
+        private void OnEnable()
+        {
+            Health.Died += OnDied;
+            Health.Damaged += OnDamaged;
+        }
+
+        private void OnDisable()
+        {
+            Health.Died -= OnDied;
+            Health.Damaged -= OnDamaged;
+        }
+
+        public void Initialise(EnemyData data)
+        {
+            Data = data;
+            Health.SetMax(data.maxHealth);
+            Speed = data.moveSpeed * (1f + UnityEngine.Random.Range(-data.speedVariance, data.speedVariance));
+            State = AgentState.Moving;
+            Velocity = Vector3.zero;
+            ChasingPlayer = false;
+            StateTimer = 0f;
+            AttackCooldown = UnityEngine.Random.Range(0f, data.attackCooldown);
+            AnimTime = UnityEngine.Random.value;
+            FlashTimer = 0f;
+            if (bodyCollider != null) bodyCollider.enabled = true;
+            transform.localScale = Vector3.one;
+        }
+
+        private void OnDamaged(DamageInfo info) => FlashTimer = 0.08f;
+
+        private void OnDied(DamageInfo info)
+        {
+            State = AgentState.Dying;
+            StateTimer = 0f;
+            if (bodyCollider != null) bodyCollider.enabled = false;
+            Killed?.Invoke(this, info);
+        }
+
+        /// <summary>Pushes animation frame and hit flash to the GPU only when they change.</summary>
+        public void SetVisuals(float frame, float flash)
+        {
+            if (spriteRenderer == null || (frame == _lastFrame && flash == _lastFlash)) return;
+            _lastFrame = frame;
+            _lastFlash = flash;
+            spriteRenderer.GetPropertyBlock(_block);
+            _block.SetFloat(FrameId, frame);
+            _block.SetFloat(FlashId, flash);
+            spriteRenderer.SetPropertyBlock(_block);
+        }
+    }
+}

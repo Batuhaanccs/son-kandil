@@ -1,0 +1,218 @@
+using System;
+using System.Collections.Generic;
+using SonKandil.Combat;
+using SonKandil.Core.Pooling;
+using UnityEngine;
+
+namespace SonKandil.AI.Horde
+{
+    /// <summary>
+    /// Runs the whole swarm in one loop per frame:
+    /// target choice (gate or nearby player, with hysteresis) → flow-field direction →
+    /// separation from neighbours (spatial hash) → acceleration → wall sliding on the grid →
+    /// melee attack with wind-up → death fade and return to pool.
+    /// No NavMeshAgent and no per-agent Update, so hundreds of agents stay cheap.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class HordeManager : MonoBehaviour
+    {
+        [SerializeField] private FlowFieldManager flowFields;
+        [SerializeField] private PrefabPool pool;
+        [Header("Targets")]
+        [SerializeField] private Transform player;
+        [SerializeField] private Health playerHealth;
+        [Tooltip("Health of the current siege target (the gate).")]
+        [SerializeField] private Health siegeHealth;
+        [Tooltip("Max height difference for the player to count as reachable on the ground (m).")]
+        [SerializeField, Min(0)] private float playerReachableHeight = 1.5f;
+        [SerializeField] private float groundHeight;
+        [SerializeField, Min(16)] private int initialCapacity = 256;
+
+        public event Action<HordeAgent, DamageInfo> AgentKilled;
+
+        public int AliveCount { get; private set; }
+        public IReadOnlyList<HordeAgent> Agents => _agents;
+
+        private readonly List<HordeAgent> _agents = new();
+        private AgentSpatialHash _hash;
+        private Collider _siegeCollider;
+
+        private void Start()
+        {
+            _hash = new AgentSpatialHash(flowFields.Grid, initialCapacity);
+            _siegeCollider = flowFields.SiegeTarget;
+        }
+
+        public HordeAgent Spawn(HordeAgent prefab, EnemyData data, Vector3 position)
+        {
+            position.y = groundHeight;
+            HordeAgent agent = pool.Spawn(prefab, position, Quaternion.identity);
+            if (agent == null) return null;
+            agent.Initialise(data);
+            agent.Killed += OnAgentKilled;
+            _agents.Add(agent);
+            AliveCount++;
+            return agent;
+        }
+
+        /// <summary>Called when the gate falls: the swarm switches to a new target.</summary>
+        public void SetSiegeTarget(Health health, Collider targetCollider)
+        {
+            siegeHealth = health;
+            _siegeCollider = targetCollider;
+            flowFields.SetSiegeTarget(targetCollider);
+        }
+
+        private void OnAgentKilled(HordeAgent agent, DamageInfo info)
+        {
+            AliveCount--;
+            AgentKilled?.Invoke(agent, info);
+        }
+
+        private void Update()
+        {
+            if (_agents.Count == 0) return;
+            float dt = Time.deltaTime;
+
+            _hash.Clear();
+            for (int i = 0; i < _agents.Count; i++) _hash.Insert(_agents[i].transform.position);
+
+            bool playerAlive = playerHealth == null || playerHealth.IsAlive;
+            Vector3 playerPos = player != null ? player.position : Vector3.zero;
+            bool playerOnGround = player != null && Mathf.Abs(playerPos.y - groundHeight) <= playerReachableHeight;
+            bool siegeAlive = siegeHealth != null && siegeHealth.IsAlive;
+
+            for (int i = _agents.Count - 1; i >= 0; i--)
+            {
+                HordeAgent a = _agents[i];
+                if (a.State == HordeAgent.AgentState.Dying)
+                {
+                    if (UpdateDying(a, dt)) Remove(i);
+                    continue;
+                }
+
+                Vector3 pos = a.transform.position;
+                EnemyData data = a.Data;
+
+                // --- Target choice with hysteresis
+                float playerDist2 = (playerPos - pos).sqrMagnitude;
+                if (a.ChasingPlayer)
+                    a.ChasingPlayer = playerAlive && playerOnGround && playerDist2 < data.loseAggroRadius * data.loseAggroRadius;
+                else
+                    a.ChasingPlayer = playerAlive && playerOnGround && playerDist2 < data.aggroRadius * data.aggroRadius;
+                if (!siegeAlive && playerAlive && playerOnGround) a.ChasingPlayer = true;
+
+                IDamageable target = a.ChasingPlayer ? playerHealth : siegeAlive ? siegeHealth : null;
+                Vector3 targetPoint = a.ChasingPlayer ? playerPos
+                    // Bounds, not Collider.ClosestPoint: the latter is unsupported on concave mesh
+                    // colliders (ProBuilder geometry) and logs a warning per call.
+                    : _siegeCollider != null ? _siegeCollider.ClosestPointOnBounds(pos) : pos;
+                Vector3 toTarget = targetPoint - pos;
+                toTarget.y = 0f;
+                float distToTarget = toTarget.magnitude;
+
+                a.AttackCooldown -= dt;
+                a.FlashTimer = Mathf.Max(0f, a.FlashTimer - dt);
+
+                // --- Attack
+                if (a.State == HordeAgent.AgentState.Attacking)
+                {
+                    a.StateTimer += dt;
+                    if (!a.AttackLanded && a.StateTimer >= data.attackWindup)
+                    {
+                        a.AttackLanded = true;
+                        if (target != null && target.CanTakeDamage && distToTarget <= data.attackRange * 1.3f)
+                            target.TakeDamage(new DamageInfo(data.attackDamage, DamageType.Melee, targetPoint,
+                                toTarget.normalized, a.gameObject));
+                    }
+                    if (a.StateTimer >= data.attackWindup + 0.2f) a.State = HordeAgent.AgentState.Moving;
+                    a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.zero, data.acceleration * dt);
+                }
+                else if (target != null && distToTarget <= data.attackRange)
+                {
+                    if (a.AttackCooldown <= 0f)
+                    {
+                        a.State = HordeAgent.AgentState.Attacking;
+                        a.StateTimer = 0f;
+                        a.AttackLanded = false;
+                        a.AttackCooldown = data.attackCooldown;
+                    }
+                    a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.zero, data.acceleration * dt);
+                }
+                else
+                {
+                    // --- Steering: flow field + separation
+                    FlowField field = a.ChasingPlayer ? flowFields.PlayerField : flowFields.SiegeField;
+                    Vector3 flow = field.DirectionAt(pos);
+                    if (flow == Vector3.zero && distToTarget > 0.01f) flow = toTarget / distToTarget; // at goal cell
+                    Vector3 separation = _hash.Separation(i, data.radius * 2f) * data.separationStrength;
+                    Vector3 desired = flow * a.Speed + separation;
+                    a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.ClampMagnitude(desired, a.Speed * 1.3f), data.acceleration * dt);
+                }
+
+                // --- Move with wall sliding against blocked grid cells
+                Vector3 next = pos + a.Velocity * dt;
+                if (!IsWalkable(next))
+                {
+                    Vector3 slideX = new Vector3(next.x, pos.y, pos.z);
+                    Vector3 slideZ = new Vector3(pos.x, pos.y, next.z);
+                    if (IsWalkable(slideX)) next = slideX;
+                    else if (IsWalkable(slideZ)) next = slideZ;
+                    else next = pos;
+                }
+                next.y = groundHeight;
+                a.transform.position = next;
+
+                // --- Animation
+                a.AnimTime += dt;
+                int[] frames = a.State == HordeAgent.AgentState.Attacking ? data.attackFrames : data.walkFrames;
+                float fps = a.State == HordeAgent.AgentState.Attacking
+                    ? frames.Length / Mathf.Max(0.05f, data.attackWindup + 0.2f)
+                    : data.walkFps * Mathf.Clamp01(a.Velocity.magnitude / Mathf.Max(0.01f, a.Speed));
+                if (a.State == HordeAgent.AgentState.Attacking) a.AnimTime = a.StateTimer;
+                a.SetVisuals(PickFrame(frames, a.AnimTime, fps), a.FlashTimer > 0f ? 1f : 0f);
+            }
+        }
+
+        private bool UpdateDying(HordeAgent a, float dt)
+        {
+            a.StateTimer += dt;
+            float t = a.StateTimer / a.Data.deathDuration;
+            a.SetVisuals(PickFrame(a.Data.deathFrames, t, a.Data.deathFrames.Length, loop: false), Mathf.Clamp01(1f - t * 4f));
+            // Sink into the ground at the end of the death animation.
+            if (t > 0.6f) a.transform.position += Vector3.down * (dt * 1.5f);
+            return t >= 1f;
+        }
+
+        private void Remove(int index)
+        {
+            HordeAgent a = _agents[index];
+            a.Killed -= OnAgentKilled;
+            int last = _agents.Count - 1;
+            _agents[index] = _agents[last];
+            _agents.RemoveAt(last);
+            a.Pooled.Release();
+        }
+
+        /// <summary>Instantly removes every agent (restart, debug).</summary>
+        public void DespawnAll()
+        {
+            for (int i = _agents.Count - 1; i >= 0; i--) Remove(i);
+            AliveCount = 0;
+        }
+
+        private bool IsWalkable(Vector3 position)
+        {
+            int cell = flowFields.Grid.WorldToIndex(position);
+            return cell >= 0 && flowFields.Grid.IsWalkable(cell);
+        }
+
+        private static float PickFrame(int[] frames, float time, float fps, bool loop = true)
+        {
+            if (frames == null || frames.Length == 0) return 0f;
+            int f = Mathf.FloorToInt(time * fps);
+            f = loop ? f % frames.Length : Mathf.Min(f, frames.Length - 1);
+            return frames[Mathf.Max(0, f)];
+        }
+    }
+}

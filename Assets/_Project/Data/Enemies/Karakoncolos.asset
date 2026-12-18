@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c04f15691ff91584bb84b69a76aacbb6, type: 3}
+  m_Name: Karakoncolos
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Horde.EnemyData
+  displayName: Karakoncolos
+  maxHealth: 40
+  moveSpeed: 3.2
+  speedVariance: 0.15
+  acceleration: 14
+  radius: 0.35
+  separationStrength: 2.5
+  aggroRadius: 9
+  loseAggroRadius: 14
+  attackDamage: 6
+  attackRange: 1.1
+  attackCooldown: 1.1
+  attackWindup: 0.25
+  xpReward: 5
+  goldReward: 1
+  deathDuration: 0.6
+  walkFps: 8
+  walkFrames: 00000000010000000200000003000000
+  attackFrames: 0400000005000000
+  deathFrames: 0600000007000000
