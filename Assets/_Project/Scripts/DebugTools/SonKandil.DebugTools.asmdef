@@ -1,0 +1,14 @@
+{
+    "name": "SonKandil.DebugTools",
+    "rootNamespace": "SonKandil.DebugTools",
+    "references": ["SonKandil.Core","SonKandil.AI"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

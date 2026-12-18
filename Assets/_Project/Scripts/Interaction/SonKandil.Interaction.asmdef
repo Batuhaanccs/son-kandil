@@ -1,0 +1,14 @@
+{
+    "name": "SonKandil.Interaction",
+    "rootNamespace": "SonKandil.Interaction",
+    "references": ["SonKandil.Core","SonKandil.Combat"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
