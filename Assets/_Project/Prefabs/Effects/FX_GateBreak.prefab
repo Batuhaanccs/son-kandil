@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 7655725091035989545}
   - component: {fileID: 8894762490456302493}
   - component: {fileID: 6050259062050409814}
-  - component: {fileID: 5714824168100077874}
   m_Layer: 0
   m_Name: Splinters
   m_TagString: Untagged
@@ -4895,18 +4894,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
---- !u!114 &5714824168100077874
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2583288458046544916}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39805915cfcc6594ca32d8d387235c09, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Pooling.PooledObject
 --- !u!1 &4974557417736870347
 GameObject:
   m_ObjectHideFlags: 0
