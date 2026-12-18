@@ -137,6 +137,40 @@ crashlytics-build.properties
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
+# ---- Son Kandil ekleri ----
+# İşletim sistemi çöpleri
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# IDE ve editör ayarları (kişisel)
+.idea/
+.vscode/
+*.swp
+*~
+
+# Unity yan çıktıları
+/[Pp]rofiler[Cc]aptures/
+*.data.meta.tmp
+/[Aa]ssets/[Ss]creenshots/
+/[Aa]ssets/[Ss]creenshots.meta
+/[Cc]rash[Rr]eports/
+*.dmp
+/[Bb]uild[Rr]eports/
+
+# Gameplay videosu ve ham kayıtlar repoya girmez (teslimde ayrı yüklenir)
+*.mp4
+*.mov
+*.mkv
+
+# Arşivler
+*.zip
+*.7z
+*.rar
+
 # Kişisel planlama ve yapay zekâ talimat dosyaları (repoya gitmez)
 /_batuhan/
 /CLAUDE.md
