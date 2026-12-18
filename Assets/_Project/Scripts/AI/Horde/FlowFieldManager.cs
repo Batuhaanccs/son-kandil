@@ -60,18 +60,11 @@ namespace SonKandil.AI.Horde
             Vector3 origin = settings.center - new Vector3(w * settings.cellSize, 0f, h * settings.cellSize) * 0.5f;
             Grid = new GridDefinition(origin, settings.cellSize, w, h);
 
-            float half = settings.cellSize * (0.5f - settings.probeInset);
-            float bandHalf = (settings.obstacleHeightBand.y - settings.obstacleHeightBand.x) * 0.5f;
-            var extents = new Vector3(half, bandHalf, half);
-            float bandCenter = settings.center.y + (settings.obstacleHeightBand.x + settings.obstacleHeightBand.y) * 0.5f;
-
+            bool backfaces = Physics.queriesHitBackfaces;
+            Physics.queriesHitBackfaces = true;
             for (int i = 0; i < Grid.CellCount; i++)
-            {
-                Vector3 c = Grid.CellCenter(i);
-                c.y = bandCenter;
-                bool blocked = Physics.CheckBox(c, extents, Quaternion.identity, settings.obstacleMask, QueryTriggerInteraction.Ignore);
-                if (blocked) Grid.SetCell(i, false);
-            }
+                if (IsCellBlocked(i)) Grid.SetCell(i, false);
+            Physics.queriesHitBackfaces = backfaces;
         }
 
         /// <summary>Change what the swarm besieges (gate, then the kandil once the gate falls).</summary>
@@ -84,11 +77,8 @@ namespace SonKandil.AI.Horde
         /// <summary>Re-sample a region after level geometry changed (gate destroyed, barricade built).</summary>
         public void RefreshArea(Bounds area, bool walkableOverride = false)
         {
-            float half = settings.cellSize * (0.5f - settings.probeInset);
-            float bandHalf = (settings.obstacleHeightBand.y - settings.obstacleHeightBand.x) * 0.5f;
-            var extents = new Vector3(half, bandHalf, half);
-            float bandCenter = settings.center.y + (settings.obstacleHeightBand.x + settings.obstacleHeightBand.y) * 0.5f;
-
+            bool backfaces = Physics.queriesHitBackfaces;
+            Physics.queriesHitBackfaces = true;
             Vector2Int min = Grid.WorldToCoord(area.min), max = Grid.WorldToCoord(area.max);
             for (int y = min.y; y <= max.y; y++)
             for (int x = min.x; x <= max.x; x++)
@@ -96,13 +86,35 @@ namespace SonKandil.AI.Horde
                 var c = new Vector2Int(x, y);
                 if (!Grid.InBounds(c)) continue;
                 int i = Grid.ToIndex(c);
-                Vector3 p = Grid.CellCenter(i);
-                p.y = bandCenter;
-                bool blocked = !walkableOverride &&
-                               Physics.CheckBox(p, extents, Quaternion.identity, settings.obstacleMask, QueryTriggerInteraction.Ignore);
-                Grid.SetCell(i, !blocked);
+                Grid.SetCell(i, walkableOverride || !IsCellBlocked(i));
             }
+            Physics.queriesHitBackfaces = backfaces;
         }
+
+        /// <summary>
+        /// A cell is blocked if level geometry overlaps its obstacle band, OR if the cell lies inside
+        /// a solid. The second test matters for thick concave MeshColliders (ProBuilder walls): an overlap
+        /// query only tests their triangles, so a probe fully inside a 2 m wall touches none and reads as
+        /// free. A ray cast upwards from the band bottom with backfaces enabled hits the wall's top face
+        /// from inside (normal pointing up) when the cell is inside; under a roof it hits the underside
+        /// (normal pointing down) and the cell stays walkable. Caller enables queriesHitBackfaces.
+        /// </summary>
+        private bool IsCellBlocked(int cell)
+        {
+            float half = settings.cellSize * (0.5f - settings.probeInset);
+            float bandHalf = (settings.obstacleHeightBand.y - settings.obstacleHeightBand.x) * 0.5f;
+            Vector3 c = Grid.CellCenter(cell);
+            c.y = settings.center.y + (settings.obstacleHeightBand.x + settings.obstacleHeightBand.y) * 0.5f;
+            if (Physics.CheckBox(c, new Vector3(half, bandHalf, half), Quaternion.identity, settings.obstacleMask, QueryTriggerInteraction.Ignore))
+                return true;
+
+            Vector3 from = c;
+            from.y = settings.center.y + settings.obstacleHeightBand.x;
+            return Physics.Raycast(from, Vector3.up, out RaycastHit hit, InsideProbeHeight, settings.obstacleMask, QueryTriggerInteraction.Ignore)
+                   && hit.normal.y > 0.5f;
+        }
+
+        private const float InsideProbeHeight = 50f;
 
         private void RebuildSiegeField()
         {

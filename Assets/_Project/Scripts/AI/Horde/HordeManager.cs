@@ -110,12 +110,15 @@ namespace SonKandil.AI.Horde
                 EnemyData data = a.Data;
 
                 // --- Target choice with hysteresis
+                // Chase only a player the swarm can actually walk to: straight-line distance alone would
+                // pull agents outside a closed wall towards a player standing just behind it.
                 float playerDist2 = (playerPos - pos).sqrMagnitude;
+                bool playerReachable = flowFields.PlayerField.CostAt(pos) < FlowField.Unreachable;
                 if (a.ChasingPlayer)
-                    a.ChasingPlayer = playerAlive && playerOnGround && playerDist2 < data.loseAggroRadius * data.loseAggroRadius;
+                    a.ChasingPlayer = playerAlive && playerOnGround && playerReachable && playerDist2 < data.loseAggroRadius * data.loseAggroRadius;
                 else
-                    a.ChasingPlayer = playerAlive && playerOnGround && playerDist2 < data.aggroRadius * data.aggroRadius;
-                if (!siegeAlive && playerAlive && playerOnGround) a.ChasingPlayer = true;
+                    a.ChasingPlayer = playerAlive && playerOnGround && playerReachable && playerDist2 < data.aggroRadius * data.aggroRadius;
+                if (!siegeAlive && playerAlive && playerOnGround && playerReachable) a.ChasingPlayer = true;
 
                 IDamageable target = a.ChasingPlayer ? playerHealth : siegeAlive ? siegeHealth : null;
                 Vector3 targetPoint = a.ChasingPlayer ? playerPos
