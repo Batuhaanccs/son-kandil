@@ -51,10 +51,22 @@ namespace SonKandil.AI.Agents.Gulyabani
 
         [Header("Attack")]
         [Min(0)] public float attackDamage = 22f;
+        [Tooltip("Hit radius: the leap hurts the player if it passes this close.")]
         [Min(0.1f)] public float attackRange = 1.9f;
+        [Tooltip("Starts the leap from this far (needs a clear sight of the player).")]
+        [Min(1)] public float lungeRange = 5.5f;
+        [Tooltip("Longest leap (m). It lands a little past where the player stood at take-off.")]
+        [Min(1)] public float lungeMaxDistance = 6.5f;
+        [Min(0.05f)] public float leapDuration = 0.35f;
+        [Min(0)] public float leapHeight = 1.1f;
+        [Tooltip("Crouch before the leap: the telegraph the player reacts to.")]
         [Min(0)] public float attackWindup = 0.45f;
-        [Min(0)] public float attackRecover = 0.35f;
-        [Min(0)] public float attackCooldown = 1.2f;
+        [Tooltip("Stays down after landing: the window to shoot back.")]
+        [Min(0)] public float attackRecover = 0.6f;
+        [Tooltip("Between leaps it backs off to this distance from the player.")]
+        [Min(1)] public float backOffDistance = 4.5f;
+        [Tooltip("Seconds after landing (and standing up) before it can leap again.")]
+        [Min(0)] public float attackCooldown = 1.5f;
 
         [Header("Flee and return")]
         [Tooltip("Flees over the wall below this fraction of health (once per visit).")]

@@ -19,12 +19,34 @@ namespace SonKandil.AI.Agents
         private float _time;
         private float _flashTimer;
         private float _lastFrame = -1f, _lastFlash = -1f;
+        private Vector3 _restPosition, _restScale;
 
         /// <summary>Multiplier on fps for looping clips (set from movement speed).</summary>
         public float SpeedFactor { get; set; } = 1f;
         public bool Finished => !_loop && _frames != null && _time * _fps >= _frames.Length;
 
-        private void Awake() => _block = new MaterialPropertyBlock();
+        private void Awake()
+        {
+            _block = new MaterialPropertyBlock();
+            if (spriteRenderer != null)
+            {
+                _restPosition = spriteRenderer.transform.localPosition;
+                _restScale = spriteRenderer.transform.localScale;
+            }
+        }
+
+        /// <summary>
+        /// Body language without new frames: lift the sprite (jump arc) and squash it (crouch &lt; 1,
+        /// stretch &gt; 1). Call with (0, 1) to reset.
+        /// </summary>
+        public void SetPose(float height, float squash)
+        {
+            if (spriteRenderer == null) return;
+            Transform t = spriteRenderer.transform;
+            // The quad is centred on its pivot: shift it so the feet stay on the ground when squashed.
+            t.localPosition = _restPosition + Vector3.up * (height - _restPosition.y * (1f - squash));
+            t.localScale = new Vector3(_restScale.x / Mathf.Sqrt(squash), _restScale.y * squash, _restScale.z);
+        }
 
         public void Play(int[] frames, float fps, bool loop, bool restart = true)
         {
