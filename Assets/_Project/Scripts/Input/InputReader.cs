@@ -1,0 +1,127 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace SonKandil.Input
+{
+    /// <summary>
+    /// The single bridge between the Input System and gameplay. Gameplay code reads values
+    /// (Move, Look) or subscribes to C# events (JumpPressed, ...) and never touches devices or
+    /// action names directly, so bindings can change without touching gameplay code.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Son Kandil/Input/Input Reader", fileName = "InputReader")]
+    public sealed class InputReader : ScriptableObject, SonKandilControls.IPlayerActions
+    {
+        public event Action JumpPressed;
+        public event Action JumpReleased;
+        public event Action AttackPressed;
+        public event Action AttackReleased;
+        public event Action AltFirePressed;
+        public event Action AltFireReleased;
+        public event Action ReloadPressed;
+        public event Action InteractPressed;
+        public event Action ThrowPressed;
+        public event Action PausePressed;
+        public event Action DebugTogglePressed;
+        /// <summary>Zero-based weapon slot selected with the number keys.</summary>
+        public event Action<int> WeaponSlotPressed;
+        /// <summary>+1 for next weapon, -1 for previous.</summary>
+        public event Action<int> WeaponCyclePressed;
+
+        public Vector2 Move { get; private set; }
+        public Vector2 Look { get; private set; }
+        /// <summary>True when Look came from a pointer (per-frame delta) rather than a stick (rate).</summary>
+        public bool LookIsDelta { get; private set; }
+        public bool SprintHeld { get; private set; }
+        public bool CrouchHeld { get; private set; }
+        public bool JumpHeld { get; private set; }
+        public bool AttackHeld { get; private set; }
+        public bool AltFireHeld { get; private set; }
+
+        private SonKandilControls _controls;
+
+        private void OnEnable()
+        {
+            if (_controls != null) return;
+            _controls = new SonKandilControls();
+            _controls.Player.SetCallbacks(this);
+        }
+
+        private void OnDisable()
+        {
+            _controls?.Disable();
+        }
+
+        /// <summary>Gameplay: every player action is live.</summary>
+        public void EnableGameplay()
+        {
+            OnEnable();
+            _controls.Player.Enable();
+        }
+
+        /// <summary>Menus: gameplay actions are off, only Pause stays live so Escape can close the menu.</summary>
+        public void EnableMenuOnly()
+        {
+            OnEnable();
+            _controls.Player.Disable();
+            ResetHeldState();
+            _controls.Player.Pause.Enable();
+        }
+
+        public void DisableAll()
+        {
+            _controls?.Disable();
+            ResetHeldState();
+        }
+
+        private void ResetHeldState()
+        {
+            Move = Vector2.zero;
+            Look = Vector2.zero;
+            SprintHeld = CrouchHeld = JumpHeld = AttackHeld = AltFireHeld = false;
+        }
+
+        // ---- IPlayerActions --------------------------------------------------------------
+
+        public void OnMove(InputAction.CallbackContext context) => Move = context.ReadValue<Vector2>();
+
+        public void OnLook(InputAction.CallbackContext context)
+        {
+            Look = context.ReadValue<Vector2>();
+            LookIsDelta = context.control?.device is Pointer;
+        }
+
+        public void OnSprint(InputAction.CallbackContext context) => SprintHeld = context.ReadValueAsButton();
+
+        public void OnCrouch(InputAction.CallbackContext context) => CrouchHeld = context.ReadValueAsButton();
+
+        public void OnJump(InputAction.CallbackContext context)
+        {
+            if (context.started) { JumpHeld = true; JumpPressed?.Invoke(); }
+            else if (context.canceled) { JumpHeld = false; JumpReleased?.Invoke(); }
+        }
+
+        public void OnAttack(InputAction.CallbackContext context)
+        {
+            if (context.started) { AttackHeld = true; AttackPressed?.Invoke(); }
+            else if (context.canceled) { AttackHeld = false; AttackReleased?.Invoke(); }
+        }
+
+        public void OnAltFire(InputAction.CallbackContext context)
+        {
+            if (context.started) { AltFireHeld = true; AltFirePressed?.Invoke(); }
+            else if (context.canceled) { AltFireHeld = false; AltFireReleased?.Invoke(); }
+        }
+
+        public void OnInteract(InputAction.CallbackContext context) { if (context.performed) InteractPressed?.Invoke(); }
+        public void OnReload(InputAction.CallbackContext context) { if (context.performed) ReloadPressed?.Invoke(); }
+        public void OnThrow(InputAction.CallbackContext context) { if (context.performed) ThrowPressed?.Invoke(); }
+        public void OnPause(InputAction.CallbackContext context) { if (context.performed) PausePressed?.Invoke(); }
+        public void OnToggleDebug(InputAction.CallbackContext context) { if (context.performed) DebugTogglePressed?.Invoke(); }
+        public void OnPrevious(InputAction.CallbackContext context) { if (context.performed) WeaponCyclePressed?.Invoke(-1); }
+        public void OnNext(InputAction.CallbackContext context) { if (context.performed) WeaponCyclePressed?.Invoke(1); }
+        public void OnWeapon1(InputAction.CallbackContext context) { if (context.performed) WeaponSlotPressed?.Invoke(0); }
+        public void OnWeapon2(InputAction.CallbackContext context) { if (context.performed) WeaponSlotPressed?.Invoke(1); }
+        public void OnWeapon3(InputAction.CallbackContext context) { if (context.performed) WeaponSlotPressed?.Invoke(2); }
+    }
+}

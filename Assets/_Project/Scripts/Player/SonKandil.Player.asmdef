@@ -1,7 +1,7 @@
 {
     "name": "SonKandil.Player",
     "rootNamespace": "SonKandil.Player",
-    "references": ["SonKandil.Core","SonKandil.Combat","Unity.InputSystem","Unity.Cinemachine"],
+    "references": ["SonKandil.Core","SonKandil.Combat","SonKandil.Input","Unity.InputSystem","Unity.Cinemachine"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
