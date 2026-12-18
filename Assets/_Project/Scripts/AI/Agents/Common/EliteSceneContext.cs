@@ -12,11 +12,16 @@ namespace SonKandil.AI.Agents
     {
         [Tooltip("Outside the walls, at the foot of a climbing link.")]
         public Transform[] entryPoints;
+        [Tooltip("Hiding spots outside where hunters appear and wait (graveyard, ruins). Empty = entry points.")]
+        public Transform[] lurkPoints;
         [Tooltip("Inside the caravanserai: courtyard and wall walk.")]
         public Transform[] patrolPoints;
         public TransformAnchor player;
 
         public Transform RandomEntry() => entryPoints.Length > 0 ? entryPoints[Random.Range(0, entryPoints.Length)] : transform;
+
+        public Transform RandomLurk() =>
+            lurkPoints != null && lurkPoints.Length > 0 ? lurkPoints[Random.Range(0, lurkPoints.Length)] : RandomEntry();
 
         public Transform NearestEntry(Vector3 from)
         {
@@ -33,6 +38,7 @@ namespace SonKandil.AI.Agents
         private void OnDrawGizmos()
         {
             Draw(entryPoints, new Color(1f, 0.4f, 0.2f));
+            Draw(lurkPoints, new Color(0.6f, 0.3f, 0.9f));
             Draw(patrolPoints, new Color(0.4f, 0.8f, 1f));
         }
 

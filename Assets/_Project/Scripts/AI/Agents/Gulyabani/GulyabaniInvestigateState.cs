@@ -36,7 +36,7 @@ namespace SonKandil.AI.Agents.Gulyabani
             if (!_looking) return;
             Brain.transform.Rotate(0f, 120f * dt, 0f);
             _lookTimer -= dt;
-            if (_lookTimer <= 0f) Brain.Machine.ChangeState(Brain.Patrol);
+            if (_lookTimer <= 0f) Brain.Machine.ChangeState(Brain.Stalk); // back to hunting
         }
     }
 }

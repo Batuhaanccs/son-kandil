@@ -8,6 +8,8 @@ namespace SonKandil.AI.Agents.Gulyabani
     {
         [Header("Body")]
         [Min(1)] public float maxHealth = 260f;
+        [Tooltip("Gold for killing it (paid at dawn).")]
+        [Min(0)] public int goldReward = 15;
 
         [Header("Speeds (m/s)")]
         [Min(0)] public float patrolSpeed = 1.6f;
@@ -27,6 +29,19 @@ namespace SonKandil.AI.Agents.Gulyabani
         [Tooltip("Multiplier on every noise's radius.")]
         [Min(0)] public float hearingSensitivity = 1f;
         [Range(0, 1)] public float heardSuspicion = 0.6f;
+
+        [Header("Hunt (stalking the player)")]
+        [Min(0)] public float stalkSpeed = 3.2f;
+        [Tooltip("Pounces (starts the chase) once this close while out of the player's view.")]
+        [Min(1)] public float pounceDistance = 7f;
+        [Tooltip("Pounces at this range even in plain view (the player walked into it).")]
+        [Min(0.5f)] public float cornerDistance = 3f;
+        [Tooltip("Half angle of the player's view it avoids walking into (degrees).")]
+        [Range(10, 180)] public float playerViewHalfAngle = 70f;
+        [Tooltip("When in view, it circles to this angle from the player's facing instead (degrees).")]
+        [Range(60, 180)] public float flankAngle = 110f;
+        [Tooltip("Distance from the player of that circling point: wide, so it stays out of reach and sight.")]
+        [Min(1)] public float flankDistance = 12f;
 
         [Header("Patrol / Investigate")]
         [Min(0)] public float patrolWaitTime = 2f;

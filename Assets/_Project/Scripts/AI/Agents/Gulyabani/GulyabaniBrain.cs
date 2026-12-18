@@ -7,8 +7,9 @@ using UnityEngine;
 namespace SonKandil.AI.Agents.Gulyabani
 {
     /// <summary>
-    /// The Gulyabani: a hunter that climbs over the wall, patrols inside, investigates noises, chases
-    /// and strikes the player, and flees back over the wall when badly hurt, returning later.
+    /// The Gulyabani: a hunter that lurks in the graveyard or the ruins, then stalks the player wherever
+    /// they are (round the outside, or over the wall), getting behind them before it pounces. It
+    /// investigates noises, chases and strikes, and flees over the wall when badly hurt, returning later.
     /// Sense → think → act: senses feed <see cref="Awareness"/>, global rules pick urgent transitions
     /// (flee, alert), the current state does the rest. Every value comes from <see cref="GulyabaniData"/>.
     /// </summary>
@@ -24,6 +25,7 @@ namespace SonKandil.AI.Agents.Gulyabani
         public GulyabaniData Data => data;
         public NavAgentMotor Motor { get; private set; }
         public Health Health { get; private set; }
+        public int GoldReward => data.goldReward;
         public BillboardSpriteAnimator Sprite => spriteAnimator;
         public Awareness Awareness { get; } = new();
         public EliteSceneContext Context { get; private set; }
@@ -32,6 +34,7 @@ namespace SonKandil.AI.Agents.Gulyabani
         public bool FledThisVisit { get; set; }
         public float NextAttackTime { get; set; }
 
+        public GulyabaniStalkState Stalk { get; private set; }
         public GulyabaniPatrolState Patrol { get; private set; }
         public GulyabaniInvestigateState Investigate { get; private set; }
         public GulyabaniChaseState Chase { get; private set; }
@@ -50,6 +53,7 @@ namespace SonKandil.AI.Agents.Gulyabani
         {
             Motor = GetComponent<NavAgentMotor>();
             Health = GetComponent<Health>();
+            Stalk = new GulyabaniStalkState(this);
             Patrol = new GulyabaniPatrolState(this);
             Investigate = new GulyabaniInvestigateState(this);
             Chase = new GulyabaniChaseState(this);
@@ -88,16 +92,16 @@ namespace SonKandil.AI.Agents.Gulyabani
             EnterFromOutside();
         }
 
-        /// <summary>Appear at a random entry point outside and head in (the path climbs the wall).</summary>
+        /// <summary>Appear at a lurking spot outside (graveyard, ruins) and start the hunt.</summary>
         public void EnterFromOutside()
         {
-            Transform entry = Context.RandomEntry();
+            Transform entry = Context.RandomLurk();
             Motor.Warp(entry.position);
             FledThisVisit = false;
             Awareness.Reset();
             spriteAnimator.SetVisible(true);
             if (bodyCollider != null) bodyCollider.enabled = true;
-            Machine.ChangeState(Patrol);
+            Machine.ChangeState(Stalk);
         }
 
         public void BurnAtDawn()
@@ -156,13 +160,14 @@ namespace SonKandil.AI.Agents.Gulyabani
             // Being shot gives away the shooter's position.
             Vector3 from = info.Source != null ? info.Source.transform.position : transform.position - info.Direction * 5f;
             Awareness.Alert(from);
-            if (Machine.IsIn(Patrol) || Machine.IsIn(Investigate)) Machine.ChangeState(Chase);
+            if (Machine.IsIn(Patrol) || Machine.IsIn(Investigate) || Machine.IsIn(Stalk)) Machine.ChangeState(Chase);
         }
 
         private void OnStuck()
         {
             // Never stand still against geometry: the current state picks a fresh goal.
             if (Machine.IsIn(Patrol)) Patrol.PickNext();
+            else if (Machine.IsIn(Stalk)) Stalk.Enter(); // pick a fresh flank side and repath
             else if (Machine.IsIn(Investigate)) Machine.ChangeState(Patrol);
         }
 
