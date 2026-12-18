@@ -15,10 +15,12 @@ namespace SonKandil.Combat
 
         private float _remaining;
         private float _lightIntensity;
+        private Vector3 _baseScale = Vector3.one;
 
         private void Awake()
         {
             if (flashLight != null) _lightIntensity = flashLight.intensity;
+            if (flashRenderer != null) _baseScale = flashRenderer.transform.localScale;
             SetVisible(false);
         }
 
@@ -29,7 +31,7 @@ namespace SonKandil.Combat
             {
                 Transform t = flashRenderer.transform;
                 t.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
-                t.localScale = Vector3.one * Random.Range(scaleRange.x, scaleRange.y);
+                t.localScale = _baseScale * Random.Range(scaleRange.x, scaleRange.y);
             }
             SetVisible(true);
         }
