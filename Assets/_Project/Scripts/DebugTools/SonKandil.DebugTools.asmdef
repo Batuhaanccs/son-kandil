@@ -5,7 +5,8 @@
         "SonKandil.Core",
         "SonKandil.Combat",
         "SonKandil.AI",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "SonKandil.Input"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

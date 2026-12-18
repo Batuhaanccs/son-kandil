@@ -23,6 +23,7 @@ namespace SonKandil.AI.Agents.Gulyabani
         [SerializeField] private Collider bodyCollider;
 
         public GulyabaniData Data => data;
+        public VisionSensor Vision => vision;
         public NavAgentMotor Motor { get; private set; }
         public Health Health { get; private set; }
         public int GoldReward => data.goldReward;
@@ -64,6 +65,7 @@ namespace SonKandil.AI.Agents.Gulyabani
 
         private void OnEnable()
         {
+            EliteRegistry.Add(this);
             Health.Damaged += OnDamaged;
             Health.Died += OnDied;
             if (hearing != null) hearing.Heard += OnHeard;
@@ -72,6 +74,7 @@ namespace SonKandil.AI.Agents.Gulyabani
 
         private void OnDisable()
         {
+            EliteRegistry.Remove(this);
             Health.Damaged -= OnDamaged;
             Health.Died -= OnDied;
             if (hearing != null) hearing.Heard -= OnHeard;

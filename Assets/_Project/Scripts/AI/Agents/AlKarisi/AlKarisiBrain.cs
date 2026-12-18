@@ -68,12 +68,14 @@ namespace SonKandil.AI.Agents.AlKarisi
 
         private void OnEnable()
         {
+            EliteRegistry.Add(this);
             Health.Damaged += OnDamaged;
             Health.Died += OnDied;
         }
 
         private void OnDisable()
         {
+            EliteRegistry.Remove(this);
             Health.Damaged -= OnDamaged;
             Health.Died -= OnDied;
         }
