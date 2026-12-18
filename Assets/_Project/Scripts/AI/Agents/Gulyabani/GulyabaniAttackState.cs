@@ -13,6 +13,7 @@ namespace SonKandil.AI.Agents.Gulyabani
     {
         private enum Phase { Crouch, Leap, Land }
         private const float LandShort = 1.1f;
+        private const float MaxHeightDifference = 1.8f;
 
         private Phase _phase;
         private float _timer;
@@ -61,6 +62,7 @@ namespace SonKandil.AI.Agents.Gulyabani
             // Land just short of the player: overlapping bodies would shove the player's controller away.
             _leapDistance = Mathf.Clamp(to.magnitude - LandShort, 0f, Data.lungeMaxDistance);
             _travelled = 0f;
+            if (!Motor.Agent.isActiveAndEnabled || !Motor.Agent.isOnNavMesh) { Brain.Machine.ChangeState(Brain.Chase); return; }
             Motor.Agent.ResetPath();
             Brain.Sprite.Play(Data.strikeFrames, 1f, loop: true);
             SetPhase(Phase.Leap);
@@ -78,8 +80,10 @@ namespace SonKandil.AI.Agents.Gulyabani
             Transform player = Brain.Player;
             if (!_hit && player != null)
             {
-                Vector3 d = player.position - Brain.transform.position; d.y = 0f;
-                if (d.sqrMagnitude <= Data.attackRange * Data.attackRange && player.TryGetComponent(out IDamageable target) && target.CanTakeDamage)
+                Vector3 d = player.position - Brain.transform.position;
+                bool sameLevel = Mathf.Abs(d.y) < MaxHeightDifference; // not through a floor: player up on the wall walk
+                d.y = 0f;
+                if (sameLevel && d.sqrMagnitude <= Data.attackRange * Data.attackRange && player.TryGetComponent(out IDamageable target) && target.CanTakeDamage)
                 {
                     _hit = true;
                     target.TakeDamage(new DamageInfo(Data.attackDamage, DamageType.Melee, player.position + Vector3.up, _leapDir, Brain.gameObject));

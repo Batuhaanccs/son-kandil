@@ -73,6 +73,7 @@ namespace SonKandil.AI.Horde
             Speed = data.moveSpeed * (1f + UnityEngine.Random.Range(-data.speedVariance, data.speedVariance));
             State = AgentState.Moving;
             Velocity = Vector3.zero;
+            MovedSpeed = 0f;
             ChasingPlayer = false;
             HasAttackSlot = false;
             AttackingPlayer = false;
