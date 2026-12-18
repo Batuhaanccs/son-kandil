@@ -37,6 +37,7 @@ namespace SonKandil.Input
         public bool JumpHeld { get; private set; }
         public bool AttackHeld { get; private set; }
         public bool AltFireHeld { get; private set; }
+        public bool InteractHeld { get; private set; }
 
         private SonKandilControls _controls;
 
@@ -78,7 +79,7 @@ namespace SonKandil.Input
         {
             Move = Vector2.zero;
             Look = Vector2.zero;
-            SprintHeld = CrouchHeld = JumpHeld = AttackHeld = AltFireHeld = false;
+            SprintHeld = CrouchHeld = JumpHeld = AttackHeld = AltFireHeld = InteractHeld = false;
         }
 
         // ---- IPlayerActions --------------------------------------------------------------
@@ -113,7 +114,11 @@ namespace SonKandil.Input
             else if (context.canceled) { AltFireHeld = false; AltFireReleased?.Invoke(); }
         }
 
-        public void OnInteract(InputAction.CallbackContext context) { if (context.performed) InteractPressed?.Invoke(); }
+        public void OnInteract(InputAction.CallbackContext context)
+        {
+            if (context.performed) { InteractHeld = true; InteractPressed?.Invoke(); }
+            else if (context.canceled) InteractHeld = false;
+        }
         public void OnReload(InputAction.CallbackContext context) { if (context.performed) ReloadPressed?.Invoke(); }
         public void OnThrow(InputAction.CallbackContext context) { if (context.performed) ThrowPressed?.Invoke(); }
         public void OnPause(InputAction.CallbackContext context) { if (context.performed) PausePressed?.Invoke(); }

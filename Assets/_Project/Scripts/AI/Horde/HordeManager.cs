@@ -238,6 +238,18 @@ namespace SonKandil.AI.Horde
             a.Pooled.Release();
         }
 
+        /// <summary>Kills every living agent with the given damage type; they play their death animation.</summary>
+        public void KillAll(DamageType type)
+        {
+            for (int i = _agents.Count - 1; i >= 0; i--)
+            {
+                HordeAgent a = _agents[i];
+                if (a.State == HordeAgent.AgentState.Dying) continue;
+                Vector3 p = a.transform.position;
+                a.Health.TakeDamage(new DamageInfo(a.Health.Current, type, p, Vector3.up, gameObject));
+            }
+        }
+
         /// <summary>Instantly removes every agent (restart, debug).</summary>
         public void DespawnAll()
         {

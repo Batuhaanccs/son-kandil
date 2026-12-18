@@ -5,6 +5,8 @@ namespace SonKandil.Combat
         Bullet,
         Explosion,
         Melee,
-        Fire
+        Fire,
+        /// <summary>Dawn burns the remaining swarm. Not a player kill (no rewards).</summary>
+        Sunlight
     }
 }

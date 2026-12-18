@@ -1,7 +1,15 @@
 {
     "name": "SonKandil.UI",
     "rootNamespace": "SonKandil.UI",
-    "references": ["SonKandil.Core","SonKandil.Combat","SonKandil.Waves","SonKandil.Economy","UnityEngine.UI","Unity.TextMeshPro"],
+    "references": [
+        "SonKandil.Core",
+        "SonKandil.Combat",
+        "SonKandil.Waves",
+        "SonKandil.Economy",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "SonKandil.Interaction"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -1,0 +1,157 @@
+using System.Collections.Generic;
+using SonKandil.AI.Horde;
+using SonKandil.Combat;
+using SonKandil.Core.Events;
+using SonKandil.Core.GameFlow;
+using UnityEngine;
+
+namespace SonKandil.Waves
+{
+    /// <summary>
+    /// Runs a night while the game is in the Night state: spawns the night's groups on a schedule
+    /// (scaled by the kandil level), counts down to dawn, and ends the night either at dawn (the
+    /// remaining swarm burns) or early when everything is dead (bonus gold for the time left).
+    /// It never changes the game state itself: it raises "night completed" / "run won".
+    /// </summary>
+    public sealed class NightDirector : MonoBehaviour
+    {
+        [SerializeField] private RunData run;
+        [SerializeField] private Kandil kandil;
+        [SerializeField] private HordeManager horde;
+        [SerializeField] private Transform[] spawnPoints;
+        [SerializeField, Min(0)] private float spawnRadius = 4f;
+
+        [Header("Channels")]
+        [SerializeField] private GameStateEventChannel stateChannel;
+        [SerializeField] private VoidEventChannel nightCompleted;
+        [SerializeField] private VoidEventChannel runWon;
+        [SerializeField] private NightResultEventChannel nightResult;
+        [SerializeField] private NightProgressEventChannel nightProgress;
+
+        private struct ScheduledSpawn
+        {
+            public float Time;
+            public int Group;
+        }
+
+        private readonly List<ScheduledSpawn> _schedule = new();
+        private NightData _night;
+        private RunData.KandilLevel _level;
+        private int _nightIndex;
+        private int _nextSpawn;
+        private float _elapsed;
+        private int _kills;
+        private bool _running;
+        private NightProgress _lastProgress;
+
+        public bool Running => _running;
+        public float SecondsLeft => _night != null ? Mathf.Max(0f, _night.duration - _elapsed) : 0f;
+
+        private void OnEnable()
+        {
+            stateChannel.Raised += OnStateChanged;
+            horde.AgentKilled += OnAgentKilled;
+        }
+
+        private void OnDisable()
+        {
+            stateChannel.Raised -= OnStateChanged;
+            horde.AgentKilled -= OnAgentKilled;
+        }
+
+        private void OnStateChanged(GameStateChange change)
+        {
+            if (change.Paused || change.Previous == change.Current) return;
+            if (change.Current == GameState.Night) BeginNight(change.NightIndex);
+            else _running = false; // Lose, Win, etc.: stop spawning, leave the swarm as it is
+        }
+
+        private void BeginNight(int index)
+        {
+            if (run == null || run.nights.Length == 0) { Debug.LogError("NightDirector: RunData has no nights.", this); return; }
+            _nightIndex = Mathf.Clamp(index, 0, run.nights.Length - 1);
+            _night = run.nights[_nightIndex];
+            _level = run.GetLevel(kandil != null ? kandil.SelectedLevel : run.defaultKandilLevel);
+            _elapsed = 0f;
+            _kills = 0;
+            _nextSpawn = 0;
+            BuildSchedule();
+            _running = true;
+            _lastProgress = default;
+            PublishProgress();
+        }
+
+        /// <summary>Every enemy gets a spawn time up front; Update just walks the sorted list.</summary>
+        private void BuildSchedule()
+        {
+            _schedule.Clear();
+            for (int g = 0; g < _night.groups.Length; g++)
+            {
+                NightData.SpawnGroup group = _night.groups[g];
+                int count = Mathf.RoundToInt(group.count * _level.enemyMultiplier);
+                for (int k = 0; k < count; k++)
+                {
+                    float t = group.startTime + (count > 1 ? group.spreadDuration * k / (count - 1) : 0f);
+                    _schedule.Add(new ScheduledSpawn { Time = t, Group = g });
+                }
+            }
+            _schedule.Sort((a, b) => a.Time.CompareTo(b.Time));
+        }
+
+        private void Update()
+        {
+            if (!_running) return;
+            _elapsed += Time.deltaTime;
+
+            while (_nextSpawn < _schedule.Count && _schedule[_nextSpawn].Time <= _elapsed)
+            {
+                SpawnOne(_night.groups[_schedule[_nextSpawn].Group]);
+                _nextSpawn++;
+            }
+
+            bool allSpawned = _nextSpawn >= _schedule.Count;
+            if (_elapsed >= _night.duration) EndNight(early: false);
+            else if (allSpawned && horde.AliveCount == 0) EndNight(early: true);
+            else PublishProgress();
+        }
+
+        private void SpawnOne(in NightData.SpawnGroup group)
+        {
+            if (spawnPoints.Length == 0 || group.prefab == null || group.enemy == null) return;
+            int index = group.spawnPoints != null && group.spawnPoints.Length > 0
+                ? group.spawnPoints[Random.Range(0, group.spawnPoints.Length)]
+                : Random.Range(0, spawnPoints.Length);
+            Transform p = spawnPoints[Mathf.Clamp(index, 0, spawnPoints.Length - 1)];
+            Vector2 offset = Random.insideUnitCircle * spawnRadius;
+            horde.Spawn(group.prefab, group.enemy, p.position + new Vector3(offset.x, 0f, offset.y));
+        }
+
+        private void OnAgentKilled(HordeAgent agent, DamageInfo info)
+        {
+            if (_running && info.Type != DamageType.Sunlight) _kills++;
+        }
+
+        private void EndNight(bool early)
+        {
+            _running = false;
+            float secondsLeft = SecondsLeft;
+            if (!early) horde.KillAll(DamageType.Sunlight); // dawn: the rest of the swarm burns
+
+            int baseGold = Mathf.RoundToInt(_night.baseGold * _level.rewardMultiplier);
+            int bonus = early ? Mathf.RoundToInt(secondsLeft * _night.earlyFinishGoldPerSecond * _level.rewardMultiplier) : 0;
+            nightResult.Raise(new NightResult(_nightIndex, _level.displayName, _kills, early, secondsLeft, baseGold, bonus));
+
+            bool last = _nightIndex >= run.nights.Length - 1;
+            if (last) runWon.Raise();
+            else nightCompleted.Raise();
+        }
+
+        private void PublishProgress()
+        {
+            var p = new NightProgress(_nightIndex, run.nights.Length, Mathf.CeilToInt(SecondsLeft), horde.AliveCount, _schedule.Count - _nextSpawn);
+            if (p.SameAs(_lastProgress)) return;
+            _lastProgress = p;
+            if (nightProgress != null) nightProgress.Raise(p);
+        }
+    }
+}

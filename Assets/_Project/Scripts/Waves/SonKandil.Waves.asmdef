@@ -1,7 +1,12 @@
 {
     "name": "SonKandil.Waves",
     "rootNamespace": "SonKandil.Waves",
-    "references": ["SonKandil.Core","SonKandil.Combat","SonKandil.AI"],
+    "references": [
+        "SonKandil.Core",
+        "SonKandil.Combat",
+        "SonKandil.AI",
+        "SonKandil.Interaction"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
