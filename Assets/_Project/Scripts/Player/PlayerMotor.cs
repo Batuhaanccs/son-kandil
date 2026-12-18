@@ -39,6 +39,12 @@ namespace SonKandil.Player
         private Vector3 _groundNormal = Vector3.up;
         private bool _onSteepSlope;
         private readonly Collider[] _overlapBuffer = new Collider[4];
+        private Vector3 _forcedVelocity;
+        private float _forcedUntil;
+        private bool _forcedActive;
+
+        /// <summary>True while a forced move (dash) overrides the player's steering.</summary>
+        public bool IsForcedMoving => Time.time < _forcedUntil;
 
         private void Awake()
         {
@@ -138,6 +144,19 @@ namespace SonKandil.Player
 
         private void UpdateHorizontal(float dt)
         {
+            if (IsForcedMoving)
+            {
+                _horizontalVelocity = _forcedVelocity;
+                IsSprinting = false;
+                return;
+            }
+            if (_forcedActive)
+            {
+                // Forced move over: drop to walking speed so a dash stops where it should instead of sliding on.
+                _forcedActive = false;
+                _horizontalVelocity = Vector3.ClampMagnitude(_horizontalVelocity, settings.walkSpeed);
+            }
+
             Vector2 move = Vector2.ClampMagnitude(input.Move, 1f);
             IsSprinting = input.SprintHeld && move.y > 0.1f && !IsCrouching && IsGrounded;
 
@@ -198,6 +217,17 @@ namespace SonKandil.Player
             }
 
             return horizontal + Vector3.up * _verticalVelocity;
+        }
+
+        /// <summary>
+        /// Moves horizontally at exactly this velocity for the given time, ignoring input (dash).
+        /// Collisions still apply; afterwards the speed drops to walking and normal control resumes.
+        /// </summary>
+        public void ForceMove(Vector3 velocity, float seconds)
+        {
+            _forcedVelocity = new Vector3(velocity.x, 0f, velocity.z);
+            _forcedUntil = Time.time + seconds;
+            _forcedActive = true;
         }
 
         /// <summary>Instant velocity change from outside (explosion knockback, jump pads).</summary>
