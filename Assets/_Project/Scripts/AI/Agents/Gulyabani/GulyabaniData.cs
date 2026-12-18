@@ -1,0 +1,60 @@
+using UnityEngine;
+
+namespace SonKandil.AI.Agents.Gulyabani
+{
+    /// <summary>Every tunable value of the Gulyabani, in one asset.</summary>
+    [CreateAssetMenu(menuName = "Son Kandil/Enemies/Gulyabani Data", fileName = "GulyabaniData")]
+    public sealed class GulyabaniData : ScriptableObject
+    {
+        [Header("Body")]
+        [Min(1)] public float maxHealth = 260f;
+
+        [Header("Speeds (m/s)")]
+        [Min(0)] public float patrolSpeed = 1.6f;
+        [Min(0)] public float investigateSpeed = 2.6f;
+        [Min(0)] public float chaseSpeed = 4.6f;
+        [Min(0)] public float fleeSpeed = 5.2f;
+
+        [Header("Sight")]
+        [Min(0)] public float visionRange = 20f;
+        [Range(10, 360)] public float fieldOfView = 120f;
+        [Tooltip("Suspicion gained per second when the player is seen up close (less when far).")]
+        [Min(0)] public float sightGainPerSecond = 2.5f;
+        [Min(0)] public float suspicionDecayPerSecond = 0.12f;
+        [Range(0, 1)] public float suspiciousThreshold = 0.3f;
+
+        [Header("Hearing")]
+        [Tooltip("Multiplier on every noise's radius.")]
+        [Min(0)] public float hearingSensitivity = 1f;
+        [Range(0, 1)] public float heardSuspicion = 0.6f;
+
+        [Header("Patrol / Investigate")]
+        [Min(0)] public float patrolWaitTime = 2f;
+        [Min(0)] public float investigateLookTime = 3f;
+        [Tooltip("Seconds without seeing the player before a chase becomes a search.")]
+        [Min(0)] public float loseTargetTime = 3f;
+
+        [Header("Attack")]
+        [Min(0)] public float attackDamage = 22f;
+        [Min(0.1f)] public float attackRange = 1.9f;
+        [Min(0)] public float attackWindup = 0.45f;
+        [Min(0)] public float attackRecover = 0.35f;
+        [Min(0)] public float attackCooldown = 1.2f;
+
+        [Header("Flee and return")]
+        [Tooltip("Flees over the wall below this fraction of health (once per visit).")]
+        [Range(0, 1)] public float fleeHealthFraction = 0.35f;
+        [Tooltip("Seconds hidden outside before climbing back in.")]
+        [Min(0)] public float returnDelay = 20f;
+        [Tooltip("Health restored (fraction of max) while away.")]
+        [Range(0, 1)] public float healWhileAway = 0.5f;
+
+        [Header("Animation (atlas frames)")]
+        [Min(0)] public float walkFps = 6f;
+        public int[] walkFrames = { 0, 1, 2, 3 };
+        public int[] windupFrames = { 4 };
+        public int[] strikeFrames = { 5 };
+        public int[] deathFrames = { 6, 7 };
+        [Min(0.05f)] public float deathDuration = 0.8f;
+    }
+}

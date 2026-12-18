@@ -20,6 +20,18 @@ namespace SonKandil.Waves
 
         public SpawnGroup[] groups = Array.Empty<SpawnGroup>();
 
+        [Tooltip("Elite enemies (NavMesh agents) that join this night, in time order. Not scaled by the kandil.")]
+        public EliteSpawn[] elites = Array.Empty<EliteSpawn>();
+
+        [Serializable]
+        public struct EliteSpawn
+        {
+            [Tooltip("Prefab with an IEliteAgent component (e.g. Gulyabani).")]
+            public GameObject prefab;
+            [Tooltip("Seconds after nightfall.")]
+            [Min(0)] public float time;
+        }
+
         [Serializable]
         public struct SpawnGroup
         {
@@ -45,6 +57,9 @@ namespace SonKandil.Waves
 
         private void OnValidate()
         {
+            foreach (EliteSpawn e in elites)
+                if (e.prefab != null && e.prefab.GetComponent<SonKandil.AI.Agents.IEliteAgent>() == null)
+                    Debug.LogWarning($"{name}: elite prefab {e.prefab.name} has no IEliteAgent component.", this);
             foreach (SpawnGroup g in groups)
                 if (g.startTime + g.spreadDuration > duration)
                     Debug.LogWarning($"{name}: a group still spawns after dawn ({g.startTime + g.spreadDuration:0}s > {duration:0}s).", this);

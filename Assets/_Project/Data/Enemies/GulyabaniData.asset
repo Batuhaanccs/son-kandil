@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b78f542172106c74d95f27b36f6aa72c, type: 3}
+  m_Name: GulyabaniData
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Gulyabani.GulyabaniData
+  maxHealth: 260
+  patrolSpeed: 1.6
+  investigateSpeed: 2.6
+  chaseSpeed: 4.6
+  fleeSpeed: 5.2
+  visionRange: 20
+  fieldOfView: 120
+  sightGainPerSecond: 2.5
+  suspicionDecayPerSecond: 0.12
+  suspiciousThreshold: 0.3
+  hearingSensitivity: 1
+  heardSuspicion: 0.6
+  patrolWaitTime: 2
+  investigateLookTime: 3
+  loseTargetTime: 3
+  attackDamage: 22
+  attackRange: 1.9
+  attackWindup: 0.45
+  attackRecover: 0.35
+  attackCooldown: 1.2
+  fleeHealthFraction: 0.35
+  returnDelay: 20
+  healWhileAway: 0.5
+  walkFps: 6
+  walkFrames: 00000000010000000200000003000000
+  windupFrames: 04000000
+  strikeFrames: 05000000
+  deathFrames: 0600000007000000
+  deathDuration: 0.8

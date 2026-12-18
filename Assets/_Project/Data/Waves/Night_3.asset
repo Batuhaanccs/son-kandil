@@ -29,3 +29,6 @@ MonoBehaviour:
     startTime: 60
     spreadDuration: 45
     spawnPoints: 
+  elites:
+  - prefab: {fileID: 4572299119928288091, guid: 62f9e1a2689ebd043949b678ae09e022, type: 3}
+    time: 30

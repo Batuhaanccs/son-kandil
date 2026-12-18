@@ -29,3 +29,4 @@ MonoBehaviour:
     startTime: 50
     spreadDuration: 25
     spawnPoints: 
+  elites: []

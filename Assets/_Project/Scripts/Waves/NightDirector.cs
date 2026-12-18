@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SonKandil.AI.Agents;
 using SonKandil.AI.Horde;
 using SonKandil.Combat;
 using SonKandil.Core.Events;
@@ -20,6 +21,8 @@ namespace SonKandil.Waves
         [SerializeField] private HordeManager horde;
         [SerializeField] private Transform[] spawnPoints;
         [SerializeField, Min(0)] private float spawnRadius = 4f;
+        [Tooltip("Entry/patrol points and player anchor handed to elite enemies.")]
+        [SerializeField] private EliteSceneContext eliteContext;
 
         [Header("Channels")]
         [SerializeField] private GameStateEventChannel stateChannel;
@@ -35,6 +38,8 @@ namespace SonKandil.Waves
         }
 
         private readonly List<ScheduledSpawn> _schedule = new();
+        private readonly List<IEliteAgent> _elites = new();
+        private int _nextElite;
         private NightData _night;
         private RunData.KandilLevel _level;
         private int _nightIndex;
@@ -45,6 +50,7 @@ namespace SonKandil.Waves
         private NightProgress _lastProgress;
 
         public bool Running => _running;
+        public IReadOnlyList<IEliteAgent> Elites => _elites;
         public float SecondsLeft => _night != null ? Mathf.Max(0f, _night.duration - _elapsed) : 0f;
 
         private void OnEnable()
@@ -75,6 +81,8 @@ namespace SonKandil.Waves
             _elapsed = 0f;
             _kills = 0;
             _nextSpawn = 0;
+            _nextElite = 0;
+            _elites.Clear();
             BuildSchedule();
             _running = true;
             _lastProgress = default;
@@ -109,9 +117,12 @@ namespace SonKandil.Waves
                 _nextSpawn++;
             }
 
-            bool allSpawned = _nextSpawn >= _schedule.Count;
+            while (_nextElite < _night.elites.Length && _night.elites[_nextElite].time <= _elapsed)
+                SpawnElite(_night.elites[_nextElite++]);
+
+            bool allSpawned = _nextSpawn >= _schedule.Count && _nextElite >= _night.elites.Length;
             if (_elapsed >= _night.duration) EndNight(early: false);
-            else if (allSpawned && horde.AliveCount == 0) EndNight(early: true);
+            else if (allSpawned && horde.AliveCount == 0 && AliveElites() == 0) EndNight(early: true);
             else PublishProgress();
         }
 
@@ -126,6 +137,28 @@ namespace SonKandil.Waves
             horde.Spawn(group.prefab, group.enemy, p.position + new Vector3(offset.x, 0f, offset.y));
         }
 
+        private void SpawnElite(in NightData.EliteSpawn spawn)
+        {
+            if (spawn.prefab == null || eliteContext == null) return;
+            GameObject go = Instantiate(spawn.prefab, eliteContext.RandomEntry().position, Quaternion.identity);
+            if (!go.TryGetComponent(out IEliteAgent elite)) { Destroy(go); return; }
+            elite.Health.Died += OnEliteDied;
+            elite.Initialise(eliteContext);
+            _elites.Add(elite);
+        }
+
+        private void OnEliteDied(DamageInfo info)
+        {
+            if (_running && info.Type != DamageType.Sunlight) _kills++;
+        }
+
+        private int AliveElites()
+        {
+            int n = 0;
+            foreach (IEliteAgent e in _elites) if (e.Health != null && e.Health.IsAlive) n++;
+            return n;
+        }
+
         private void OnAgentKilled(HordeAgent agent, DamageInfo info)
         {
             if (_running && info.Type != DamageType.Sunlight) _kills++;
@@ -135,7 +168,12 @@ namespace SonKandil.Waves
         {
             _running = false;
             float secondsLeft = SecondsLeft;
-            if (!early) horde.KillAll(DamageType.Sunlight); // dawn: the rest of the swarm burns
+            if (!early)
+            {
+                horde.KillAll(DamageType.Sunlight); // dawn: the rest of the swarm burns
+                foreach (IEliteAgent e in _elites) if (e.Health != null && e.Health.IsAlive) e.BurnAtDawn();
+            }
+            foreach (IEliteAgent e in _elites) if (e.Health != null) e.Health.Died -= OnEliteDied;
 
             int baseGold = Mathf.RoundToInt(_night.baseGold * _level.rewardMultiplier);
             int bonus = early ? Mathf.RoundToInt(secondsLeft * _night.earlyFinishGoldPerSecond * _level.rewardMultiplier) : 0;
@@ -148,7 +186,8 @@ namespace SonKandil.Waves
 
         private void PublishProgress()
         {
-            var p = new NightProgress(_nightIndex, run.nights.Length, Mathf.CeilToInt(SecondsLeft), horde.AliveCount, _schedule.Count - _nextSpawn);
+            var p = new NightProgress(_nightIndex, run.nights.Length, Mathf.CeilToInt(SecondsLeft), horde.AliveCount + AliveElites(),
+                _schedule.Count - _nextSpawn + _night.elites.Length - _nextElite);
             if (p.SameAs(_lastProgress)) return;
             _lastProgress = p;
             if (nightProgress != null) nightProgress.Raise(p);
