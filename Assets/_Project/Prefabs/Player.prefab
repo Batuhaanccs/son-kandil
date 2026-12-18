@@ -1,5 +1,106 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3745932772309225252
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5970980273989951306}
+  - component: {fileID: 2483479436530678118}
+  m_Layer: 13
+  m_Name: ViewmodelPivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5970980273989951306
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3745932772309225252}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2600219349336382810}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2483479436530678118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3745932772309225252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 962e54ac5abf5824085cd3777c6fc6ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Player::SonKandil.Player.WeaponViewmodel
+  motor: {fileID: 4311325879058347206}
+  input: {fileID: 11400000, guid: a0681ca1a65985c49832850af8ccd4b7, type: 2}
+  viewmodelLayer: Viewmodel
+  swayPerMousePixel: 0.0012
+  swayPerStick: 0.03
+  maxSway: 0.05
+  swayRotation: 40
+  swaySmoothing: 10
+  bobAmplitude: {x: 0.018, y: 0.012}
+  bobFrequency: 11
+  kickReturnSpeed: 14
+  kickTiltPerMetre: 120
+  reloadDip: 0.2
+  reloadTilt: 35
+  equipDrop: 0.35
+  reloadCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.2
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.8
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &6686625729561986786
 GameObject:
   m_ObjectHideFlags: 0
@@ -14,6 +115,8 @@ GameObject:
   - component: {fileID: 4624748374095441741}
   - component: {fileID: 3534796043935355429}
   - component: {fileID: 3162994022864492600}
+  - component: {fileID: 3517149086130718204}
+  - component: {fileID: 8595711007208988064}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -79,7 +182,7 @@ MonoBehaviour:
   cameraRoot: {fileID: 2600219349336382810}
   groundMask:
     serializedVersion: 2
-    m_Bits: 4294965115
+    m_Bits: 6003
 --- !u!114 &4624748374095441741
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -173,6 +276,131 @@ MonoBehaviour:
   landingShakePerMs: 0.04
   shakeFalloffDistance: 30
   maxShake: 2.5
+--- !u!82 &3517149086130718204
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6686625729561986786}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &8595711007208988064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6686625729561986786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de24804fa2ba1f64780fd0b1036988c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Player::SonKandil.Player.PlayerWeaponController
+  input: {fileID: 11400000, guid: a0681ca1a65985c49832850af8ccd4b7, type: 2}
+  loadout:
+  - {fileID: 11400000, guid: fc2080c5fe3033d42b1bd7ba6ea0048d, type: 2}
+  - {fileID: 11400000, guid: 054682f33f3021e4eb2da615a1387ffb, type: 2}
+  - {fileID: 11400000, guid: 5496863e69f66ef48aa706b0c1b7c91b, type: 2}
+  aimOrigin: {fileID: 2600219349336382810}
+  look: {fileID: 4624748374095441741}
+  motor: {fileID: 4311325879058347206}
+  viewmodel: {fileID: 2483479436530678118}
+  effectPool: {fileID: 0}
+  audioSource: {fileID: 3517149086130718204}
+  screenShakeChannel: {fileID: 11400000, guid: 24588ef76ca01e04584ab2d326d5f76a, type: 2}
+  noiseChannel: {fileID: 11400000, guid: 0b89ab9f8c34e8b4db92d4e079d868c0, type: 2}
+  ammoChannel: {fileID: 11400000, guid: e35f5c8ca8e966340b451c5dbbc0a243, type: 2}
+  weaponChannel: {fileID: 11400000, guid: 73051841e13ce3046aefa014f32ebb64, type: 2}
+  pitchVariation: {x: 0.94, y: 1.06}
 --- !u!1 &8554671742918901864
 GameObject:
   m_ObjectHideFlags: 0
@@ -201,6 +429,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 1.68, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5970980273989951306}
   m_Father: {fileID: 7288025633613760711}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

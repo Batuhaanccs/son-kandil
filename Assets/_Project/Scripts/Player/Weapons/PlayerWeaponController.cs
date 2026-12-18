@@ -1,0 +1,256 @@
+using SonKandil.Combat;
+using SonKandil.Core.Events;
+using SonKandil.Core.Noise;
+using SonKandil.Core.Pooling;
+using SonKandil.Input;
+using UnityEngine;
+
+namespace SonKandil.Player
+{
+    /// <summary>
+    /// Turns input into shots for the player's loadout: fire rate, semi/auto trigger, magazine
+    /// and reserve ammo, reload, weapon switching, spread that grows with movement, and the
+    /// feedback for each shot (recoil, kick, shake, flash, tracer, impact, sound, AI noise).
+    /// Damage itself is resolved by <see cref="HitscanResolver"/>, shared with allied guards.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class PlayerWeaponController : MonoBehaviour
+    {
+        private sealed class Slot
+        {
+            public WeaponData Data;
+            public int Magazine;
+            public int Reserve;
+        }
+
+        [SerializeField] private InputReader input;
+        [SerializeField] private WeaponData[] loadout;
+
+        [Header("References")]
+        [Tooltip("Shots originate here (the camera pivot), so bullets go where the crosshair is.")]
+        [SerializeField] private Transform aimOrigin;
+        [SerializeField] private PlayerLook look;
+        [SerializeField] private PlayerMotor motor;
+        [SerializeField] private WeaponViewmodel viewmodel;
+        [SerializeField] private PrefabPool effectPool;
+        [SerializeField] private AudioSource audioSource;
+
+        [Header("Event channels (optional)")]
+        [SerializeField] private ScreenShakeEventChannel screenShakeChannel;
+        [SerializeField] private NoiseEventChannel noiseChannel;
+        [SerializeField] private AmmoEventChannel ammoChannel;
+        [SerializeField] private WeaponEventChannel weaponChannel;
+
+        [Header("Audio")]
+        [SerializeField] private Vector2 pitchVariation = new Vector2(0.94f, 1.06f);
+
+        private Slot[] _slots;
+        private int _current = -1;
+        private float _nextFireTime;
+        private float _reloadEndTime;
+        private float _equipEndTime;
+        private bool _reloading;
+        private bool _firedThisPress;
+
+        public WeaponData CurrentWeapon => _current >= 0 ? _slots[_current].Data : null;
+        public bool IsReloading => _reloading;
+
+        private void Awake()
+        {
+            _slots = new Slot[loadout.Length];
+            for (int i = 0; i < loadout.Length; i++)
+            {
+                WeaponData data = loadout[i];
+                _slots[i] = new Slot
+                {
+                    Data = data,
+                    Magazine = data.magazineSize,
+                    Reserve = data.InfiniteReserve ? -1 : data.startingReserve
+                };
+            }
+        }
+
+        private void OnEnable()
+        {
+            input.AttackPressed += OnAttackPressed;
+            input.ReloadPressed += StartReload;
+            input.WeaponSlotPressed += Equip;
+            input.WeaponCyclePressed += Cycle;
+        }
+
+        private void OnDisable()
+        {
+            input.AttackPressed -= OnAttackPressed;
+            input.ReloadPressed -= StartReload;
+            input.WeaponSlotPressed -= Equip;
+            input.WeaponCyclePressed -= Cycle;
+        }
+
+        private void Start()
+        {
+            if (_slots.Length > 0) Equip(0);
+        }
+
+        private void OnAttackPressed() => _firedThisPress = false;
+
+        private void Update()
+        {
+            if (_current < 0) return;
+            Slot slot = _slots[_current];
+
+            if (_reloading && Time.time >= _reloadEndTime) FinishReload(slot);
+
+            if (!input.AttackHeld) return;
+            if (!slot.Data.automatic && _firedThisPress) return;
+            if (_reloading || Time.time < _equipEndTime || Time.time < _nextFireTime) return;
+
+            _firedThisPress = true;
+            _nextFireTime = Time.time + slot.Data.FireInterval;
+
+            if (slot.Magazine <= 0)
+            {
+                PlayClip(slot.Data.dryFireSound);
+                StartReload();
+                return;
+            }
+
+            Fire(slot);
+        }
+
+        private void Fire(Slot slot)
+        {
+            WeaponData data = slot.Data;
+            slot.Magazine--;
+
+            Vector3 origin = aimOrigin.position;
+            Vector3 forward = aimOrigin.forward;
+            float spread = CurrentSpread(data);
+            Vector3 muzzle = viewmodel != null ? viewmodel.MuzzlePosition : origin;
+
+            for (int i = 0; i < data.pellets; i++)
+            {
+                Vector3 direction = ApplySpread(forward, spread);
+                ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject);
+                SpawnShotEffects(data, shot, muzzle);
+            }
+
+            // Feedback
+            look.AddRecoil(new Vector2(data.recoil.x, Random.Range(-data.recoil.y, data.recoil.y)));
+            if (viewmodel != null)
+            {
+                viewmodel.Kick(data.viewmodelKick);
+                viewmodel.PlayMuzzleFlash();
+            }
+            if (screenShakeChannel != null) screenShakeChannel.Raise(new ScreenShakeRequest(origin, data.screenShake, global: true));
+            if (noiseChannel != null) noiseChannel.Raise(new NoiseEvent(origin, data.noiseRadius, NoiseType.Gunshot, gameObject));
+            PlayClip(data.fireSound);
+            RaiseAmmo();
+
+            if (slot.Magazine == 0) StartReload();
+        }
+
+        private float CurrentSpread(WeaponData data)
+        {
+            float spread = data.baseSpread * (1f + motor.SpeedRatio * data.movingSpreadMultiplier);
+            if (!motor.IsGrounded) spread *= data.airborneSpreadMultiplier;
+            return spread;
+        }
+
+        private static Vector3 ApplySpread(Vector3 forward, float degrees)
+        {
+            if (degrees <= 0f) return forward;
+            // Uniform within a cone: random point in a unit disc mapped to an angle.
+            Vector2 disc = Random.insideUnitCircle * Mathf.Tan(degrees * Mathf.Deg2Rad);
+            Quaternion basis = Quaternion.LookRotation(forward);
+            return (forward + basis * new Vector3(disc.x, disc.y, 0f)).normalized;
+        }
+
+        private void SpawnShotEffects(WeaponData data, in ShotResult shot, Vector3 muzzle)
+        {
+            if (effectPool == null) return;
+
+            if (data.tracerEffect != null)
+            {
+                var tracer = effectPool.Spawn(data.tracerEffect, muzzle, Quaternion.identity).GetComponent<TracerEffect>();
+                if (tracer != null) tracer.Play(muzzle, shot.EndPoint);
+            }
+
+            Quaternion facing = Quaternion.LookRotation(shot.Normal);
+            if (shot.HitSurface && data.impactEffect != null)
+                effectPool.Spawn(data.impactEffect, shot.EndPoint + shot.Normal * 0.01f, facing);
+            if (shot.HitDamageable && data.fleshImpactEffect != null)
+                effectPool.Spawn(data.fleshImpactEffect, shot.LastDamagePoint, facing);
+        }
+
+        public void StartReload()
+        {
+            if (_current < 0 || _reloading) return;
+            Slot slot = _slots[_current];
+            if (slot.Magazine >= slot.Data.magazineSize || slot.Reserve == 0) return;
+
+            _reloading = true;
+            _reloadEndTime = Time.time + slot.Data.reloadTime;
+            if (viewmodel != null) viewmodel.PlayReload(slot.Data.reloadTime);
+            PlayClip(slot.Data.reloadSound);
+            RaiseAmmo();
+        }
+
+        private void FinishReload(Slot slot)
+        {
+            _reloading = false;
+            int needed = slot.Data.magazineSize - slot.Magazine;
+            int taken = slot.Reserve < 0 ? needed : Mathf.Min(needed, slot.Reserve);
+            slot.Magazine += taken;
+            if (slot.Reserve >= 0) slot.Reserve -= taken;
+            RaiseAmmo();
+        }
+
+        public void Equip(int index)
+        {
+            if (index < 0 || index >= _slots.Length || index == _current) return;
+
+            _reloading = false;
+            _current = index;
+            WeaponData data = _slots[index].Data;
+            _equipEndTime = Time.time + data.equipTime;
+            if (viewmodel != null) viewmodel.Equip(data, data.equipTime);
+            PlayClip(data.equipSound);
+
+            if (weaponChannel != null) weaponChannel.Raise(data);
+            RaiseAmmo();
+        }
+
+        private void Cycle(int direction)
+        {
+            if (_slots.Length < 2) return;
+            Equip((_current + direction + _slots.Length) % _slots.Length);
+        }
+
+        /// <summary>Ammo pickups call this. Returns false if the weapon is not carried or ammo is infinite.</summary>
+        public bool AddReserveAmmo(WeaponData weapon, int amount)
+        {
+            foreach (Slot slot in _slots)
+            {
+                if (slot.Data != weapon || slot.Reserve < 0) continue;
+                slot.Reserve += amount;
+                if (slot == _slots[_current]) RaiseAmmo();
+                return true;
+            }
+            return false;
+        }
+
+        private void RaiseAmmo()
+        {
+            if (ammoChannel == null || _current < 0) return;
+            Slot s = _slots[_current];
+            ammoChannel.Raise(new AmmoState(s.Magazine, s.Data.magazineSize, s.Reserve, _reloading));
+        }
+
+        private void PlayClip(AudioClip clip)
+        {
+            if (clip == null || audioSource == null) return;
+            audioSource.pitch = Random.Range(pitchVariation.x, pitchVariation.y);
+            audioSource.PlayOneShot(clip);
+        }
+    }
+}

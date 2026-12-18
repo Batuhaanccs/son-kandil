@@ -1,0 +1,70 @@
+using SonKandil.Core.Pooling;
+using UnityEngine;
+
+namespace SonKandil.Combat
+{
+    /// <summary>
+    /// Every number and asset that defines a weapon. Shared by the player and by allied guards;
+    /// a new weapon is a new asset, not new code.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Son Kandil/Combat/Weapon Data", fileName = "WeaponData")]
+    public sealed class WeaponData : ScriptableObject
+    {
+        [Header("Identity")]
+        public string displayName = "Weapon";
+        public Sprite icon;
+
+        [Header("Damage")]
+        [Min(0)] public float damage = 25f;
+        public DamageType damageType = DamageType.Bullet;
+        [Tooltip("Rays per shot. More than 1 makes it a scattergun.")]
+        [Min(1)] public int pellets = 1;
+        [Min(1)] public float range = 60f;
+        [Tooltip("Damage multiplier by distance / range (0..1).")]
+        public AnimationCurve damageFalloff = AnimationCurve.Linear(0f, 1f, 1f, 0.6f);
+        [Tooltip("How many enemies one ray can pass through after the first.")]
+        [Min(0)] public int penetration;
+        [Tooltip("Impulse applied to rigidbodies that are hit.")]
+        [Min(0)] public float impactForce = 4f;
+        public LayerMask hitMask = ~0;
+
+        [Header("Firing")]
+        [Min(1)] public float roundsPerMinute = 240f;
+        public bool automatic;
+        [Min(1)] public int magazineSize = 6;
+        [Tooltip("Spare ammo at start. Negative means infinite.")]
+        public int startingReserve = -1;
+        [Min(0)] public float reloadTime = 1.3f;
+        [Min(0)] public float equipTime = 0.35f;
+
+        [Header("Accuracy (degrees)")]
+        [Min(0)] public float baseSpread = 0.4f;
+        [Tooltip("Extra spread multiplier at full sprint speed.")]
+        [Min(0)] public float movingSpreadMultiplier = 2f;
+        [Min(1)] public float airborneSpreadMultiplier = 2.5f;
+
+        [Header("Feel")]
+        [Tooltip("x = upward kick, y = max random sideways kick (degrees).")]
+        public Vector2 recoil = new Vector2(2f, 0.6f);
+        [Min(0)] public float screenShake = 0.3f;
+        [Tooltip("Viewmodel kick back distance (m).")]
+        [Min(0)] public float viewmodelKick = 0.06f;
+
+        [Header("AI")]
+        [Tooltip("How far enemies hear the shot.")]
+        [Min(0)] public float noiseRadius = 30f;
+
+        [Header("Presentation")]
+        public GameObject viewmodelPrefab;
+        public PooledObject impactEffect;
+        public PooledObject fleshImpactEffect;
+        public PooledObject tracerEffect;
+        public AudioClip fireSound;
+        public AudioClip reloadSound;
+        public AudioClip dryFireSound;
+        public AudioClip equipSound;
+
+        public float FireInterval => 60f / roundsPerMinute;
+        public bool InfiniteReserve => startingReserve < 0;
+    }
+}

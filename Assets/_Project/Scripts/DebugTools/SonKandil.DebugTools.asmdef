@@ -1,7 +1,7 @@
 {
     "name": "SonKandil.DebugTools",
     "rootNamespace": "SonKandil.DebugTools",
-    "references": ["SonKandil.Core","SonKandil.AI"],
+    "references": ["SonKandil.Core","SonKandil.Combat","SonKandil.AI"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
