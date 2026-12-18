@@ -246,6 +246,15 @@ namespace SonKandil.Input
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Shove"",
+                    ""type"": ""Button"",
+                    ""id"": ""267e0889-7b6c-4021-aca6-461802d53360"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -774,6 +783,28 @@ namespace SonKandil.Input
                     ""processors"": """",
                     ""groups"": ""Keyboard&Mouse"",
                     ""action"": ""Crouch"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""343c44d1-cd24-4a65-bd57-3119227af09f"",
+                    ""path"": ""<Keyboard>/f"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""Shove"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4d915c90-d17d-4bb9-a43e-b987ff9f1387"",
+                    ""path"": ""<Gamepad>/leftShoulder"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""Shove"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -1378,6 +1409,7 @@ namespace SonKandil.Input
             m_Player_Weapon2 = m_Player.FindAction("Weapon2", throwIfNotFound: true);
             m_Player_Weapon3 = m_Player.FindAction("Weapon3", throwIfNotFound: true);
             m_Player_ToggleDebug = m_Player.FindAction("ToggleDebug", throwIfNotFound: true);
+            m_Player_Shove = m_Player.FindAction("Shove", throwIfNotFound: true);
             // UI
             m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
             m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
@@ -1488,6 +1520,7 @@ namespace SonKandil.Input
         private readonly InputAction m_Player_Weapon2;
         private readonly InputAction m_Player_Weapon3;
         private readonly InputAction m_Player_ToggleDebug;
+        private readonly InputAction m_Player_Shove;
         /// <summary>
         /// Provides access to input actions defined in input action map "Player".
         /// </summary>
@@ -1568,6 +1601,10 @@ namespace SonKandil.Input
             /// </summary>
             public InputAction @ToggleDebug => m_Wrapper.m_Player_ToggleDebug;
             /// <summary>
+            /// Provides access to the underlying input action "Player/Shove".
+            /// </summary>
+            public InputAction @Shove => m_Wrapper.m_Player_Shove;
+            /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
             public InputActionMap Get() { return m_Wrapper.m_Player; }
@@ -1644,6 +1681,9 @@ namespace SonKandil.Input
                 @ToggleDebug.started += instance.OnToggleDebug;
                 @ToggleDebug.performed += instance.OnToggleDebug;
                 @ToggleDebug.canceled += instance.OnToggleDebug;
+                @Shove.started += instance.OnShove;
+                @Shove.performed += instance.OnShove;
+                @Shove.canceled += instance.OnShove;
             }
 
             /// <summary>
@@ -1706,6 +1746,9 @@ namespace SonKandil.Input
                 @ToggleDebug.started -= instance.OnToggleDebug;
                 @ToggleDebug.performed -= instance.OnToggleDebug;
                 @ToggleDebug.canceled -= instance.OnToggleDebug;
+                @Shove.started -= instance.OnShove;
+                @Shove.performed -= instance.OnShove;
+                @Shove.canceled -= instance.OnShove;
             }
 
             /// <summary>
@@ -2125,6 +2168,13 @@ namespace SonKandil.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnToggleDebug(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Shove" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnShove(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.

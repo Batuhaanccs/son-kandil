@@ -21,6 +21,7 @@ namespace SonKandil.Input
         public event Action ReloadPressed;
         public event Action InteractPressed;
         public event Action ThrowPressed;
+        public event Action ShovePressed;
         public event Action PausePressed;
         public event Action DebugTogglePressed;
         /// <summary>Zero-based weapon slot selected with the number keys.</summary>
@@ -121,6 +122,7 @@ namespace SonKandil.Input
         }
         public void OnReload(InputAction.CallbackContext context) { if (context.performed) ReloadPressed?.Invoke(); }
         public void OnThrow(InputAction.CallbackContext context) { if (context.performed) ThrowPressed?.Invoke(); }
+        public void OnShove(InputAction.CallbackContext context) { if (context.performed) ShovePressed?.Invoke(); }
         public void OnPause(InputAction.CallbackContext context) { if (context.performed) PausePressed?.Invoke(); }
         public void OnToggleDebug(InputAction.CallbackContext context) { if (context.performed) DebugTogglePressed?.Invoke(); }
         public void OnPrevious(InputAction.CallbackContext context) { if (context.performed) WeaponCyclePressed?.Invoke(-1); }

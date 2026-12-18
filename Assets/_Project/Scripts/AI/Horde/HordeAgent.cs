@@ -10,12 +10,14 @@ namespace SonKandil.AI.Horde
     /// moves every agent in a single loop, which is what keeps hundreds of them cheap.
     /// </summary>
     [RequireComponent(typeof(Health), typeof(PooledObject))]
-    public sealed class HordeAgent : MonoBehaviour
+    public sealed class HordeAgent : MonoBehaviour, IShovable
     {
         public enum AgentState { Moving, Attacking, Dying }
 
         [SerializeField] private Renderer spriteRenderer;
         [SerializeField] private Collider bodyCollider;
+        [Tooltip("Extra hit regions (head) toggled together with the body.")]
+        [SerializeField] private Collider[] extraColliders = Array.Empty<Collider>();
 
         public event Action<HordeAgent, DamageInfo> Killed;
 
@@ -35,6 +37,8 @@ namespace SonKandil.AI.Horde
         public bool AttackingPlayer { get; set; }
         public float AnimTime { get; set; }
         public float FlashTimer { get; set; }
+        /// <summary>Seconds left of a shove stagger: no steering, no attacking.</summary>
+        public float StunTimer { get; set; }
 
         private static readonly int FrameId = Shader.PropertyToID("_Frame");
         private static readonly int FlashId = Shader.PropertyToID("_Flash");
@@ -74,7 +78,8 @@ namespace SonKandil.AI.Horde
             AttackCooldown = UnityEngine.Random.Range(0f, data.attackCooldown);
             AnimTime = UnityEngine.Random.value;
             FlashTimer = 0f;
-            if (bodyCollider != null) bodyCollider.enabled = true;
+            StunTimer = 0f;
+            SetCollidersEnabled(true);
             transform.localScale = Vector3.one;
         }
 
@@ -85,8 +90,23 @@ namespace SonKandil.AI.Horde
             State = AgentState.Dying;
             HasAttackSlot = false;
             StateTimer = 0f;
-            if (bodyCollider != null) bodyCollider.enabled = false;
+            SetCollidersEnabled(false);
             Killed?.Invoke(this, info);
+        }
+
+        public void Shove(Vector3 direction, float speed, float stunSeconds)
+        {
+            if (State == AgentState.Dying) return;
+            Velocity = direction * speed;
+            StunTimer = Mathf.Max(StunTimer, stunSeconds);
+            if (State == AgentState.Attacking) State = AgentState.Moving; // interrupted
+            HasAttackSlot = false;
+        }
+
+        private void SetCollidersEnabled(bool on)
+        {
+            if (bodyCollider != null) bodyCollider.enabled = on;
+            foreach (Collider c in extraColliders) if (c != null) c.enabled = on;
         }
 
         /// <summary>Pushes animation frame and hit flash to the GPU only when they change.</summary>

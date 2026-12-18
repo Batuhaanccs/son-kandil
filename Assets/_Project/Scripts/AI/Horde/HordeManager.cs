@@ -130,14 +130,20 @@ namespace SonKandil.AI.Horde
                 float distToTarget = toTarget.magnitude;
 
                 if (a.HasAttackSlot && a.State != HordeAgent.AgentState.Attacking &&
-                    (target == null || a.AttackingPlayer != a.ChasingPlayer || distToTarget > data.attackRange * 1.3f))
+                    (a.StunTimer > 0f || target == null || a.AttackingPlayer != a.ChasingPlayer || distToTarget > data.attackRange * 1.3f))
                     ReleaseSlot(a, ref siegeAttackers, ref playerAttackers);
 
                 a.AttackCooldown -= dt;
                 a.FlashTimer = Mathf.Max(0f, a.FlashTimer - dt);
 
+                // --- Shove stagger: slide with the knock-back, no steering or attacking
+                if (a.StunTimer > 0f)
+                {
+                    a.StunTimer -= dt;
+                    a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.zero, data.acceleration * 0.6f * dt);
+                }
                 // --- Attack
-                if (a.State == HordeAgent.AgentState.Attacking)
+                else if (a.State == HordeAgent.AgentState.Attacking)
                 {
                     a.StateTimer += dt;
                     if (!a.AttackLanded && a.StateTimer >= data.attackWindup)
