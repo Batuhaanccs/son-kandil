@@ -46,7 +46,7 @@ MonoBehaviour:
   impactForce: 3
   hitMask:
     serializedVersion: 2
-    m_Bits: 4294956411
+    m_Bits: 4294952315
   roundsPerMinute: 200
   automatic: 0
   magazineSize: 6
