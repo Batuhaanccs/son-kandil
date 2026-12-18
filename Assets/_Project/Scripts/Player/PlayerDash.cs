@@ -45,6 +45,8 @@ namespace SonKandil.Player
         private float _dashEnd = float.NegativeInfinity;
         private float _readyAt;
         private bool _reportedReady = true;
+        private bool _invulnerableBefore;
+        private bool _graceRunning; // e.g. the test god mode: the dash must not switch it off
 
         public bool IsDashing => Time.time < _dashEnd;
 
@@ -61,13 +63,15 @@ namespace SonKandil.Player
         private void OnDisable()
         {
             input.ShovePressed -= OnDashPressed;
-            _health.Invulnerable = false;
+            if (_graceRunning) _health.Invulnerable = _invulnerableBefore;
+            _graceRunning = false;
             _controller.excludeLayers = _normalExclude;
         }
 
         private void OnDashPressed()
         {
             if (Time.time < _readyAt) return;
+            if (!_graceRunning) _invulnerableBefore = _health.Invulnerable; // remember it before the dash takes over
             _readyAt = Time.time + cooldown;
             _reportedReady = false;
             if (cooldownChannel != null) cooldownChannel.Raise(cooldown);
@@ -79,6 +83,7 @@ namespace SonKandil.Player
             _dashEnd = Time.time + duration;
             _motor.ForceMove(_direction * (distance / duration), duration);
             _health.Invulnerable = true;
+            _graceRunning = true;
             _controller.excludeLayers = _normalExclude | targets; // pass through the bodies it throws aside
             _hitThisDash.Clear();
 
@@ -89,9 +94,10 @@ namespace SonKandil.Player
         private void Update()
         {
             if (IsDashing) ThrowAside();
-            else if (_health.Invulnerable && Time.time >= _dashEnd + graceSeconds)
+            else if (_graceRunning && Time.time >= _dashEnd + graceSeconds)
             {
-                _health.Invulnerable = false;
+                _graceRunning = false;
+                _health.Invulnerable = _invulnerableBefore;
                 _controller.excludeLayers = _normalExclude;
             }
 
