@@ -17,6 +17,10 @@ namespace SonKandil.AI.Agents
         [Tooltip("Inside the caravanserai: courtyard and wall walk.")]
         public Transform[] patrolPoints;
         public TransformAnchor player;
+        [Tooltip("The kandil (any component implementing ISnuffableLight): the Al karısı's target.")]
+        [SerializeField] private MonoBehaviour kandil;
+
+        public ISnuffableLight Kandil => kandil as ISnuffableLight;
 
         public Transform RandomEntry() => entryPoints.Length > 0 ? entryPoints[Random.Range(0, entryPoints.Length)] : transform;
 

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a13671eb631789c41bd284432e4b31f7, type: 3}
+  m_Name: AlKarisiData
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.AlKarisi.AlKarisiData
+  maxHealth: 120
+  goldReward: 12
+  sneakSpeed: 2.6
+  fleeSpeed: 5.5
+  kandilLightCost: 6
+  lanternLightCost: 10
+  snuffReach: 5.5
+  snuffDuration: 3
+  spotRange: 16
+  spotAngle: 18
+  spotTime: 0.35
+  screamDuration: 0.9
+  screamRadius: 80
+  returnDelay: 25
+  healWhileAway: 0.5
+  walkFps: 5
+  walkFrames: 00000000010000000200000003000000
+  screamFrames: 04000000
+  snuffFrames: 05000000
+  deathFrames: 0600000007000000
+  deathDuration: 0.8
