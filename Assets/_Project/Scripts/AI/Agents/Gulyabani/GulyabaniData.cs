@@ -51,6 +51,8 @@ namespace SonKandil.AI.Agents.Gulyabani
 
         [Header("Attack")]
         [Min(0)] public float attackDamage = 22f;
+        [Tooltip("Allies (hired guards) caught in a leap are hurt too.")]
+        public LayerMask allyMask;
         [Tooltip("Hit radius: the leap hurts the player if it passes this close.")]
         [Min(0.1f)] public float attackRange = 1.9f;
         [Tooltip("Starts the leap from this far (needs a clear sight of the player).")]
