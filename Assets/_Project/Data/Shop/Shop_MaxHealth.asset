@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0063cc7748504864eadeb5d80c39d7b6, type: 3}
+  m_Name: Shop_MaxHealth
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.HealItem
+  displayName: "Nazar boncu\u011Fu"
+  description: "En y\xFCksek can\u0131n +25."
+  price: 40
+  maxPurchases: 3
+  maxHealthBonus: 25
+  heal: 100

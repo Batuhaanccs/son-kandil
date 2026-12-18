@@ -47,6 +47,7 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 4294952315
+  unlockedAtStart: 0
   roundsPerMinute: 55
   automatic: 0
   magazineSize: 4

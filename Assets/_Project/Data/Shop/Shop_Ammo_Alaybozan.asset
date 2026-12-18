@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1db5da2100bcb6428cc8c945fa40a84, type: 3}
+  m_Name: Shop_Ammo_Alaybozan
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.AmmoItem
+  displayName: "Alaybozan sa\xE7mas\u0131 \xD75"
+  description: "Yedek sa\xE7ma (en \xE7ok 20)."
+  price: 12
+  maxPurchases: 0
+  weapon: {fileID: 11400000, guid: 5496863e69f66ef48aa706b0c1b7c91b, type: 2}
+  amount: 5

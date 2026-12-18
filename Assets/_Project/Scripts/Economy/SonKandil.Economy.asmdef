@@ -1,7 +1,12 @@
 {
     "name": "SonKandil.Economy",
     "rootNamespace": "SonKandil.Economy",
-    "references": ["SonKandil.Core"],
+    "references": [
+        "SonKandil.Core",
+        "SonKandil.Combat",
+        "SonKandil.Player",
+        "SonKandil.Interaction"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

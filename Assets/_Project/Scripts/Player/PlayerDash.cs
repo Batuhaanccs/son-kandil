@@ -49,6 +49,10 @@ namespace SonKandil.Player
         private bool _graceRunning;
 
         public bool IsDashing => Time.time < _dashEnd;
+        public float Cooldown => cooldown;
+
+        /// <summary>Shop upgrade: shorter cooldown, never below the floor.</summary>
+        public void ReduceCooldown(float seconds, float floor = 1f) => cooldown = Mathf.Max(floor, cooldown - seconds);
 
         private void Awake()
         {

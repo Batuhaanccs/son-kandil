@@ -28,6 +28,10 @@ namespace SonKandil.Combat
         [Min(0)] public float impactForce = 4f;
         public LayerMask hitMask = ~0;
 
+        [Header("Availability")]
+        [Tooltip("Carried from the start. Otherwise it is bought in the shop first.")]
+        public bool unlockedAtStart = true;
+
         [Header("Firing")]
         [Min(1)] public float roundsPerMinute = 240f;
         public bool automatic;

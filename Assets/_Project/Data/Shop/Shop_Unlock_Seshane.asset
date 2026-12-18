@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6c90d7bf4c1ce247822a6bd683e0852, type: 3}
+  m_Name: Shop_Unlock_Seshane
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.WeaponUnlockItem
+  displayName: "\u015Ee\u015Fhane T\xFCfe\u011Fi"
+  description: "A\u011F\u0131r, yava\u015F, delip ge\xE7en t\xFCfek. S\u0131radaki
+    \xFC\xE7 yarat\u0131\u011F\u0131 birden deler."
+  price: 60
+  maxPurchases: 1
+  weapon: {fileID: 11400000, guid: 054682f33f3021e4eb2da615a1387ffb, type: 2}

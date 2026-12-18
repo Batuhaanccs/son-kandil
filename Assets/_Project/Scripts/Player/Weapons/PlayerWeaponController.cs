@@ -23,6 +23,7 @@ namespace SonKandil.Player
             public WeaponData Data;
             public int Magazine;
             public int Reserve;
+            public bool Unlocked;
         }
 
         [SerializeField] private InputReader input;
@@ -68,6 +69,7 @@ namespace SonKandil.Player
                 _slots[i] = new Slot
                 {
                     Data = data,
+                    Unlocked = data.unlockedAtStart,
                     Magazine = data.magazineSize,
                     Reserve = data.InfiniteReserve ? -1 : data.startingReserve
                 };
@@ -230,7 +232,7 @@ namespace SonKandil.Player
 
         public void Equip(int index)
         {
-            if (index < 0 || index >= _slots.Length || index == _current) return;
+            if (index < 0 || index >= _slots.Length || index == _current || !_slots[index].Unlocked) return;
 
             _reloading = false;
             _current = index;
@@ -246,7 +248,38 @@ namespace SonKandil.Player
         private void Cycle(int direction)
         {
             if (_slots.Length < 2) return;
-            Equip((_current + direction + _slots.Length) % _slots.Length);
+            // Skip weapons not bought yet.
+            for (int step = 1; step < _slots.Length; step++)
+            {
+                int i = ((_current + direction * step) % _slots.Length + _slots.Length) % _slots.Length;
+                if (_slots[i].Unlocked) { Equip(i); return; }
+            }
+        }
+
+        public bool IsUnlocked(WeaponData weapon)
+        {
+            foreach (Slot slot in _slots) if (slot.Data == weapon) return slot.Unlocked;
+            return false;
+        }
+
+        /// <summary>Shop: the weapon becomes usable (it was always in the loadout, just locked) and is equipped.</summary>
+        public bool UnlockWeapon(WeaponData weapon)
+        {
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (_slots[i].Data != weapon || _slots[i].Unlocked) continue;
+                _slots[i].Unlocked = true;
+                Equip(i);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Spare ammo of a carried limited weapon (-1 if infinite or not carried).</summary>
+        public int ReserveOf(WeaponData weapon)
+        {
+            foreach (Slot slot in _slots) if (slot.Data == weapon) return slot.Reserve;
+            return -1;
         }
 
         /// <summary>
