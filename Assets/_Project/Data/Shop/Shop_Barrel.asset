@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88dd88b77c419104dbef5bb63de2d017, type: 3}
+  m_Name: Shop_Barrel
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.BarrelItem
+  displayName: "Barut f\u0131\xE7\u0131s\u0131"
+  description: "Tezg\xE2h\u0131n yan\u0131na b\u0131rak\u0131l\u0131r. [E] kald\u0131r,
+    surdan [G] f\u0131rlat: sert d\xFC\u015F\xFCnce ya da vurulunca patlar."
+  price: 20
+  maxPurchases: 0
