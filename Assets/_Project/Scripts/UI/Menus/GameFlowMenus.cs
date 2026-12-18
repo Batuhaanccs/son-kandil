@@ -91,7 +91,9 @@ namespace SonKandil.UI
             string how = r.FinishedEarly
                 ? $"Şafaktan {Mathf.CeilToInt(r.SecondsLeft)} sn önce temizlendi: +{r.EarlyBonusGold} altın bonus"
                 : "Şafak söktü, kalan yaratıklar güneşte yandı";
-            dawnSummary.text = $"Gece {r.NightIndex + 1} atlatıldı\n\nKandil: {r.KandilLevel}\nÖldürülen: {r.Kills}\n{how}\nKazanç: <b>{r.TotalGold} altın</b>";
+            dawnSummary.text = $"Gece {r.NightIndex + 1} atlatıldı\n\nKandil: {r.KandilLevel}\n" +
+                               $"Hayatta kalma: +{r.BaseGold} altın\nÖldürülen {r.Kills} yaratık: +{r.KillGold} altın\n{how}\n" +
+                               $"Kazanç: <b>{r.TotalGold} altın</b>";
         }
 
         private void ShowOnly(GameObject panel)

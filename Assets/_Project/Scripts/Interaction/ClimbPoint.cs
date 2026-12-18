@@ -17,6 +17,7 @@ namespace SonKandil.Interaction
         public bool CanInteract => top != null && player != null && player.IsSet;
         public string Prompt => prompt;
         public float HoldDuration => holdToClimb;
+        public bool RepeatHold => false;
 
         public void Interact() { }
 

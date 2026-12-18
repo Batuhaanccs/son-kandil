@@ -14,6 +14,7 @@ namespace SonKandil.Waves
         [Min(10)] public float duration = 120f;
 
         [Header("Reward (gold, before the kandil multiplier)")]
+        [Tooltip("Paid at dawn for surviving. Each kill adds its enemy's gold on top.")]
         [Min(0)] public int baseGold = 50;
         [Tooltip("Paid for every second left on the clock when the last enemy dies before dawn.")]
         [Min(0)] public float earlyFinishGoldPerSecond = 0.5f;

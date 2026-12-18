@@ -50,7 +50,9 @@ MonoBehaviour:
   roundsPerMinute: 70
   automatic: 0
   magazineSize: 2
-  startingReserve: 16
+  startingReserve: 10
+  maxReserve: 20
+  dawnRefillFraction: 0.5
   reloadTime: 1.8
   equipTime: 0.45
   baseSpread: 6

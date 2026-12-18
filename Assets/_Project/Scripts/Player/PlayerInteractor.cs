@@ -22,6 +22,7 @@ namespace SonKandil.Player
         private float _heldTime;
         private bool _holdConsumed;
         private bool _wasHeld;
+        private bool _repeating;
         private InteractionPrompt _lastPrompt = InteractionPrompt.Hidden;
 
         private void OnDisable()
@@ -41,7 +42,7 @@ namespace SonKandil.Player
             }
 
             bool held = input.InteractHeld;
-            if (held && !_wasHeld) { _heldTime = 0f; _holdConsumed = false; }
+            if (held && !_wasHeld) { _heldTime = 0f; _holdConsumed = false; _repeating = false; }
 
             if (_current != null && _current.CanInteract)
             {
@@ -50,8 +51,9 @@ namespace SonKandil.Player
                     _heldTime += Time.deltaTime;
                     if (_current.HoldDuration > 0f && _heldTime >= _current.HoldDuration)
                     {
-                        _holdConsumed = true;
                         _current.CompleteHold();
+                        if (_current != null && _current.RepeatHold) { _heldTime = 0f; _repeating = true; } // next step
+                        else _holdConsumed = true;
                     }
                 }
                 else if (!held && _wasHeld && !_holdConsumed && _heldTime <= tapMaxDuration)
@@ -62,7 +64,7 @@ namespace SonKandil.Player
             if (!held) _holdConsumed = false;
             _wasHeld = held;
 
-            bool showHold = held && !_holdConsumed && _current != null && _current.HoldDuration > 0f && _heldTime > tapMaxDuration;
+            bool showHold = held && !_holdConsumed && _current != null && _current.HoldDuration > 0f && (_heldTime > tapMaxDuration || _repeating);
             InteractionPrompt prompt = _current != null && _current.CanInteract
                 ? new InteractionPrompt(true, _current.Prompt, showHold ? Mathf.Clamp01(_heldTime / _current.HoldDuration) : 0f)
                 : InteractionPrompt.Hidden;

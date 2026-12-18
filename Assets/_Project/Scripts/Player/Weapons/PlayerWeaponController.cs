@@ -1,5 +1,6 @@
 using SonKandil.Combat;
 using SonKandil.Core.Events;
+using SonKandil.Core.GameFlow;
 using SonKandil.Core.Noise;
 using SonKandil.Core.Pooling;
 using SonKandil.Input;
@@ -11,6 +12,7 @@ namespace SonKandil.Player
     /// Turns input into shots for the player's loadout: fire rate, semi/auto trigger, magazine
     /// and reserve ammo, reload, weapon switching, spread that grows with movement, and the
     /// feedback for each shot (recoil, kick, shake, flash, tracer, impact, sound, AI noise).
+    /// Limited weapons get part of their spare ammo back every new day; the rest comes from the shop.
     /// Damage itself is resolved by <see cref="HitscanResolver"/>, shared with allied guards.
     /// </summary>
     [DisallowMultipleComponent]
@@ -40,6 +42,8 @@ namespace SonKandil.Player
         [SerializeField] private NoiseEventChannel noiseChannel;
         [SerializeField] private AmmoEventChannel ammoChannel;
         [SerializeField] private WeaponEventChannel weaponChannel;
+        [Tooltip("Used to refill limited ammo when a new day begins.")]
+        [SerializeField] private GameStateEventChannel stateChannel;
 
         [Header("Audio")]
         [SerializeField] private Vector2 pitchVariation = new Vector2(0.94f, 1.06f);
@@ -76,6 +80,7 @@ namespace SonKandil.Player
             input.ReloadPressed += StartReload;
             input.WeaponSlotPressed += Equip;
             input.WeaponCyclePressed += Cycle;
+            if (stateChannel != null) stateChannel.Raised += OnStateChanged;
         }
 
         private void OnDisable()
@@ -84,6 +89,24 @@ namespace SonKandil.Player
             input.ReloadPressed -= StartReload;
             input.WeaponSlotPressed -= Equip;
             input.WeaponCyclePressed -= Cycle;
+            if (stateChannel != null) stateChannel.Raised -= OnStateChanged;
+        }
+
+        private void OnStateChanged(GameStateChange change)
+        {
+            if (!change.Paused && change.Previous == GameState.Dawn && change.Current == GameState.Prep) DawnRefill();
+        }
+
+        /// <summary>Tops each limited weapon's spare ammo up to its dawn fraction (never takes ammo away).</summary>
+        private void DawnRefill()
+        {
+            foreach (Slot slot in _slots)
+            {
+                if (slot.Reserve < 0) continue;
+                int floor = Mathf.CeilToInt(slot.Data.maxReserve * slot.Data.dawnRefillFraction);
+                slot.Reserve = Mathf.Max(slot.Reserve, floor);
+            }
+            RaiseAmmo();
         }
 
         private void Start()
@@ -226,13 +249,16 @@ namespace SonKandil.Player
             Equip((_current + direction + _slots.Length) % _slots.Length);
         }
 
-        /// <summary>Ammo pickups call this. Returns false if the weapon is not carried or ammo is infinite.</summary>
+        /// <summary>
+        /// Shop and pickups call this. Returns false if the weapon is not carried, its ammo is
+        /// infinite, or it is already full. Never goes above the weapon's maximum.
+        /// </summary>
         public bool AddReserveAmmo(WeaponData weapon, int amount)
         {
             foreach (Slot slot in _slots)
             {
-                if (slot.Data != weapon || slot.Reserve < 0) continue;
-                slot.Reserve += amount;
+                if (slot.Data != weapon || slot.Reserve < 0 || slot.Reserve >= weapon.maxReserve) continue;
+                slot.Reserve = Mathf.Min(weapon.maxReserve, slot.Reserve + amount);
                 if (slot == _slots[_current]) RaiseAmmo();
                 return true;
             }
