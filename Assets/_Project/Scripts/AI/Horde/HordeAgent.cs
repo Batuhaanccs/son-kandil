@@ -29,6 +29,10 @@ namespace SonKandil.AI.Horde
         public float StateTimer { get; set; }
         public float AttackCooldown { get; set; }
         public bool AttackLanded { get; set; }
+        /// <summary>Holds one of the target's attack slots (front row) while in range.</summary>
+        public bool HasAttackSlot { get; set; }
+        /// <summary>Which target the held slot belongs to.</summary>
+        public bool AttackingPlayer { get; set; }
         public float AnimTime { get; set; }
         public float FlashTimer { get; set; }
 
@@ -64,6 +68,8 @@ namespace SonKandil.AI.Horde
             State = AgentState.Moving;
             Velocity = Vector3.zero;
             ChasingPlayer = false;
+            HasAttackSlot = false;
+            AttackingPlayer = false;
             StateTimer = 0f;
             AttackCooldown = UnityEngine.Random.Range(0f, data.attackCooldown);
             AnimTime = UnityEngine.Random.value;
@@ -77,6 +83,7 @@ namespace SonKandil.AI.Horde
         private void OnDied(DamageInfo info)
         {
             State = AgentState.Dying;
+            HasAttackSlot = false;
             StateTimer = 0f;
             if (bodyCollider != null) bodyCollider.enabled = false;
             Killed?.Invoke(this, info);

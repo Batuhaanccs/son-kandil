@@ -27,6 +27,12 @@ namespace SonKandil.AI.Horde
         [SerializeField, Min(0)] private float playerReachableHeight = 1.5f;
         [SerializeField] private float groundHeight;
         [SerializeField, Min(16)] private int initialCapacity = 256;
+        [Header("Attack slots")]
+        [Tooltip("Max agents engaging the siege target (front row). The rest crowd behind them. " +
+                 "Siege DPS ~= slots x attackDamage / attackCooldown.")]
+        [SerializeField, Min(1)] private int siegeAttackSlots = 10;
+        [Tooltip("Max agents engaging the player at once.")]
+        [SerializeField, Min(1)] private int playerAttackSlots = 4;
 
         public event Action<HordeAgent, DamageInfo> AgentKilled;
 
@@ -82,6 +88,15 @@ namespace SonKandil.AI.Horde
             bool playerOnGround = player != null && Mathf.Abs(playerPos.y - groundHeight) <= playerReachableHeight;
             bool siegeAlive = siegeHealth != null && siegeHealth.IsAlive;
 
+            // Attack slots: an agent in range takes a slot and keeps it while it stays engaged, so the
+            // damage rate is capped by the front row, not by how many agents pile up behind it.
+            int siegeAttackers = 0, playerAttackers = 0;
+            for (int i = 0; i < _agents.Count; i++)
+            {
+                if (!_agents[i].HasAttackSlot) continue;
+                if (_agents[i].AttackingPlayer) playerAttackers++; else siegeAttackers++;
+            }
+
             for (int i = _agents.Count - 1; i >= 0; i--)
             {
                 HordeAgent a = _agents[i];
@@ -111,6 +126,10 @@ namespace SonKandil.AI.Horde
                 toTarget.y = 0f;
                 float distToTarget = toTarget.magnitude;
 
+                if (a.HasAttackSlot && a.State != HordeAgent.AgentState.Attacking &&
+                    (target == null || a.AttackingPlayer != a.ChasingPlayer || distToTarget > data.attackRange * 1.3f))
+                    ReleaseSlot(a, ref siegeAttackers, ref playerAttackers);
+
                 a.AttackCooldown -= dt;
                 a.FlashTimer = Mathf.Max(0f, a.FlashTimer - dt);
 
@@ -128,7 +147,7 @@ namespace SonKandil.AI.Horde
                     if (a.StateTimer >= data.attackWindup + 0.2f) a.State = HordeAgent.AgentState.Moving;
                     a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.zero, data.acceleration * dt);
                 }
-                else if (target != null && distToTarget <= data.attackRange)
+                else if (target != null && distToTarget <= data.attackRange && TryHoldSlot(a, ref siegeAttackers, ref playerAttackers))
                 {
                     if (a.AttackCooldown <= 0f)
                     {
@@ -138,6 +157,12 @@ namespace SonKandil.AI.Horde
                         a.AttackCooldown = data.attackCooldown;
                     }
                     a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.zero, data.acceleration * dt);
+                }
+                else if (target != null && distToTarget <= data.attackRange)
+                {
+                    // No free slot: hold position but keep jostling so the crowd spreads out behind the front row.
+                    Vector3 separation = _hash.Separation(i, data.radius * 2f) * data.separationStrength;
+                    a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.ClampMagnitude(separation, a.Speed * 0.5f), data.acceleration * dt);
                 }
                 else
                 {
@@ -172,6 +197,22 @@ namespace SonKandil.AI.Horde
                 if (a.State == HordeAgent.AgentState.Attacking) a.AnimTime = a.StateTimer;
                 a.SetVisuals(PickFrame(frames, a.AnimTime, fps), a.FlashTimer > 0f ? 1f : 0f);
             }
+        }
+
+        private bool TryHoldSlot(HordeAgent a, ref int siegeAttackers, ref int playerAttackers)
+        {
+            if (a.HasAttackSlot) return a.AttackingPlayer == a.ChasingPlayer;
+            if (a.ChasingPlayer ? playerAttackers >= playerAttackSlots : siegeAttackers >= siegeAttackSlots) return false;
+            a.HasAttackSlot = true;
+            a.AttackingPlayer = a.ChasingPlayer;
+            if (a.ChasingPlayer) playerAttackers++; else siegeAttackers++;
+            return true;
+        }
+
+        private static void ReleaseSlot(HordeAgent a, ref int siegeAttackers, ref int playerAttackers)
+        {
+            a.HasAttackSlot = false;
+            if (a.AttackingPlayer) playerAttackers--; else siegeAttackers--;
         }
 
         private bool UpdateDying(HordeAgent a, float dt)
