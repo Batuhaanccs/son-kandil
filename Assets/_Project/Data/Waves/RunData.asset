@@ -31,7 +31,12 @@ MonoBehaviour:
     lightRange: 22
   - displayName: Parlak
     enemyMultiplier: 1.5
-    rewardMultiplier: 1.8
+    rewardMultiplier: 1.35
     lightIntensity: 80
     lightRange: 30
   defaultKandilLevel: 1
+  repeatLastNights: 3
+  swarmGrowthPerCycle: 0.2
+  maxSwarmMultiplier: 1.6
+  healthGrowthPerCycle: 0.15
+  maxHealthMultiplier: 2.5

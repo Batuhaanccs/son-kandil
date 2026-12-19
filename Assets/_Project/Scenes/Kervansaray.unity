@@ -90426,6 +90426,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5539dc596ec8361408f05082d03b14b3, type: 2}
   - {fileID: 11400000, guid: 8f9ee31faf097ea49b992ff1ba1431bf, type: 2}
   - {fileID: 11400000, guid: 4ef5ac7e6df077e419b9aac26e7c8fca, type: 2}
+  - {fileID: 11400000, guid: 85e86a80f992a1441b371d4e6915d6d7, type: 2}
   weapons: {fileID: 2848464874442295769}
   playerHealth: {fileID: 2848464874442295763}
   dash: {fileID: 2848464874442295766}

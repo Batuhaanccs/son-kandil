@@ -18,6 +18,28 @@ namespace SonKandil.Economy
         public BarrelSupply Barrels;
         public SonKandil.AI.Core.LanternSupply Lanterns;
 
+        private float _reduction;
+        private float _previous;
+        private bool _installed;
+        internal bool Braced => _reduction > 0f;
+
+        internal void ReserveBrace(float reduction) => _reduction = reduction;
+
+        internal void StartNight()
+        {
+            if (!Braced || _installed || GateHealth == null) return;
+            _previous = GateHealth.DamageTakenMultiplier;
+            GateHealth.DamageTakenMultiplier *= 1f - _reduction;
+            _installed = true;
+        }
+
+        internal void EndNight()
+        {
+            if (_installed && GateHealth != null) GateHealth.DamageTakenMultiplier = _previous;
+            _installed = false;
+            _reduction = 0f;
+        }
+
         // The bazaar and dawn gifts share the same tiers. Keep counts on the run, never the asset.
         private readonly Dictionary<ShopItem, int> _granted = new();
 
