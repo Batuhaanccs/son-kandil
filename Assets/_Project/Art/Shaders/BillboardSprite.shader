@@ -17,6 +17,7 @@ Shader "SonKandil/Billboard Sprite"
         _Frames ("Atlas Columns (x) / Rows (y)", Vector) = (1,1,0,0)
         [Toggle(_OMIT_ATLAS_REGION)] _Omit ("Replace painted prop with projectile", Float) = 0
         _OmitRect ("Prop bounds in atlas UV (min XY, max XY)", Vector) = (0,0,0,0)
+        _MinLight ("Minimum Light", Range(0,1)) = 0
         _Wrap ("Diffuse Wrap", Range(0,1)) = 0.5
         _FogEmissionKeep ("Emission Kept Through Fog", Range(0,1)) = 0.85
         [HDR] _FlashColor ("Hit Flash Color", Color) = (3,3,3,1)
@@ -44,6 +45,7 @@ Shader "SonKandil/Billboard Sprite"
             float4 _OmitRect;
             half _Cutoff;
             half _Wrap;
+            half _MinLight;
             half _FogEmissionKeep;
         CBUFFER_END
 
@@ -176,7 +178,7 @@ Shader "SonKandil/Billboard Sprite"
                 LIGHT_LOOP_END
                 #endif
 
-                half3 color = albedo.rgb * lighting;
+                half3 color = albedo.rgb * max(lighting, _MinLight);
                 color = MixFog(color, input.fogFactor);
 
                 // Glowing eyes: added after fog, mostly unaffected by it, so they read in the dark.
