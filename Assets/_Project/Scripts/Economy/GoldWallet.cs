@@ -20,8 +20,14 @@ namespace SonKandil.Economy
         public event Action<int> Changed;
 
         public int Gold => _gold;
+        /// <summary>Multiplier on gold from kills (blessings raise it). Reset with the run.</summary>
+        public float KillGoldMultiplier { get; set; } = 1f;
 
-        public void ResetToStart() => Set(startingGold);
+        public void ResetToStart()
+        {
+            KillGoldMultiplier = 1f;
+            Set(startingGold);
+        }
 
         public void Add(int amount)
         {

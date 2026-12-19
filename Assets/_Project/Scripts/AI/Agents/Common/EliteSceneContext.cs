@@ -19,6 +19,13 @@ namespace SonKandil.AI.Agents
         public TransformAnchor player;
         [Tooltip("Hired guards: hunters may go after one that stands exposed while the player is far away.")]
         public SonKandil.AI.Agents.Guard.GuardRoster guards;
+        [Header("Boss (Tepegöz)")]
+        [Tooltip("Where the boss appears, far out on the steppe.")]
+        public Transform bossSpawn;
+        [Tooltip("Standing spot in front of the gate where the boss smashes it.")]
+        public Transform gateFront;
+        public SonKandil.Combat.Health gate;
+
         [Tooltip("The kandil (any component implementing ISnuffableLight): the Al karısı's target.")]
         [SerializeField] private MonoBehaviour kandil;
 

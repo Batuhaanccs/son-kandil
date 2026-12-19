@@ -44,6 +44,8 @@ namespace SonKandil.Economy
         public bool IsOpen { get; private set; }
         public bool CanOpen { get; private set; }
         public int Gold => wallet.Gold;
+        /// <summary>The scene objects items act on; dawn blessings use the same context.</summary>
+        public ShopContext Context => _context;
         public int Count => items.Length;
         public ShopItem Item(int i) => items[i];
         public int Bought(int i) => _bought[i];
@@ -52,7 +54,7 @@ namespace SonKandil.Economy
 
         private void Awake()
         {
-            _context = new ShopContext { Weapons = weapons, PlayerHealth = playerHealth, Dash = dash, GateHealth = gateHealth, Guards = guards, Barrels = barrels, Lanterns = lanterns };
+            _context = new ShopContext { Wallet = wallet, Weapons = weapons, PlayerHealth = playerHealth, Dash = dash, GateHealth = gateHealth, Guards = guards, Barrels = barrels, Lanterns = lanterns };
             _bought = new int[items.Length];
         }
 
