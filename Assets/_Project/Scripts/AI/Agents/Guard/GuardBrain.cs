@@ -207,8 +207,7 @@ namespace SonKandil.AI.Agents.Guard
         {
             _dying = true;
             Machine.ChangeState(null);
-            Motor.Stop();
-            Motor.Agent.enabled = false;
+            Motor.DisableNavigation();
             if (bodyCollider != null) bodyCollider.enabled = false;
             if (animator != null) animator.SetBool(DeadId, true);
             if (Roster != null) Roster.Remove(this);

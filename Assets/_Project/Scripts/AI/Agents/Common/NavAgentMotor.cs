@@ -21,10 +21,11 @@ namespace SonKandil.AI.Agents
 
         private NavMeshAgent _agent;
         private float _noProgress;
-        private bool _climbing;
+        private Coroutine _climb;
 
         public NavMeshAgent Agent => _agent;
-        public bool IsClimbing => _climbing;
+        public bool IsClimbing => _climb != null;
+        private bool OnLink => _agent.isActiveAndEnabled && _agent.isOnNavMesh && _agent.isOnOffMeshLink;
         /// <summary>0..1 of the current max speed, for animation.</summary>
         public float SpeedFraction => _agent.speed > 0.01f ? Mathf.Clamp01(_agent.velocity.magnitude / _agent.speed) : 0f;
         public Vector3 Velocity => _agent.velocity;
@@ -40,7 +41,9 @@ namespace SonKandil.AI.Agents
         public bool Warp(Vector3 position, float searchRadius = 4f)
         {
             if (!NavMesh.SamplePosition(position, out NavMeshHit hit, searchRadius, NavMesh.AllAreas)) return false;
-            return _agent.Warp(hit.position);
+            if (!_agent.Warp(hit.position)) return false;
+            CancelClimb();
+            return true;
         }
 
         public bool MoveTo(Vector3 destination, float speed)
@@ -54,13 +57,21 @@ namespace SonKandil.AI.Agents
 
         public void Stop()
         {
+            CancelClimb();
             if (!_agent.isOnNavMesh) return;
             _agent.isStopped = true;
             _agent.ResetPath();
         }
 
+        /// <summary>Leave the body at the point of death. ResetPath would finish a live link.</summary>
+        public void DisableNavigation()
+        {
+            CancelClimb();
+            _agent.enabled = false;
+        }
+
         public bool HasArrived(float tolerance = 0.3f) =>
-            _agent.isOnNavMesh && !_agent.pathPending && !_climbing &&
+            _agent.isOnNavMesh && !_agent.pathPending && !IsClimbing &&
             _agent.remainingDistance <= _agent.stoppingDistance + tolerance;
 
         public void FaceTowards(Vector3 point, float degreesPerSecond = 540f)
@@ -73,10 +84,10 @@ namespace SonKandil.AI.Agents
         private void Update()
         {
             if (!_agent.isOnNavMesh) return;
-            if (_agent.isOnOffMeshLink && !_climbing) StartCoroutine(Climb());
+            if (_agent.isOnOffMeshLink && !IsClimbing) _climb = StartCoroutine(Climb());
 
             // Stuck watchdog
-            bool moving = _agent.hasPath && !_agent.isStopped && !_climbing && !HasArrived();
+            bool moving = _agent.hasPath && !_agent.isStopped && !IsClimbing && !HasArrived();
             if (moving && _agent.velocity.sqrMagnitude < stuckSpeed * stuckSpeed) _noProgress += Time.deltaTime;
             else _noProgress = 0f;
             if (_noProgress >= stuckTime)
@@ -90,29 +101,31 @@ namespace SonKandil.AI.Agents
         /// <summary>Climb up or down a wall along the link: straight line with a small arc, facing the wall.</summary>
         private IEnumerator Climb()
         {
-            _climbing = true;
             OffMeshLinkData link = _agent.currentOffMeshLinkData;
             Vector3 start = transform.position;
             Vector3 end = link.endPos + Vector3.up * _agent.baseOffset;
             Vector3 flat = end - start; flat.y = 0f;
             if (flat.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(flat);
             float t = 0f;
-            while (t < 1f)
+            while (t < 1f && OnLink)
             {
-                t += Time.deltaTime / climbDuration;
+                t = Mathf.Min(1f, t + Time.deltaTime / climbDuration);
                 Vector3 p = Vector3.Lerp(start, end, t);
                 p.y += Mathf.Sin(t * Mathf.PI) * climbArcHeight;
                 transform.position = p;
                 yield return null;
             }
-            _agent.CompleteOffMeshLink();
-            _climbing = false;
+            if (OnLink) _agent.CompleteOffMeshLink();
+            _climb = null;
         }
 
-        private void OnDisable()
+        private void CancelClimb()
         {
-            _climbing = false;
-            StopAllCoroutines();
+            if (!IsClimbing) return;
+            StopCoroutine(_climb);
+            _climb = null;
         }
+
+        private void OnDisable() => CancelClimb();
     }
 }
