@@ -242,8 +242,7 @@ namespace SonKandil.AI.Agents.Gulyabani
         {
             _dying = true;
             _dyingTime = 0f;
-            Motor.Stop();
-            Motor.Agent.enabled = false;
+            Motor.DisableNavigation();
             if (bodyCollider != null) bodyCollider.enabled = false;
             spriteAnimator.SetVisible(true);
             spriteAnimator.Play(data.deathFrames, data.deathFrames.Length / data.deathDuration, loop: false);

@@ -210,8 +210,7 @@ namespace SonKandil.AI.Agents.Tepegoz
             _dying = true;
             if (_airborne != null) Destroy(_airborne.gameObject);
             _dyingTime = 0f;
-            Motor.Stop();
-            if (Motor.Agent != null) Motor.Agent.enabled = false;
+            Motor.DisableNavigation();
             if (bodyCollider != null) bodyCollider.enabled = false;
             if (eyeCollider != null) eyeCollider.enabled = false;
             spriteAnimator.SpeedFactor = 1f;
