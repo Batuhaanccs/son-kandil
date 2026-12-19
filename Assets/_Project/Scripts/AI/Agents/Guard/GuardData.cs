@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SonKandil.AI.Agents.Guard
 {
-    /// <summary>Every tunable value of a hired guard (crossbowman), in one asset.</summary>
+    /// <summary>Every tunable value of a hired guard (musketeer), in one asset.</summary>
     [CreateAssetMenu(menuName = "Son Kandil/Allies/Guard Data", fileName = "GuardData")]
     public sealed class GuardData : ScriptableObject
     {
@@ -21,9 +21,9 @@ namespace SonKandil.AI.Agents.Guard
         public WeaponData weapon;
         [Tooltip("Engages targets within this range that it can see.")]
         [Min(1)] public float engageRange = 22f;
-        [Tooltip("Seconds between bolts (aim, shoot, reload).")]
+        [Tooltip("Seconds between shots (aim, shoot, reload).")]
         [Min(0.2f)] public float fireInterval = 2.2f;
-        [Tooltip("Delay from the shoot animation starting to the bolt leaving.")]
+        [Tooltip("Delay from the shoot animation starting to the ball leaving.")]
         [Min(0)] public float shotDelay = 0.15f;
         [Tooltip("Random aim error in degrees: guards are not perfect.")]
         [Min(0)] public float aimError = 1.5f;

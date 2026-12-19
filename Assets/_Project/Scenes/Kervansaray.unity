@@ -20924,7 +20924,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4291618546
   m_fontColor: {r: 0.95, g: 0.9, b: 0.8, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -20937,7 +20937,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -24356,6 +24356,7 @@ MonoBehaviour:
   gateHealth: {fileID: 508368173}
   horde: {fileID: 674613044}
   effectPool: {fileID: 424055487}
+  muzzleSmoke: {fileID: 4932868606006895042, guid: 0d58d35f88e16b647845842c8a7a79ff, type: 3}
 --- !u!43 &678227252
 Mesh:
   m_ObjectHideFlags: 0

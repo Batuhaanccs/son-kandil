@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace SonKandil.Economy
 {
-    /// <summary>Hires a crossbowman who takes the next free post behind the gate (limited by the posts).</summary>
+    /// <summary>Hires a musketeer who takes the next free post behind the gate (limited by the posts).</summary>
     [CreateAssetMenu(menuName = "Son Kandil/Shop/Hire Guard", fileName = "Shop_Guard")]
     public sealed class HireGuardItem : ShopItem
     {

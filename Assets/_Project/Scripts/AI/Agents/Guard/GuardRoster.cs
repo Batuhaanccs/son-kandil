@@ -24,6 +24,8 @@ namespace SonKandil.AI.Agents.Guard
         [SerializeField] private Health gateHealth;
         [SerializeField] private HordeManager horde;
         [SerializeField] private PrefabPool effectPool;
+        [Tooltip("Flash and powder smoke at the muzzle for each guard shot.")]
+        [SerializeField] private PooledObject muzzleSmoke;
 
         private readonly List<GuardBrain> _guards = new();
         private readonly Dictionary<GuardBrain, Transform> _postOf = new();
@@ -64,7 +66,10 @@ namespace SonKandil.AI.Agents.Guard
 
         public void ShowTracer(WeaponData weapon, Vector3 from, Vector3 to)
         {
-            if (effectPool == null || weapon.tracerEffect == null) return;
+            if (effectPool == null) return;
+            if (muzzleSmoke != null && to != from)
+                effectPool.Spawn(muzzleSmoke, from, Quaternion.LookRotation(to - from));
+            if (weapon.tracerEffect == null) return;
             var tracer = effectPool.Spawn(weapon.tracerEffect, from, Quaternion.identity).GetComponent<SonKandil.Combat.TracerEffect>();
             if (tracer != null) tracer.Play(from, to);
         }

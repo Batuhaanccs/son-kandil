@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d456ffff23b039d4aaeb52dc09550171, type: 3}
-  m_Name: GuardCrossbow
+  m_Name: GuardMusket
   m_EditorClassIdentifier: SonKandil.Combat::SonKandil.Combat.WeaponData
   displayName: "Muhaf\u0131z arbaleti"
   icon: {fileID: 0}
