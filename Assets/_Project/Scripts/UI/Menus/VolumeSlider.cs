@@ -17,7 +17,8 @@ namespace SonKandil.UI
         [SerializeField] private string parameter = "MasterVolume";
         [SerializeField, Range(0, 1)] private float defaultVolume = 0.8f;
 
-        private string Key => "volume." + parameter;
+        // The master key keeps its old name so settings saved before the mixer still load.
+        private string Key => parameter == "MasterVolume" ? "volume.master" : "volume." + parameter;
 
         private void Awake() => slider.onValueChanged.AddListener(OnChanged);
 

@@ -48,6 +48,7 @@ namespace SonKandil.Audio
             go.transform.SetParent(transform, false);
             var s = go.AddComponent<AudioSource>();
             s.loop = true; s.playOnAwake = false; s.spatialBlend = 0f; s.volume = 0f;
+            s.ignoreListenerPause = true; // the score carries on under the pause menu
             s.outputAudioMixerGroup = output;
             return s;
         }
@@ -77,6 +78,8 @@ namespace SonKandil.Audio
 
             if (clip != null && continueSameClip && _active.clip == clip && _active.isPlaying) return;
             var next = _active == _a ? _b : _a;
+            // Quick A -> B -> A: the clip still fading out is the one we want; bring it back up.
+            if (clip != null && next.clip == clip && next.isPlaying) { _active = next; return; }
             next.clip = clip;
             next.volume = 0f;
             if (clip != null) next.Play(); else next.Stop();

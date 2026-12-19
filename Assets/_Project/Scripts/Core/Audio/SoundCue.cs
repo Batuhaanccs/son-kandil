@@ -30,6 +30,8 @@ namespace SonKandil.Core.Audio
         [Min(0f)] public float minInterval;
         [Tooltip("Lower plays over higher when every voice is busy (Unity priority: 0 = most important).")]
         [Range(0, 256)] public int priority = 128;
+        [Tooltip("Keeps playing while the game is paused (AudioListener.pause), e.g. menu clicks.")]
+        public bool ignorePause;
 
         private int _last = -1;
 
@@ -37,8 +39,9 @@ namespace SonKandil.Core.Audio
         {
             if (clips == null || clips.Length == 0) return null;
             if (clips.Length == 1) return clips[0];
-            int i = Random.Range(0, clips.Length - 1);
-            if (i >= _last) i++;
+            int i;
+            if (_last < 0 || _last >= clips.Length) i = Random.Range(0, clips.Length);
+            else { i = Random.Range(0, clips.Length - 1); if (i >= _last) i++; }
             _last = i;
             return clips[i];
         }

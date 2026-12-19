@@ -58,6 +58,7 @@ namespace SonKandil.Audio
             s.minDistance = cue.minDistance;
             s.maxDistance = cue.maxDistance;
             s.priority = cue.priority;
+            s.ignoreListenerPause = cue.ignorePause;
             s.volume = Random.Range(cue.volume.x, cue.volume.y) * r.VolumeScale;
             s.pitch = Random.Range(cue.pitch.x, cue.pitch.y);
             s.Play();

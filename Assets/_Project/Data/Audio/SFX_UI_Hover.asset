@@ -22,3 +22,4 @@ MonoBehaviour:
   maxDistance: 10
   minInterval: 0.05
   priority: 0
+  ignorePause: 1
