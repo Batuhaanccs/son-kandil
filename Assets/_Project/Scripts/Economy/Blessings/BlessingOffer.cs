@@ -6,75 +6,144 @@ using UnityEngine;
 
 namespace SonKandil.Economy
 {
-    /// <summary>
-    /// At every dawn (not the last), draws a few different blessings from the pool, weighted and
-    /// skipping any that are used up or would do nothing right now. Choosing one applies it and moves
-    /// on to the day. The view only listens to <see cref="Offered"/>; nothing else knows this exists.
-    /// </summary>
+    /// <summary>One free blessing per dawn. Only replacing the selection costs gold.</summary>
     public sealed class BlessingOffer : MonoBehaviour
     {
         [SerializeField] private Shop shop;
         [SerializeField] private Blessing[] pool = Array.Empty<Blessing>();
+        [Tooltip("Repeatable supplies fill the remaining slots when too few upgrades are available.")]
+        [SerializeField] private Blessing[] supplies = Array.Empty<Blessing>();
         [SerializeField, Range(1, 4)] private int choices = 3;
+        [SerializeField, Min(1)] private int firstRerollCost = 25;
+        [Tooltip("Additional gold for each repeat at the same dawn.")]
+        [SerializeField, Min(1)] private int rerollCostStep = 35;
         [SerializeField] private GameStateEventChannel stateChannel;
-        [Tooltip("Raised after a blessing is chosen, so the run continues to the day.")]
         [SerializeField] private VoidEventChannel dawnContinueRequested;
 
         private readonly List<Blessing> _offer = new();
         private readonly Dictionary<Blessing, int> _taken = new();
+        private int _rerolls;
+        private bool _paying;
 
-        /// <summary>A new set of choices is ready (empty when there is nothing to offer).</summary>
         public event Action Offered;
         public IReadOnlyList<Blessing> Current => _offer;
         public int Taken(Blessing b) => _taken.TryGetValue(b, out int n) ? n : 0;
+        public int RerollCost => (int)Math.Min(int.MaxValue, firstRerollCost + (long)_rerolls * rerollCostStep);
+        public int Gold => shop != null && shop.Context?.Wallet != null ? shop.Gold : 0;
+        public bool HasAlternatives { get; private set; }
+        public bool CanReroll => AtDawn && !_paying && HasAlternatives && Gold >= RerollCost;
+        private bool AtDawn => stateChannel != null && stateChannel.HasValue &&
+            stateChannel.Last.Current == GameState.Dawn && !stateChannel.Last.Paused;
 
         private void OnEnable()
         {
-            if (stateChannel == null) return;
-            stateChannel.Raised += OnState;
+            if (stateChannel != null) stateChannel.Raised += OnState;
         }
 
-        private void OnDisable() { if (stateChannel != null) stateChannel.Raised -= OnState; }
+        private void OnDisable()
+        {
+            if (stateChannel != null) stateChannel.Raised -= OnState;
+        }
 
         private void OnState(GameStateChange c)
         {
-            if (c.Paused) return;
-            if (c.Current == GameState.Prep && c.NightIndex == 0 && c.Previous != GameState.Dawn) _taken.Clear(); // new run
-            if (c.Current == GameState.Dawn && c.Previous != GameState.Dawn) Draw();
-            else if (c.Current != GameState.Dawn && _offer.Count > 0) { _offer.Clear(); Offered?.Invoke(); }
+            if (c.Paused || c.Previous == c.Current) return;
+            if (c.Current == GameState.Prep && c.NightIndex == 0 && c.Previous != GameState.Dawn)
+                _taken.Clear();
+            if (c.Current == GameState.Dawn)
+            {
+                _rerolls = 0;
+                Draw(false);
+            }
+            else if (_offer.Count > 0) Clear();
         }
 
-        private void Draw()
+        private void Clear()
         {
             _offer.Clear();
-            var context = shop != null ? shop.Context : null;
-            var candidates = new List<Blessing>();
-            foreach (var b in pool)
-            {
-                if (b == null || (b.maxTakes > 0 && Taken(b) >= b.maxTakes)) continue;
-                if (context != null && b.CanApply(context)) candidates.Add(b);
-            }
-            for (int k = 0; k < choices && candidates.Count > 0; k++)
-            {
-                float total = 0f;
-                foreach (var b in candidates) total += b.weight;
-                float r = UnityEngine.Random.value * total;
-                int pick = candidates.Count - 1;
-                for (int i = 0; i < candidates.Count; i++) { r -= candidates[i].weight; if (r <= 0f) { pick = i; break; } }
-                _offer.Add(candidates[pick]);
-                candidates.RemoveAt(pick);
-            }
+            HasAlternatives = false;
             Offered?.Invoke();
         }
 
-        /// <summary>Apply offer <paramref name="index"/> and continue to the day.</summary>
+        private bool Eligible(Blessing b) => b != null && b.weight > 0f &&
+            (b.maxTakes == 0 || Taken(b) < b.maxTakes) &&
+            shop != null && shop.Context != null && b.CanApply(shop.Context);
+
+        private void Collect(Blessing[] source, List<Blessing> candidates)
+        {
+            foreach (var b in source)
+                if (Eligible(b) && !candidates.Contains(b)) candidates.Add(b);
+        }
+
+        private void TakeFrom(List<Blessing> candidates)
+        {
+            while (_offer.Count < choices && candidates.Count > 0)
+            {
+                float total = 0f;
+                foreach (var b in candidates) total += b.weight;
+                float roll = UnityEngine.Random.value * total;
+                int i = 0;
+                while (i < candidates.Count - 1 && roll > candidates[i].weight)
+                    roll -= candidates[i++].weight;
+                _offer.Add(candidates[i]);
+                candidates.RemoveAt(i);
+            }
+        }
+
+        public bool TryReroll() => CanReroll && Draw(true);
+
+        private bool Draw(bool paid)
+        {
+            var fresh = new List<Blessing>();
+            var repeats = new List<Blessing>();
+            Collect(pool, fresh);
+            var guaranteed = new List<Blessing>();
+            if (fresh.Count < choices)
+            {
+                guaranteed.AddRange(fresh);
+                fresh.Clear();
+                Collect(supplies, fresh);
+                fresh.RemoveAll(guaranteed.Contains);
+            }
+            int total = guaranteed.Count + fresh.Count;
+
+            if (paid)
+            {
+                // Always show at least one new card. Charge before changing the offer or RNG.
+                foreach (var b in _offer)
+                    if (fresh.Remove(b)) repeats.Add(b);
+                if (fresh.Count == 0) return false;
+                _paying = true;
+                try
+                {
+                    if (!shop.Context.Wallet.TrySpend(RerollCost)) return false;
+                    _rerolls++;
+                }
+                finally { _paying = false; }
+            }
+
+            _offer.Clear();
+            _offer.AddRange(guaranteed);
+            TakeFrom(fresh);
+            TakeFrom(repeats);
+            HasAlternatives = total > _offer.Count;
+            Offered?.Invoke();
+            return true;
+        }
+
         public void Choose(int index)
         {
-            if (index < 0 || index >= _offer.Count || shop == null) return;
+            if (!AtDawn || _paying || index < 0 || index >= _offer.Count) return;
             var b = _offer[index];
-            if (b.CanApply(shop.Context)) b.Apply(shop.Context);
-            _taken[b] = Taken(b) + 1;
+            if (!Eligible(b))
+            {
+                Draw(false);
+                return;
+            }
             _offer.Clear();
+            HasAlternatives = false;
+            b.Apply(shop.Context);
+            _taken[b] = Taken(b) + 1;
             Offered?.Invoke();
             if (dawnContinueRequested != null) dawnContinueRequested.Raise();
         }

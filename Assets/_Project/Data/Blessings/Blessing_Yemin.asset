@@ -16,6 +16,6 @@ MonoBehaviour:
   description: "Bedava bir t\xFCfekli muhaf\u0131z kap\u0131ya n\xF6bete gelir."
   flavour: "Oca\u011Fa and i\xE7en, \u015Fafa\u011Fa kadar bekler."
   weight: 1
-  maxTakes: 2
+  maxTakes: 0
   items:
   - {fileID: 11400000, guid: 09f10ae186bfe014e9776363a4eee7a3, type: 2}

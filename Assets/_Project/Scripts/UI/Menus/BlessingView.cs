@@ -17,6 +17,8 @@ namespace SonKandil.UI
         [SerializeField] private Transform cardRoot;
         [SerializeField] private GameObject continueButton;
         [SerializeField] private GameObject heading;
+        [SerializeField] private Button rerollButton;
+        [SerializeField] private TMP_Text rerollLabel;
 
         private readonly List<Button> _cards = new();
 
@@ -25,15 +27,27 @@ namespace SonKandil.UI
         private void OnEnable()
         {
             if (offer == null) return;
+            if (rerollButton != null) rerollButton.onClick.AddListener(Reroll);
             offer.Offered += Rebuild;
             Rebuild();
         }
 
-        private void OnDisable() { if (offer != null) offer.Offered -= Rebuild; }
+        private void OnDisable()
+        {
+            if (offer != null) offer.Offered -= Rebuild;
+            if (rerollButton != null) rerollButton.onClick.RemoveListener(Reroll);
+        }
+
+        private void Reroll() => offer.TryReroll();
 
         private void Rebuild()
         {
-            foreach (var c in _cards) if (c != null) Destroy(c.gameObject);
+            foreach (var c in _cards)
+            {
+                if (c == null) continue;
+                c.gameObject.SetActive(false);
+                Destroy(c.gameObject);
+            }
             _cards.Clear();
             var list = offer.Current;
             for (int i = 0; i < list.Count; i++)
@@ -51,6 +65,13 @@ namespace SonKandil.UI
             bool choosing = list.Count > 0;
             if (continueButton != null) continueButton.SetActive(!choosing);
             if (heading != null) heading.SetActive(choosing);
+            if (rerollButton != null)
+            {
+                rerollButton.gameObject.SetActive(choosing && offer.HasAlternatives);
+                rerollButton.interactable = offer.CanReroll;
+                if (rerollLabel != null)
+                    rerollLabel.text = $"Yenile  ·  {offer.RerollCost} altın     Kese {offer.Gold}";
+            }
         }
     }
 }
