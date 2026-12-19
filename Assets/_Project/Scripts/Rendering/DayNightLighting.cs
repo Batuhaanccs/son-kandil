@@ -42,6 +42,7 @@ namespace SonKandil.Rendering
         private LightingPreset _from;
         private LightingPreset _to;
         private float _t = 1f;
+        private bool _receivedState;
 
         private void OnEnable()
         {
@@ -57,7 +58,12 @@ namespace SonKandil.Rendering
             if (stateChannel != null)
             {
                 stateChannel.Raised += OnStateChanged;
-                if (stateChannel.HasValue) start = PresetFor(stateChannel.Last.Current) ?? night;
+                if (stateChannel.HasValue)
+                {
+                    var current = PresetFor(stateChannel.Last.Current);
+                    if (current != null) start = current;
+                    _receivedState = true;
+                }
             }
             Snap(start);
         }
@@ -65,6 +71,10 @@ namespace SonKandil.Rendering
         private void OnDisable()
         {
             if (stateChannel != null) stateChannel.Raised -= OnStateChanged;
+            if (_from != null && _from.hideFlags == HideFlags.DontSave) Destroy(_from);
+            _from = null;
+            _to = null;
+            _receivedState = false;
             if (_skyInstance != null)
             {
                 if (RenderSettings.skybox == _skyInstance) RenderSettings.skybox = _skyOriginal;
@@ -88,7 +98,17 @@ namespace SonKandil.Rendering
         private void OnStateChanged(GameStateChange change)
         {
             var target = PresetFor(change.Current);
-            if (target == null || target == _to) return;
+            if (target == null) return;
+            // The first state of a session (boot -> menu, or a scene reload on restart) appears
+            // instantly; only later changes are played as time passing.
+            if (!_receivedState || change.Previous == GameState.Boot)
+            {
+                _receivedState = true;
+                if (_from != null && _from.hideFlags == HideFlags.DontSave) Destroy(_from);
+                Snap(target);
+                return;
+            }
+            if (target == _to) return;
             // Start from wherever the current blend has got to, so quick state changes never pop.
             var captured = Capture();
             if (_from != null && _from.hideFlags == HideFlags.DontSave) Destroy(_from);
