@@ -62,6 +62,8 @@ namespace SonKandil.Player
 
         public WeaponData CurrentWeapon => _current >= 0 ? _slots[_current].Data : null;
         public bool IsReloading => _reloading;
+        internal bool CanAim => isActiveAndEnabled && !Holstered && !_reloading && Time.time >= _equipEndTime;
+        internal float AimSpread { get; set; } = 1f;
         /// <summary>True while the hands are busy (carrying something): no firing, reloading or switching.</summary>
         public bool Holstered { get; private set; }
 
@@ -187,7 +189,7 @@ namespace SonKandil.Player
         {
             float spread = data.baseSpread * (1f + motor.SpeedRatio * data.movingSpreadMultiplier);
             if (!motor.IsGrounded) spread *= data.airborneSpreadMultiplier;
-            return spread;
+            return spread * AimSpread;
         }
 
         private static Vector3 ApplySpread(Vector3 forward, float degrees)

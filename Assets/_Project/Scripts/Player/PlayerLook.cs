@@ -19,10 +19,11 @@ namespace SonKandil.Player
         private Vector2 _recoil;   // x = pitch (up is negative), y = yaw
 
         public Transform CameraRoot => cameraRoot;
+        internal float AimSensitivity { get; set; } = 1f;
 
         private void Update()
         {
-            Vector2 look = input.Look;
+            Vector2 look = input.Look * AimSensitivity;
             Vector2 delta = input.LookIsDelta
                 ? look * settings.mouseSensitivity
                 : look * (settings.gamepadSensitivity * Time.deltaTime);
