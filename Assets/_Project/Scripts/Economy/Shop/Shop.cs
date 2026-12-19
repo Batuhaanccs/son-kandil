@@ -73,6 +73,11 @@ namespace SonKandil.Economy
 
         private void OnState(GameStateChange c)
         {
+            if (!c.Paused && c.Previous != c.Current)
+            {
+                if (c.Current == GameState.Night) _context.StartNight();
+                else if (c.Previous == GameState.Night) _context.EndNight();
+            }
             CanOpen = c.Current == GameState.Prep && !c.Paused;
             if (!CanOpen) Close();
         }
