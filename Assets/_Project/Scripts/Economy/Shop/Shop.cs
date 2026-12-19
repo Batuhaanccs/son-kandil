@@ -26,6 +26,7 @@ namespace SonKandil.Economy
         [SerializeField] private Health gateHealth;
         [SerializeField] private GuardRoster guards;
         [SerializeField] private BarrelSupply barrels;
+        [SerializeField] private SonKandil.AI.Core.LanternSupply lanterns;
 
         [Header("Channels")]
         [SerializeField] private GameStateEventChannel stateChannel;
@@ -51,7 +52,7 @@ namespace SonKandil.Economy
 
         private void Awake()
         {
-            _context = new ShopContext { Weapons = weapons, PlayerHealth = playerHealth, Dash = dash, GateHealth = gateHealth, Guards = guards, Barrels = barrels };
+            _context = new ShopContext { Weapons = weapons, PlayerHealth = playerHealth, Dash = dash, GateHealth = gateHealth, Guards = guards, Barrels = barrels, Lanterns = lanterns };
             _bought = new int[items.Length];
         }
 

@@ -14,5 +14,6 @@ namespace SonKandil.Economy
         public Health GateHealth;
         public GuardRoster Guards;
         public BarrelSupply Barrels;
+        public SonKandil.AI.Core.LanternSupply Lanterns;
     }
 }
