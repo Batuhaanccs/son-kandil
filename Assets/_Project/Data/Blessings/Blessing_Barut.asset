@@ -16,7 +16,7 @@ MonoBehaviour:
   description: "Tezg\xE2h\u0131n yan\u0131na iki barut f\u0131\xE7\u0131s\u0131 b\u0131rak\u0131l\u0131r."
   flavour: "Bir k\u0131v\u0131lc\u0131m, bin yarat\u0131k."
   weight: 0.9
-  maxTakes: 3
+  maxTakes: 0
   items:
   - {fileID: 11400000, guid: d3c92a29e22a309458c7a4703991beef, type: 2}
   - {fileID: 11400000, guid: d3c92a29e22a309458c7a4703991beef, type: 2}

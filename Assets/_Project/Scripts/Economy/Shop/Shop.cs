@@ -36,7 +36,6 @@ namespace SonKandil.Economy
         [SerializeField] private VoidEventChannel closeRequested;
 
         private ShopContext _context;
-        private int[] _bought;
 
         /// <summary>Anything the view shows changed (opened, closed, bought).</summary>
         public event Action Changed;
@@ -48,14 +47,13 @@ namespace SonKandil.Economy
         public ShopContext Context => _context;
         public int Count => items.Length;
         public ShopItem Item(int i) => items[i];
-        public int Bought(int i) => _bought[i];
+        public int Bought(int i) => _context.Granted(items[i]);
         /// <summary>Current price of item i (grows with each purchase for tiered upgrades).</summary>
-        public int Price(int i) => items[i].PriceFor(_bought[i]);
+        public int Price(int i) => items[i].PriceFor(Bought(i));
 
         private void Awake()
         {
             _context = new ShopContext { Wallet = wallet, Weapons = weapons, PlayerHealth = playerHealth, Dash = dash, GateHealth = gateHealth, Guards = guards, Barrels = barrels, Lanterns = lanterns };
-            _bought = new int[items.Length];
         }
 
         private void OnEnable()
@@ -100,9 +98,7 @@ namespace SonKandil.Economy
         /// <summary>Why item i cannot be bought right now (null = it can).</summary>
         public string BlockReason(int i)
         {
-            ShopItem item = items[i];
-            if (item.maxPurchases > 0 && _bought[i] >= item.maxPurchases) return "Tükendi";
-            if (!item.CanApply(_context, out string reason)) return reason;
+            if (!_context.CanGrant(items[i], out string reason)) return reason;
             if (!wallet.CanAfford(Price(i))) return "Altın yetmiyor";
             return null;
         }
@@ -112,17 +108,14 @@ namespace SonKandil.Economy
         /// <summary>True when the only thing stopping the purchase is gold (show the price in red, not a reason).</summary>
         public bool OnlyGoldMissing(int i)
         {
-            ShopItem item = items[i];
-            if (item.maxPurchases > 0 && _bought[i] >= item.maxPurchases) return false;
-            return item.CanApply(_context, out _) && !wallet.CanAfford(Price(i));
+            return _context.CanGrant(items[i], out _) && !wallet.CanAfford(Price(i));
         }
 
         public bool TryBuy(int i)
         {
             if (!IsOpen || i < 0 || i >= items.Length || BlockReason(i) != null) return false;
             if (!wallet.TrySpend(Price(i))) return false;
-            items[i].Apply(_context);
-            _bought[i]++;
+            _context.Grant(items[i]);
             Changed?.Invoke(); // the wallet already raised once; this covers items whose state changed
             return true;
         }
