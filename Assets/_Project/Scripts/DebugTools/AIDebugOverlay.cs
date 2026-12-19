@@ -3,6 +3,7 @@ using SonKandil.AI.Agents;
 using SonKandil.AI.Agents.AlKarisi;
 using SonKandil.AI.Agents.Guard;
 using SonKandil.AI.Agents.Gulyabani;
+using SonKandil.AI.Agents.Traveler;
 using SonKandil.AI.Horde;
 using SonKandil.AI.Perception;
 using SonKandil.Input;
@@ -92,6 +93,8 @@ namespace SonKandil.DebugTools
                     CollectPath(g.Motor, guardColor);
                     if (g.Target != null) Add(g.transform.position + Vector3.up * 1.5f, g.Target.position + Vector3.up, Color.red);
                 }
+            foreach (TravelerBrain t in TravelerRegistry.All)
+                if (t != null) CollectPath(t.Motor, litColor);
             CollectFlowField();
         }
 
@@ -209,8 +212,11 @@ namespace SonKandil.DebugTools
             _label ??= new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerCenter };
             Camera cam = viewCamera;
             GUI.Label(new Rect(10, Screen.height - 60, 700, 24),
-                $"AI DEBUG (F1)   ·   Sürü: {(horde != null ? horde.AliveCount : 0)} ajan   ·   akış alanı: kapıya giden oklar", _label);
+                $"DURUM (F1)   ·   Sürü: {(horde != null ? horde.AliveCount : 0)} ajan   ·   akış alanı: kapıya giden oklar", _label);
             if (cam == null) return;
+            foreach (TravelerBrain t in TravelerRegistry.All)
+                if (t != null) DrawLabel(cam, t.transform.position + Vector3.up * 2.3f,
+                    $"{t.DisplayName}: {t.StateName}\ncan {t.Health.Current:0}");
             foreach (IEliteAgent e in EliteRegistry.All)
             {
                 if (e == null || e.transform == null || e.Health == null || !e.Health.IsAlive) continue;

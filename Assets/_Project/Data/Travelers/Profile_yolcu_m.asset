@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
+  m_Name: Profile_yolcu_m
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  anonymous: 1
+  displayName: Yolcu
+  profession: 
+  spriteMaterial: {fileID: 2100000, guid: e6efe5d04d4067347b80e03e0ffdf5e6, type: 2}
+  rescueLine: "Bu gece \xF6lece\u011Fim sanm\u0131\u015Ft\u0131m. Sana bir can bor\xE7luyum."
+  vendorGreeting: "Sabah yola d\xFC\u015Ferim, sana dua ederek.\nGece yine gelirler
+    mi?\nKap\u0131n sa\u011Flam, bek\xE7i. \u0130yi."
+  rescueGold: 0

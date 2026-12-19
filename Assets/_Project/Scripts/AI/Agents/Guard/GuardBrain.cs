@@ -3,6 +3,7 @@ using SonKandil.AI.Agents.Gulyabani;
 using SonKandil.AI.Core;
 using SonKandil.AI.Horde;
 using SonKandil.Combat;
+using SonKandil.Core.Noise;
 using UnityEngine;
 
 namespace SonKandil.AI.Agents.Guard
@@ -19,6 +20,7 @@ namespace SonKandil.AI.Agents.Guard
     public sealed class GuardBrain : MonoBehaviour
     {
         [SerializeField] private GuardData data;
+        [SerializeField] private NoiseEventChannel noise;
         [SerializeField] private Animator animator;
         [SerializeField] private Transform eye;
         [SerializeField] private Collider bodyCollider;
@@ -75,12 +77,14 @@ namespace SonKandil.AI.Agents.Guard
         {
             Health.Damaged += OnDamaged;
             Health.Died += OnDied;
+            if (noise != null) noise.Raised += OnNoise;
         }
 
         private void OnDisable()
         {
             Health.Damaged -= OnDamaged;
             Health.Died -= OnDied;
+            if (noise != null) noise.Raised -= OnNoise;
         }
 
         public void Initialise(GuardRoster roster, Transform post)
@@ -197,6 +201,19 @@ namespace SonKandil.AI.Agents.Guard
         public void SetAiming(bool on) { if (animator != null) animator.SetBool(AimingId, on); }
         public void SetWorking(bool on) { if (animator != null) animator.SetBool(WorkingId, on); }
         public void PlayShoot() { if (animator != null) animator.SetTrigger(ShootId); }
+
+        private void OnNoise(NoiseEvent alarm)
+        {
+            if (_dying || Roster == null || alarm.Type != NoiseType.Scream) return;
+            if ((alarm.Position - transform.position).sqrMagnitude > alarm.Radius * alarm.Radius) return;
+            _nextScan = 0f;
+            if (Target == null && Machine.IsIn(PostState))
+            {
+                Vector3 direction = alarm.Position - transform.position;
+                direction.y = 0f;
+                if (direction.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(direction);
+            }
+        }
 
         private void OnDamaged(DamageInfo info)
         {

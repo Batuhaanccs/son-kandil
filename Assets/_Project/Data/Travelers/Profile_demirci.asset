@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
+  m_Name: Profile_demirci
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  displayName: Demirci Hasan Usta
+  profession: demirci
+  spriteMaterial: {fileID: 2100000, guid: 59e5f40bd0de569498e405223bd96599, type: 2}
+  rescueLine: "\xD6rs\xFCm\xFC yolda b\u0131rakt\u0131m ama ellerim benimle. Sabah
+    oca\u011F\u0131 yakar\u0131m."
+  vendorGreeting: "Demir sab\u0131rla d\xF6v\xFCl\xFCr. Ne laz\u0131m?\nNamlunu getir,
+    bir bakal\u0131m.\nBu k\u0131l\u0131\xE7 bir gece daha dayan\u0131r."
+  rescueGold: 0

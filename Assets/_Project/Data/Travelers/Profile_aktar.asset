@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
+  m_Name: Profile_aktar
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  displayName: "Aktar G\xFClizar Ana"
+  profession: aktar
+  spriteMaterial: {fileID: 2100000, guid: b4ce03c3b83ee2a48ab6fd0486804f4c, type: 2}
+  rescueLine: "Heybemde nazar boncu\u011Fu da var, merhem de. Hepsi sizin."
+  vendorGreeting: "Gel kuzum. Yaraya merhem, g\xF6ze boncuk.\nYolun uzun. \xC7ar\u0131\u011F\u0131n
+    sa\u011Flam olsun.\nK\xF6t\xFC g\xF6z bu avluya giremez."
+  rescueGold: 0

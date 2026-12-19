@@ -32,6 +32,8 @@ namespace SonKandil.Combat
         public bool Invulnerable { get; set; }
         /// <summary>Scales incoming damage (1 = normal). Blessings lower it for the player.</summary>
         public float DamageTakenMultiplier { get; set; } = 1f;
+        /// <summary>Extra damage taken while the wicket beside this gate stands open (1 = normal).</summary>
+        public float WicketDamageMultiplier { get; set; } = 1f;
 
         public bool CanTakeDamage => IsAlive && !Invulnerable && Time.time >= _invulnerableUntil;
         public int OwnerId => GetInstanceID();
@@ -64,7 +66,7 @@ namespace SonKandil.Combat
         {
             if (!CanTakeDamage || info.Amount <= 0f) return;
 
-            float applied = Mathf.Min(Current, info.Amount * DamageTakenMultiplier);
+            float applied = Mathf.Min(Current, info.Amount * DamageTakenMultiplier * WicketDamageMultiplier);
             Current -= applied;
             if (invulnerabilityAfterHit > 0f) _invulnerableUntil = Time.time + invulnerabilityAfterHit;
 

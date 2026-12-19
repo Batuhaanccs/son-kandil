@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
+  m_Name: Profile_barutcu
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  displayName: "Barut\xE7u K\xE2z\u0131m"
+  profession: barutcu
+  spriteMaterial: {fileID: 2100000, guid: 2999bf94034082a49bc7e15065474f5a, type: 2}
+  rescueLine: "F\u0131\xE7\u0131lar\u0131m kuru kald\u0131 ya, gerisi kolay."
+  vendorGreeting: "Barut kuru, fitil haz\u0131r. Ate\u015Ften uzak dur.\nSa\xE7ma
+    m\u0131, fi\u015Fek mi?\nTek f\u0131\xE7\u0131 b\xFCt\xFCn bir s\xFCr\xFCy\xFC
+    da\u011F\u0131t\u0131r."
+  rescueGold: 0

@@ -1,7 +1,7 @@
 {
     "name": "SonKandil.AI",
     "rootNamespace": "SonKandil.AI",
-    "references": ["SonKandil.Core","SonKandil.Combat","Unity.AI.Navigation"],
+    "references": ["SonKandil.Core","SonKandil.Combat","Unity.AI.Navigation","SonKandil.Interaction"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

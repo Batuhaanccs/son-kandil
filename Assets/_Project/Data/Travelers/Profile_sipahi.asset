@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
+  m_Name: Profile_sipahi
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  displayName: "Sipahi Do\u011Fan Bey"
+  profession: sipahi
+  spriteMaterial: {fileID: 2100000, guid: 006a0071b350c77469a8ecf638b40a88, type: 2}
+  rescueLine: "At\u0131m\u0131 yitirdim, k\u0131l\u0131c\u0131m\u0131 de\u011Fil.
+    Bu kap\u0131y\u0131 birlikte tutar\u0131z."
+  vendorGreeting: "Adam m\u0131 laz\u0131m? Benimkiler n\xF6bet bilir.\nTalim gece
+    de\u011Fil, g\xFCnd\xFCz yap\u0131l\u0131r.\nBur\xE7lara iki ki\u015Fi daha koy."
+  rescueGold: 0

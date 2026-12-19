@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
+  m_Name: Profile_hanci
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  displayName: "Hanc\u0131 Musa Baba"
+  profession: hanci
+  spriteMaterial: {fileID: 2100000, guid: 956f75c25af503f42958b0cf72a48d4a, type: 2}
+  rescueLine: "Kap\u0131 yerinde durduk\xE7a bu han da durur, evlat."
+  vendorGreeting: "Gel evlat. S\u0131cak \xE7orba da var, barut da.\nGece uzun olacak.
+    Eksi\u011Fini \u015Fimdi tamamla.\nKap\u0131y\u0131 sen tut, gerisini ben d\xFC\u015F\xFCn\xFCr\xFCm."
+  rescueGold: 0
