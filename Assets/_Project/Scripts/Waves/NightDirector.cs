@@ -27,6 +27,8 @@ namespace SonKandil.Waves
         [Tooltip("Entry/patrol points and player anchor handed to elite enemies.")]
         [SerializeField] private EliteSceneContext eliteContext;
         [SerializeField] private GoldWallet wallet;
+        [Tooltip("Kill gold is multiplied by this while the Al karısı has blown the kandil out.")]
+        [SerializeField, Range(0, 1)] private float snuffedGoldFactor = 0.5f;
 
         [Header("Channels")]
         [SerializeField] private GameStateEventChannel stateChannel;
@@ -166,7 +168,7 @@ namespace SonKandil.Waves
         private void CountKill(int gold)
         {
             _kills++;
-            _killGold += gold;
+            _killGold += kandil != null && kandil.IsSnuffed ? Mathf.RoundToInt(gold * snuffedGoldFactor) : gold;
         }
 
         private int KillGoldNow => Mathf.RoundToInt(_killGold * _level.rewardMultiplier);
@@ -208,7 +210,8 @@ namespace SonKandil.Waves
         private void PublishProgress()
         {
             var p = new NightProgress(_nightIndex, run.nights.Length, Mathf.CeilToInt(SecondsLeft), horde.AliveCount + AliveElites(),
-                _schedule.Count - _nextSpawn + _night.elites.Length - _nextElite, KillGoldNow);
+                _schedule.Count - _nextSpawn + _night.elites.Length - _nextElite, KillGoldNow,
+                kandil != null && kandil.IsSnuffed);
             if (p.SameAs(_lastProgress)) return;
             _lastProgress = p;
             if (nightProgress != null) nightProgress.Raise(p);

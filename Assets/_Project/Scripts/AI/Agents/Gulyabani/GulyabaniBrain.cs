@@ -149,6 +149,13 @@ namespace SonKandil.AI.Agents.Gulyabani
         private void OnHeard(NoiseEvent noise)
         {
             if (_dying || Machine.IsIn(Away) || Machine.IsIn(Flee)) return;
+            // The Al karısı's shriek is an alarm: it gives away the player, wherever this hunter is.
+            if (noise.Type == NoiseType.Scream && Player != null && !Machine.IsIn(Attack))
+            {
+                Awareness.Alert(Player.position);
+                if (!Machine.IsIn(Chase)) Machine.ChangeState(Chase);
+                return;
+            }
             Awareness.OnHeard(noise.Position);
             if (Machine.IsIn(Investigate)) Investigate.Retarget(noise.Position);
         }

@@ -1,5 +1,7 @@
+using System;
 using SonKandil.Core.Events;
 using SonKandil.Core.GameFlow;
+using SonKandil.Core.Runtime;
 using SonKandil.Interaction;
 using UnityEngine;
 
@@ -8,32 +10,46 @@ namespace SonKandil.Waves
     /// <summary>
     /// The kandil in the courtyard. During Prep: tap Interact to choose its level (risk vs reward),
     /// hold to light it, which requests the night. Its light follows the chosen level at night and
-    /// dims during the day.
+    /// dims during the day. At night the Al karısı can blow it out (<see cref="ISnuffableLight"/>):
+    /// while it is out, kills pay less, until the player holds Interact at it to relight it.
     /// </summary>
-    public sealed class Kandil : MonoBehaviour, IInteractable
+    public sealed class Kandil : MonoBehaviour, IInteractable, ISnuffableLight
     {
         [SerializeField] private RunData run;
         [SerializeField] private Light flameLight;
         [SerializeField] private GameStateEventChannel stateChannel;
         [SerializeField] private VoidEventChannel nightStartRequested;
         [SerializeField, Min(0.1f)] private float holdToLight = 1f;
+        [SerializeField, Min(0.1f)] private float holdToRelight = 1.5f;
 
         [Header("Day look")]
         [SerializeField, Min(0)] private float unlitIntensity = 0.3f;
         [SerializeField, Min(0)] private float unlitRange = 3f;
         [SerializeField, Min(0.1f)] private float lightFadeSpeed = 4f;
 
+        [Header("Snuffed look")]
+        [SerializeField, Min(0)] private float snuffedIntensity = 0.05f;
+        [SerializeField, Min(0)] private float snuffedRange = 2f;
+
         private int _selected;
         private bool _prep;
         private bool _lit;
+        private bool _snuffed;
         private float _targetIntensity, _targetRange;
         private string _prompt;
 
-        public int SelectedLevel => _selected;
+        /// <summary>Raised with true when blown out, false when relit or the night ends.</summary>
+        public event Action<bool> SnuffedChanged;
 
-        public bool CanInteract => _prep;
+        public int SelectedLevel => _selected;
+        public bool IsSnuffed => _snuffed;
+
+        public bool IsLit => _lit && !_snuffed;
+        public Vector3 Position => transform.position;
+
+        public bool CanInteract => _prep || _snuffed;
         public string Prompt => _prompt;
-        public float HoldDuration => holdToLight;
+        public float HoldDuration => _snuffed ? holdToRelight : holdToLight;
         public bool RepeatHold => false;
 
         private void Awake()
@@ -55,6 +71,8 @@ namespace SonKandil.Waves
         {
             _prep = change.Current == GameState.Prep && !change.Paused;
             _lit = change.Current == GameState.Night || (change.Paused && _lit);
+            if (!_lit) SetSnuffed(false); // a new night always starts with the flame burning
+            RefreshPrompt();
             ApplyTargets(snap: false);
         }
 
@@ -67,12 +85,28 @@ namespace SonKandil.Waves
 
         public void CompleteHold()
         {
+            if (_snuffed) { SetSnuffed(false); return; }
             if (!_prep) return;
             nightStartRequested.Raise();
         }
 
+        public void Snuff()
+        {
+            if (IsLit) SetSnuffed(true);
+        }
+
+        private void SetSnuffed(bool snuffed)
+        {
+            if (_snuffed == snuffed) return;
+            _snuffed = snuffed;
+            RefreshPrompt();
+            ApplyTargets(snap: snuffed); // blown out: goes dark at once; relit: fades back up
+            SnuffedChanged?.Invoke(snuffed);
+        }
+
         private void RefreshPrompt()
         {
+            if (_snuffed) { _prompt = "<color=#ff6655>Kandil söndü!</color> Ganimet azaldı\n[E basılı tut] yeniden yak"; return; }
             if (run == null || run.kandilLevels.Length == 0) { _prompt = "Kandil"; return; }
             RunData.KandilLevel l = run.GetLevel(_selected);
             _prompt = $"Kandil: <b>{l.displayName}</b>  (düşman ×{l.enemyMultiplier:0.##}, ödül ×{l.rewardMultiplier:0.##})\n" +
@@ -82,8 +116,8 @@ namespace SonKandil.Waves
         private void ApplyTargets(bool snap)
         {
             RunData.KandilLevel l = run != null ? run.GetLevel(_selected) : default;
-            _targetIntensity = _lit ? l.lightIntensity : unlitIntensity;
-            _targetRange = _lit ? l.lightRange : unlitRange;
+            _targetIntensity = _snuffed ? snuffedIntensity : _lit ? l.lightIntensity : unlitIntensity;
+            _targetRange = _snuffed ? snuffedRange : _lit ? l.lightRange : unlitRange;
             if (snap && flameLight != null)
             {
                 flameLight.intensity = _targetIntensity;
