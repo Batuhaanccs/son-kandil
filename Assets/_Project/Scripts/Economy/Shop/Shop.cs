@@ -1,4 +1,5 @@
 using System;
+using SonKandil.AI.Agents.Guard;
 using SonKandil.Combat;
 using SonKandil.Core.Events;
 using SonKandil.Core.GameFlow;
@@ -22,6 +23,7 @@ namespace SonKandil.Economy
         [SerializeField] private Health playerHealth;
         [SerializeField] private PlayerDash dash;
         [SerializeField] private Health gateHealth;
+        [SerializeField] private GuardRoster guards;
 
         [Header("Channels")]
         [SerializeField] private GameStateEventChannel stateChannel;
@@ -45,7 +47,7 @@ namespace SonKandil.Economy
 
         private void Awake()
         {
-            _context = new ShopContext { Weapons = weapons, PlayerHealth = playerHealth, Dash = dash, GateHealth = gateHealth };
+            _context = new ShopContext { Weapons = weapons, PlayerHealth = playerHealth, Dash = dash, GateHealth = gateHealth, Guards = guards };
             _bought = new int[items.Length];
         }
 

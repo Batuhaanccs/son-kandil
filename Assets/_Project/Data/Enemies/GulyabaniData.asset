@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GulyabaniData
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Gulyabani.GulyabaniData
   maxHealth: 260
+  goldReward: 15
   patrolSpeed: 1.6
   investigateSpeed: 2.6
   chaseSpeed: 4.6
@@ -24,13 +25,27 @@ MonoBehaviour:
   suspiciousThreshold: 0.3
   hearingSensitivity: 1
   heardSuspicion: 0.6
+  stalkSpeed: 3.2
+  pounceDistance: 7
+  cornerDistance: 3
+  playerViewHalfAngle: 70
+  flankAngle: 110
+  flankDistance: 12
   patrolWaitTime: 2
   investigateLookTime: 3
   loseTargetTime: 3
   attackDamage: 22
+  allyMask:
+    serializedVersion: 2
+    m_Bits: 512
   attackRange: 1.9
+  lungeRange: 5.5
+  lungeMaxDistance: 6.5
+  leapDuration: 0.35
+  leapHeight: 1.1
   attackWindup: 0.45
   attackRecover: 0.35
+  backOffDistance: 4.5
   attackCooldown: 1.2
   fleeHealthFraction: 0.35
   returnDelay: 20

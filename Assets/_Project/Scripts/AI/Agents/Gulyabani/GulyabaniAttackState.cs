@@ -62,6 +62,7 @@ namespace SonKandil.AI.Agents.Gulyabani
             // Land just short of the player: overlapping bodies would shove the player's controller away.
             _leapDistance = Mathf.Clamp(to.magnitude - LandShort, 0f, Data.lungeMaxDistance);
             _travelled = 0f;
+            _alliesHit.Clear();
             if (!Motor.Agent.isActiveAndEnabled || !Motor.Agent.isOnNavMesh) { Brain.Machine.ChangeState(Brain.Chase); return; }
             Motor.Agent.ResetPath();
             Brain.Sprite.Play(Data.strikeFrames, 1f, loop: true);
@@ -90,6 +91,8 @@ namespace SonKandil.AI.Agents.Gulyabani
                 }
             }
 
+            HitAlliesInTheWay();
+
             if (k >= 1f)
             {
                 Brain.NextAttackTime = Time.time + Data.attackRecover + Data.attackCooldown;
@@ -102,6 +105,22 @@ namespace SonKandil.AI.Agents.Gulyabani
             float k = Data.attackRecover > 0f ? Mathf.Clamp01(_timer / Data.attackRecover) : 1f;
             Brain.Sprite.SetPose(0f, Mathf.Lerp(0.8f, 1f, k)); // absorbs the landing, then stands up
             if (_timer >= Data.attackRecover) Brain.Machine.ChangeState(Brain.Chase);
+        }
+
+        private static readonly Collider[] AllyHits = new Collider[8];
+        private readonly System.Collections.Generic.HashSet<IDamageable> _alliesHit = new();
+
+        /// <summary>Guards standing on the leap's path are struck as well (once per leap).</summary>
+        private void HitAlliesInTheWay()
+        {
+            if (Data.allyMask.value == 0) return;
+            int n = Physics.OverlapSphereNonAlloc(Brain.transform.position + Vector3.up, Data.attackRange, AllyHits, Data.allyMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                IDamageable d = AllyHits[i].GetComponentInParent<IDamageable>();
+                if (d == null || !d.CanTakeDamage || !_alliesHit.Add(d)) continue;
+                d.TakeDamage(new DamageInfo(Data.attackDamage, DamageType.Melee, AllyHits[i].bounds.center, _leapDir, Brain.gameObject));
+            }
         }
 
         private void SetPhase(Phase phase)

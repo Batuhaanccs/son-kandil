@@ -5,7 +5,8 @@
         "SonKandil.Core",
         "SonKandil.Combat",
         "SonKandil.Player",
-        "SonKandil.Interaction"
+        "SonKandil.Interaction",
+        "SonKandil.AI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

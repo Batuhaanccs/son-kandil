@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using SonKandil.AI.Horde;
+using SonKandil.Combat;
+using SonKandil.Core.Pooling;
+using UnityEngine;
+
+namespace SonKandil.AI.Agents.Guard
+{
+    /// <summary>
+    /// The scene side of the guards: where they stand, where they hide and repair, what they shoot
+    /// at, and how many are hired. The shop hires through <see cref="Hire"/>; guards are prefabs and
+    /// get these scene references from here.
+    /// </summary>
+    public sealed class GuardRoster : MonoBehaviour
+    {
+        [SerializeField] private GuardBrain guardPrefab;
+        [Tooltip("Posts behind the gate, one guard each, filled in order.")]
+        [SerializeField] private Transform[] posts;
+        [Tooltip("Where a guard runs to when in danger (by the kandil).")]
+        [SerializeField] private Transform safeSpot;
+        [Tooltip("Inside the gate, where guards stand to repair it.")]
+        [SerializeField] private Transform repairSpot;
+        [SerializeField] private Transform spawnPoint;
+        [SerializeField] private Health gateHealth;
+        [SerializeField] private HordeManager horde;
+        [SerializeField] private PrefabPool effectPool;
+
+        private readonly List<GuardBrain> _guards = new();
+        private readonly Dictionary<GuardBrain, Transform> _postOf = new();
+
+        public Transform SafeSpot => safeSpot;
+        public Transform RepairSpot => repairSpot;
+        public Health GateHealth => gateHealth;
+        public HordeManager Horde => horde;
+        public int Count => _guards.Count;
+        public int Capacity => posts.Length;
+        public bool CanHire => _guards.Count < posts.Length && guardPrefab != null;
+        public IReadOnlyList<GuardBrain> Guards => _guards;
+
+        public bool Hire()
+        {
+            if (!CanHire) return false;
+            Transform post = FreePost();
+            Vector3 at = spawnPoint != null ? spawnPoint.position : post.position;
+            GuardBrain guard = Instantiate(guardPrefab, at, Quaternion.identity);
+            guard.Motor.Warp(at);
+            _guards.Add(guard);
+            _postOf[guard] = post;
+            guard.Initialise(this, post);
+            return true;
+        }
+
+        public void Remove(GuardBrain guard)
+        {
+            _guards.Remove(guard);
+            _postOf.Remove(guard);
+        }
+
+        private Transform FreePost()
+        {
+            foreach (Transform p in posts) if (!_postOf.ContainsValue(p)) return p;
+            return posts[0];
+        }
+
+        public void ShowTracer(WeaponData weapon, Vector3 from, Vector3 to)
+        {
+            if (effectPool == null || weapon.tracerEffect == null) return;
+            var tracer = effectPool.Spawn(weapon.tracerEffect, from, Quaternion.identity).GetComponent<SonKandil.Combat.TracerEffect>();
+            if (tracer != null) tracer.Play(from, to);
+        }
+    }
+}

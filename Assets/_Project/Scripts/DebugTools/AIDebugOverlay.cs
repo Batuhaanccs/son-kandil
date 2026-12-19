@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SonKandil.AI.Agents;
 using SonKandil.AI.Agents.AlKarisi;
+using SonKandil.AI.Agents.Guard;
 using SonKandil.AI.Agents.Gulyabani;
 using SonKandil.AI.Horde;
 using SonKandil.AI.Perception;
@@ -28,6 +29,8 @@ namespace SonKandil.DebugTools
         [SerializeField] private Material lineMaterial;
         [SerializeField] private FlowFieldManager flowFields;
         [SerializeField] private HordeManager horde;
+        [SerializeField] private GuardRoster guards;
+        [SerializeField] private Color guardColor = new(0.4f, 0.6f, 1f);
         [SerializeField] private Transform player;
         [Tooltip("The gameplay camera: lines are drawn only into it, labels are placed with it.")]
         [SerializeField] private Camera viewCamera;
@@ -82,6 +85,13 @@ namespace SonKandil.DebugTools
                 else if (e is AlKarisiBrain a) CollectAlKarisi(a);
                 else CollectPath(e.Motor, pathColor);
             }
+            if (guards != null)
+                foreach (GuardBrain g in guards.Guards)
+                {
+                    if (g == null) continue;
+                    CollectPath(g.Motor, guardColor);
+                    if (g.Target != null) Add(g.transform.position + Vector3.up * 1.5f, g.Target.position + Vector3.up, Color.red);
+                }
             CollectFlowField();
         }
 
@@ -204,18 +214,28 @@ namespace SonKandil.DebugTools
             foreach (IEliteAgent e in EliteRegistry.All)
             {
                 if (e == null || e.transform == null || e.Health == null || !e.Health.IsAlive) continue;
-                Vector3 s = cam.WorldToScreenPoint(e.transform.position + Vector3.up * 2.8f);
-                if (s.z <= 0f) continue;
                 string text = e switch
                 {
                     GulyabaniBrain g => $"Gulyabani: {g.StateName}\nşüphe {g.Awareness.Suspicion:P0}{(g.Machine.IsIn(g.Stalk) && g.Stalk.Flanking ? " · yandan dolanıyor" : "")}",
                     AlKarisiBrain a => $"Al karısı: {a.StateName}\nfark edilme {a.SpotProgress:P0}{(a.Machine.IsIn(a.Snuff) ? $" · üflüyor {a.Snuff.Progress:P0}" : "")}",
                     _ => e.StateName
                 };
-                var rect = new Rect(s.x - 150, Screen.height - s.y - 44, 300, 44);
-                GUI.color = Color.black; GUI.Label(new Rect(rect.x + 1, rect.y + 1, rect.width, rect.height), text, _label);
-                GUI.color = Color.white; GUI.Label(rect, text, _label);
+                DrawLabel(cam, e.transform.position + Vector3.up * 2.8f, text);
             }
+            if (guards != null)
+                foreach (GuardBrain g in guards.Guards)
+                    if (g != null)
+                        DrawLabel(cam, g.transform.position + Vector3.up * 2.3f,
+                            $"Muhafız: {g.StateName}\ncan {g.Health.Current:0}{(g.InDanger ? " · tehlike!" : "")}");
+        }
+
+        private void DrawLabel(Camera cam, Vector3 world, string text)
+        {
+            Vector3 s = cam.WorldToScreenPoint(world);
+            if (s.z <= 0f) return;
+            var rect = new Rect(s.x - 150, Screen.height - s.y - 44, 300, 44);
+            GUI.color = Color.black; GUI.Label(new Rect(rect.x + 1, rect.y + 1, rect.width, rect.height), text, _label);
+            GUI.color = Color.white; GUI.Label(rect, text, _label);
         }
     }
 }
