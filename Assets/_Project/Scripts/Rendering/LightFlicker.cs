@@ -32,6 +32,9 @@ namespace SonKandil.Rendering
         private float _seed;
         private float _gust;
 
+        /// <summary>Scales the flickering intensity (the ignition wave dips and flares torches with it).</summary>
+        public float Multiplier { get; set; } = 1f;
+
         private void Awake()
         {
             _light = GetComponent<Light>();
@@ -51,7 +54,7 @@ namespace SonKandil.Rendering
             _gust = Mathf.MoveTowards(_gust, 0f, Time.deltaTime * 4f);
 
             float k = 1f + wave * intensityAmplitude - _gust * 0.35f;
-            _light.intensity = baseIntensity * Mathf.Max(0.1f, k);
+            _light.intensity = baseIntensity * Mathf.Max(0.1f, k) * Multiplier;
             _light.range = _baseRange * (1f + wave * rangeAmplitude);
         }
     }

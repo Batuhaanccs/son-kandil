@@ -50,6 +50,40 @@ namespace SonKandil.Player
         /// <summary>True while a forced move (dash) overrides the player's steering.</summary>
         public bool IsForcedMoving => _forcedDistanceLeft > 0.001f && Time.time < _forcedUntil;
 
+        /// <summary>
+        /// True while something else moves the body (climbing a rope, working at the kandil): no walking,
+        /// jumping, gravity or dashing; the owner moves it with <see cref="MoveExternally"/> / <see cref="Warp"/>.
+        /// </summary>
+        public bool IsExternallyControlled { get; private set; }
+
+        public void SetExternalControl(bool external)
+        {
+            if (IsExternallyControlled == external) return;
+            IsExternallyControlled = external;
+            _horizontalVelocity = Vector3.zero;
+            _verticalVelocity = 0f;
+            _forcedDistanceLeft = 0f;
+            _forcedActive = false;
+            _lastJumpPressedTime = float.NegativeInfinity;
+            IsSprinting = false;
+            if (external) IsGrounded = false;
+        }
+
+        /// <summary>Moves with collisions while externally controlled. Returns the collision flags.</summary>
+        public CollisionFlags MoveExternally(Vector3 delta) => _controller.Move(delta);
+
+        /// <summary>Places the body exactly (no collision); used for short scripted paths like pulling over a parapet.</summary>
+        public void Warp(Vector3 position)
+        {
+            _controller.enabled = false;
+            transform.position = position;
+            _controller.enabled = true;
+        }
+
+        /// <summary>The body's capsule, for clearance checks by whoever moves it externally.</summary>
+        public float Radius => _controller.radius;
+        public float Height => _controller.height;
+
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
@@ -90,6 +124,7 @@ namespace SonKandil.Player
                 _forcedDistanceLeft = 0f;
                 _forcedActive = false;
             }
+            if (IsExternallyControlled) return;
             float dt = Time.deltaTime;
             bool wasGrounded = IsGrounded;
 
@@ -243,6 +278,7 @@ namespace SonKandil.Player
         /// </summary>
         public void ForceMove(Vector3 velocity, float seconds)
         {
+            if (IsExternallyControlled) return;
             _forcedVelocity = new Vector3(velocity.x, 0f, velocity.z);
             _forcedDistanceLeft = _forcedVelocity.magnitude * seconds;
             _forcedUntil = Time.time + seconds * 2f + 0.1f; // safety cap if something stalls it

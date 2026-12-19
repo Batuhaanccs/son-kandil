@@ -59,6 +59,7 @@ namespace SonKandil.Player
         private float _equipEndTime;
         private bool _reloading;
         private bool _firedThisPress;
+        private bool _fireBlocked;
 
         public WeaponData CurrentWeapon => _current >= 0 ? _slots[_current].Data : null;
         public bool IsReloading => _reloading;
@@ -86,6 +87,7 @@ namespace SonKandil.Player
         private void OnEnable()
         {
             input.AttackPressed += OnAttackPressed;
+            input.AttackReleased += OnAttackReleased;
             input.ReloadPressed += StartReload;
             input.WeaponSlotPressed += Equip;
             input.WeaponCyclePressed += Cycle;
@@ -95,6 +97,7 @@ namespace SonKandil.Player
         private void OnDisable()
         {
             input.AttackPressed -= OnAttackPressed;
+            input.AttackReleased -= OnAttackReleased;
             input.ReloadPressed -= StartReload;
             input.WeaponSlotPressed -= Equip;
             input.WeaponCyclePressed -= Cycle;
@@ -124,6 +127,14 @@ namespace SonKandil.Player
         }
 
         private void OnAttackPressed() => _firedThisPress = false;
+        private void OnAttackReleased() => _fireBlocked = false;
+
+        /// <summary>The fire button held right now was used for something else (striking flint): no shot until it is released.</summary>
+        public void ConsumeAttackPress()
+        {
+            _firedThisPress = true;
+            _fireBlocked = true;
+        }
 
         private void Update()
         {
@@ -132,7 +143,8 @@ namespace SonKandil.Player
 
             if (_reloading && Time.time >= _reloadEndTime) FinishReload(slot);
 
-            if (!input.AttackHeld) return;
+            if (!input.AttackHeld) { _fireBlocked = false; return; }
+            if (_fireBlocked) return;
             if (!slot.Data.automatic && _firedThisPress) return;
             if (_reloading || Time.time < _equipEndTime || Time.time < _nextFireTime) return;
 
@@ -219,7 +231,13 @@ namespace SonKandil.Player
         }
 
         /// <summary>Puts the weapon away (hides the viewmodel) or takes it out again with its equip delay.</summary>
-        public void SetHolstered(bool holstered)
+        public void SetHolstered(bool holstered) => SetHolstered(holstered, keepArms: false);
+
+        /// <summary>
+        /// Same, but with <paramref name="keepArms"/> the arms stay on screen (empty-handed): the rope and
+        /// the kandil animate them with their own poses while the weapon is put away.
+        /// </summary>
+        public void SetHolstered(bool holstered, bool keepArms)
         {
             if (Holstered == holstered) return;
             Holstered = holstered;
@@ -227,7 +245,7 @@ namespace SonKandil.Player
             _reloading = false;
             if (wasReloading && viewmodel != null) viewmodel.CancelReload();
             if (wasReloading) RaiseAmmo(); // the HUD stops showing "reloading"
-            if (viewmodel != null) viewmodel.SetHidden(holstered);
+            if (viewmodel != null) viewmodel.SetHidden(holstered && !keepArms);
             if (!holstered && _current >= 0)
             {
                 WeaponData data = _slots[_current].Data;

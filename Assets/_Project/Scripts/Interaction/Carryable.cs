@@ -20,7 +20,7 @@ namespace SonKandil.Interaction
         private float _pickUpBlockedUntil;
 
         public bool CanInteract => !IsCarried && pickUpRequested != null && Time.time >= _pickUpBlockedUntil;
-        public string Prompt => $"{displayName}\n[E] kaldır   ·   taşırken [G] fırlat, [E] bırak";
+        public string Prompt => $"{displayName} kaldır\ntaşırken [G] fırlat · [E] bırak";
         public float HoldDuration => 0f;
         public bool RepeatHold => false;
 

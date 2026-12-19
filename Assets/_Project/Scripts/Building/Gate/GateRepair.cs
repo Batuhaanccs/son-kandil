@@ -74,8 +74,8 @@ namespace SonKandil.Building
             string cost = wallet.CanAfford(goldPerRepair)
                 ? $"{goldPerRepair} altın"
                 : $"<color=#ff6655>{goldPerRepair} altın (yetmiyor)</color>";
-            _prompt = $"Kapı: {Mathf.CeilToInt(_health.Current)}/{Mathf.CeilToInt(_health.Max)}\n" +
-                      $"[E basılı tut] tamir et: +{Mathf.RoundToInt(healthPerRepair)} can, {cost}";
+            _prompt = "Kapıyı onar\n" +
+                      $"+{Mathf.RoundToInt(healthPerRepair)} can · {cost} · kapı {Mathf.CeilToInt(_health.Current)}/{Mathf.CeilToInt(_health.Max)}";
         }
     }
 }
