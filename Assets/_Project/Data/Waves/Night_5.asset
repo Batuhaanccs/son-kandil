@@ -34,6 +34,8 @@ MonoBehaviour:
     time: 15
   - prefab: {fileID: 4572299119928288091, guid: c1f1bda324d3fcc439e0e9dbfa6b37b8, type: 3}
     time: 15
+  - prefab: {fileID: 1247804434580902901, guid: 2735913cd26e98b4b8b6c73ee48c201d, type: 3}
+    time: 20
   - prefab: {fileID: 4572299119928288091, guid: 62f9e1a2689ebd043949b678ae09e022, type: 3}
     time: 60
   - prefab: {fileID: 4572299119928288091, guid: c1f1bda324d3fcc439e0e9dbfa6b37b8, type: 3}

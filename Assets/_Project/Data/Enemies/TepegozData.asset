@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b1e28617c29e44478c236140d5cc972, type: 3}
+  m_Name: TepegozData
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Tepegoz.TepegozData
+  maxHealth: 1800
+  goldReward: 150
+  walkSpeed: 1.4
+  throwRange: {x: 10, y: 48}
+  throwCooldown: 7
+  throwWindup: 1.1
+  throwRecover: 0.7
+  rockFlightTime: 1.6
+  rockDamage: 30
+  rockRadius: 2.6
+  throwLead: 0.6
+  smashWindup: 1.3
+  smashRecover: 1.9
+  gateDamage: 110
+  shockRadius: 7
+  shockDamage: 25
+  slamShake: 1.2
+  staggerDamage: 300
+  staggerWindow: 5
+  staggerDuration: 3
+  staggerCooldown: 8
+  roarCue: {fileID: 11400000, guid: cbb77555de6f8c9498a12fb10f1357d9, type: 2}
+  stepCue: {fileID: 11400000, guid: 637677edbda5f444a8fc8c44fa2ed0e3, type: 2}
+  slamCue: {fileID: 11400000, guid: b692ffe408296b24596f47815f5377bf, type: 2}
+  throwCue: {fileID: 11400000, guid: b6c1d895818b63d4baf1869042da558f, type: 2}
+  deathCue: {fileID: 11400000, guid: 54f8a1a5e768493478b7c7c65da43430, type: 2}
+  stepInterval: 0.75
+  walkFrames: 00000000010000000200000003000000
+  liftFrames: 04000000
+  throwFrames: 05000000
+  staggerFrames: 06000000
+  deathFrames: 0600000007000000
+  walkFps: 3
+  deathDuration: 1.6
