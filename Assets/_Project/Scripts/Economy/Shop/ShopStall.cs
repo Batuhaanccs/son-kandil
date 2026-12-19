@@ -7,7 +7,7 @@ namespace SonKandil.Economy
     public sealed class ShopStall : MonoBehaviour, IInteractable
     {
         [SerializeField] private Shop shop;
-        [SerializeField] private string prompt = "Pazar tezgâhı\n[E] alışveriş";
+        [SerializeField] private string prompt = "Alışveriş yap\nPazar tezgâhı";
 
         public bool CanInteract => shop != null && shop.CanOpen && !shop.IsOpen;
         public string Prompt => prompt;

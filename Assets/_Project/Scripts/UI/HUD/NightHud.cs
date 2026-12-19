@@ -58,7 +58,7 @@ namespace SonKandil.UI
             if (change.Current == GameState.Prep)
             {
                 titleText.text = $"Hazırlık    ·    {change.NightIndex + 1} / {count}";
-                detailText.text = "Çarşıdan alışveriş yap. Kandilin yanında E tuşunu basılı tut.";
+                detailText.text = "Çarşıdan alışveriş yap. Hazır olunca kandili kavra, fitili seç ve çakmakla yak.";
                 detailText.color = Color.white;
             }
             else titleText.text = $"{nightName} · {change.NightIndex + 1}/{count}";
@@ -68,7 +68,7 @@ namespace SonKandil.UI
         {
             int m = p.SecondsLeft / 60, s = p.SecondsLeft % 60;
             string level = kandil != null && run != null ? run.GetLevel(kandil.SelectedLevel).displayName : "";
-            string flame = p.KandilSnuffed ? "<color=#FF7458>Kandil söndü! Yeniden yak.</color>" : $"Kandil  {level}";
+            string flame = p.KandilSnuffed ? "<color=#FF7458>Kandil söndü! Gidip yeniden çak.</color>" : $"Kandil  {level}";
             detailText.text = $"Şafağa {m}:{s:00}    ·    Saldıran {p.Alive}    ·    Yolda {p.StillToCome}\n{flame}    ·    +{p.GoldEarned} altın";
             detailText.color = p.SecondsLeft <= urgentSeconds ? urgentColor : Color.white;
         }

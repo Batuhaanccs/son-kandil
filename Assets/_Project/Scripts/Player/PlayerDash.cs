@@ -76,7 +76,7 @@ namespace SonKandil.Player
 
         private void OnDashPressed()
         {
-            if (Time.time < _readyAt) return;
+            if (Time.time < _readyAt || _motor.IsExternallyControlled) return; // hands on the rope or the kandil
             if (!_graceRunning) _ownsInvulnerability = !_health.Invulnerable; // only clear it later if we set it
             _readyAt = Time.time + cooldown;
             _reportedReady = false;

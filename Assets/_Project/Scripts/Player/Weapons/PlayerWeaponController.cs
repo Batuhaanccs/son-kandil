@@ -125,6 +125,9 @@ namespace SonKandil.Player
 
         private void OnAttackPressed() => _firedThisPress = false;
 
+        /// <summary>The fire button held right now was used for something else (striking flint): don't shoot on it.</summary>
+        public void ConsumeAttackPress() => _firedThisPress = true;
+
         private void Update()
         {
             if (_current < 0 || Holstered) return;
@@ -219,7 +222,13 @@ namespace SonKandil.Player
         }
 
         /// <summary>Puts the weapon away (hides the viewmodel) or takes it out again with its equip delay.</summary>
-        public void SetHolstered(bool holstered)
+        public void SetHolstered(bool holstered) => SetHolstered(holstered, keepArms: false);
+
+        /// <summary>
+        /// Same, but with <paramref name="keepArms"/> the arms stay on screen (empty-handed): the rope and
+        /// the kandil animate them with their own poses while the weapon is put away.
+        /// </summary>
+        public void SetHolstered(bool holstered, bool keepArms)
         {
             if (Holstered == holstered) return;
             Holstered = holstered;
@@ -227,7 +236,7 @@ namespace SonKandil.Player
             _reloading = false;
             if (wasReloading && viewmodel != null) viewmodel.CancelReload();
             if (wasReloading) RaiseAmmo(); // the HUD stops showing "reloading"
-            if (viewmodel != null) viewmodel.SetHidden(holstered);
+            if (viewmodel != null) viewmodel.SetHidden(holstered && !keepArms);
             if (!holstered && _current >= 0)
             {
                 WeaponData data = _slots[_current].Data;
