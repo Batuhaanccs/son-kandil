@@ -13,7 +13,7 @@ namespace SonKandil.Combat
         private static readonly RaycastHit[] HitBuffer = new RaycastHit[32];
         private static readonly HashSet<int> DamagedOwners = new();
 
-        public static ShotResult Fire(Vector3 origin, Vector3 direction, WeaponData data, GameObject source)
+        public static ShotResult Fire(Vector3 origin, Vector3 direction, WeaponData data, GameObject source, float damageMultiplier = 1f)
         {
             var result = new ShotResult { EndPoint = origin + direction * data.range, Normal = -direction };
 
@@ -34,7 +34,7 @@ namespace SonKandil.Combat
                     if (!target.CanTakeDamage || !DamagedOwners.Add(target.OwnerId)) continue;
 
                     float falloff = data.damageFalloff.Evaluate(hit.distance / data.range);
-                    target.TakeDamage(new DamageInfo(data.damage * falloff, data.damageType, hit.point, direction, source));
+                    target.TakeDamage(new DamageInfo(data.damage * damageMultiplier * falloff, data.damageType, hit.point, direction, source));
                     PushRigidbody(hit, direction, data.impactForce);
 
                     result.HitDamageable = true;

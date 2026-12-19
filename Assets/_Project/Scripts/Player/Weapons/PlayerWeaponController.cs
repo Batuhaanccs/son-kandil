@@ -24,6 +24,9 @@ namespace SonKandil.Player
             public int Magazine;
             public int Reserve;
             public bool Unlocked;
+            public int UpgradeLevel;
+            public float DamageMultiplier = 1f;
+            public float ReloadMultiplier = 1f;
         }
 
         [SerializeField] private InputReader input;
@@ -157,7 +160,7 @@ namespace SonKandil.Player
             for (int i = 0; i < data.pellets; i++)
             {
                 Vector3 direction = ApplySpread(forward, spread);
-                ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject);
+                ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject, slot.DamageMultiplier);
                 SpawnShotEffects(data, shot, muzzle);
             }
 
@@ -235,8 +238,9 @@ namespace SonKandil.Player
             if (slot.Magazine >= slot.Data.magazineSize || slot.Reserve == 0) return;
 
             _reloading = true;
-            _reloadEndTime = Time.time + slot.Data.reloadTime;
-            if (viewmodel != null) viewmodel.PlayReload(slot.Data.reloadTime);
+            float reloadTime = slot.Data.reloadTime * slot.ReloadMultiplier;
+            _reloadEndTime = Time.time + reloadTime;
+            if (viewmodel != null) viewmodel.PlayReload(reloadTime);
             PlayClip(slot.Data.reloadSound);
             RaiseAmmo();
         }
@@ -284,6 +288,27 @@ namespace SonKandil.Player
         }
 
         /// <summary>Shop: the weapon becomes usable (it was always in the loadout, just locked) and is equipped.</summary>
+        /// <summary>Upgrade tier of a carried weapon (0 = stock, -1 = not carried).</summary>
+        public int UpgradeLevel(WeaponData weapon)
+        {
+            foreach (Slot s in _slots) if (s.Data == weapon) return s.UpgradeLevel;
+            return -1;
+        }
+
+        /// <summary>Raises a weapon's damage and shortens its reload (multiplicative per tier).</summary>
+        public bool UpgradeWeapon(WeaponData weapon, float damageBonus, float reloadReduction)
+        {
+            foreach (Slot s in _slots)
+            {
+                if (s.Data != weapon) continue;
+                s.UpgradeLevel++;
+                s.DamageMultiplier *= 1f + damageBonus;
+                s.ReloadMultiplier *= 1f - reloadReduction;
+                return true;
+            }
+            return false;
+        }
+
         public bool UnlockWeapon(WeaponData weapon)
         {
             for (int i = 0; i < _slots.Length; i++)
