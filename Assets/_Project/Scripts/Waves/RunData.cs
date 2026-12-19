@@ -11,6 +11,33 @@ namespace SonKandil.Waves
         public KandilLevel[] kandilLevels = Array.Empty<KandilLevel>();
         [Min(0)] public int defaultKandilLevel = 1;
 
+        [Header("Endless mode")]
+        [Tooltip("After the campaign sequence, repeat this many of its final nights, including the boss.")]
+        [Min(1)] public int repeatLastNights = 3;
+        [Tooltip("Extra swarm size per repeat, as a fraction of the original group size.")]
+        [Min(0f)] public float swarmGrowthPerCycle = 0.2f;
+        [Min(1f)] public float maxSwarmMultiplier = 1.6f;
+        [Tooltip("Extra health per repeat for all enemies, including elites.")]
+        [Min(0f)] public float healthGrowthPerCycle = 0.15f;
+        [Min(1f)] public float maxHealthMultiplier = 2.5f;
+
+        private int CycleLength => Mathf.Clamp(repeatLastNights, 1, Mathf.Max(1, nights.Length));
+
+        /// <summary>Keep the real night number for records and UI. Only loop the authored content.</summary>
+        public int TemplateIndex(int nightIndex, bool endless)
+        {
+            if (nights.Length == 0) return -1;
+            if (!endless || nightIndex < nights.Length) return Mathf.Clamp(nightIndex, 0, nights.Length - 1);
+            int length = CycleLength;
+            return nights.Length - length + (nightIndex - nights.Length) % length;
+        }
+
+        public int RepeatCycle(int nightIndex, bool endless) =>
+            !endless || nights.Length == 0 || nightIndex < nights.Length ? 0 : 1 + (nightIndex - nights.Length) / CycleLength;
+
+        public float SwarmMultiplier(int cycle) => Mathf.Min(maxSwarmMultiplier, 1f + swarmGrowthPerCycle * cycle);
+        public float HealthMultiplier(int cycle) => Mathf.Min(maxHealthMultiplier, 1f + healthGrowthPerCycle * cycle);
+
         [Serializable]
         public struct KandilLevel
         {

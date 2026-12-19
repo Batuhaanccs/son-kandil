@@ -1,5 +1,6 @@
 using System;
 using SonKandil.Core.GameFlow;
+using SonKandil.Waves;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -25,6 +26,8 @@ namespace SonKandil.Audio
         }
 
         [SerializeField] private GameStateEventChannel stateChannel;
+        [Tooltip("Use the same night sequence as the director for recurring tracks in endless mode.")]
+        [SerializeField] private RunData run;
         [SerializeField] private AudioMixerGroup output;
         [SerializeField] private Entry[] entries;
         [SerializeField, Min(0f)] private float fadeSeconds = 2.5f;
@@ -65,11 +68,12 @@ namespace SonKandil.Audio
         private void OnState(GameStateChange c)
         {
             if (c.Paused) return; // keep the music under the pause menu
+            int night = run != null ? run.TemplateIndex(c.NightIndex, c.Endless) : c.NightIndex;
             Entry? pick = null;
             foreach (var e in entries)
             {
                 if (e.state != c.Current) continue;
-                if (e.nightIndex >= 0 && e.nightIndex != c.NightIndex) continue;
+                if (e.nightIndex >= 0 && e.nightIndex != night) continue;
                 // A night-specific entry beats a generic one.
                 if (pick == null || (e.nightIndex >= 0 && pick.Value.nightIndex < 0)) pick = e;
             }

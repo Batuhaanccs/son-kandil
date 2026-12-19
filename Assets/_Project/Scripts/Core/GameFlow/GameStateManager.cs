@@ -34,15 +34,20 @@ namespace SonKandil.Core.GameFlow
         [SerializeField] private bool startInMainMenu = true;
         [SerializeField] private bool logTransitions = true;
 
-        private static bool s_skipMenuOnce;
+        private const string EndlessRecordKey = "SonKandil.Endless.NightsSurvived";
+        // A restart consumes this value once, after reloading the scene.
+        private static bool? s_restartEndless;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ClearRestart() => s_restartEndless = null;
 
         private static readonly Dictionary<GameState, GameState[]> Allowed = new()
         {
             { GameState.Boot,     new[] { GameState.MainMenu, GameState.Prep } },
             { GameState.MainMenu, new[] { GameState.Prep } },
-            { GameState.Prep,     new[] { GameState.Night } },
+            { GameState.Prep,     new[] { GameState.Night, GameState.Lose } },
             { GameState.Night,    new[] { GameState.Dawn, GameState.Win, GameState.Lose } },
-            { GameState.Dawn,     new[] { GameState.Prep } },
+            { GameState.Dawn,     new[] { GameState.Prep, GameState.Lose } },
             { GameState.Win,      new GameState[0] },
             { GameState.Lose,     new GameState[0] },
         };
@@ -50,6 +55,8 @@ namespace SonKandil.Core.GameFlow
         public GameState Current { get; private set; } = GameState.Boot;
         public int NightIndex { get; private set; }
         public bool Paused { get; private set; }
+        public bool Endless { get; private set; }
+        public static int EndlessRecord => PlayerPrefs.GetInt(EndlessRecordKey, 0);
 
         private void OnEnable()
         {
@@ -86,23 +93,46 @@ namespace SonKandil.Core.GameFlow
         private void Start()
         {
             Time.timeScale = 1f;
-            bool menu = startInMainMenu && !s_skipMenuOnce;
-            s_skipMenuOnce = false;
+            bool menu = startInMainMenu && !s_restartEndless.HasValue;
+            Endless = s_restartEndless.GetValueOrDefault();
+            s_restartEndless = null;
             NightIndex = 0;
             TryEnter(menu ? GameState.MainMenu : GameState.Prep);
         }
 
         // ---- Request handlers --------------------------------------------------------------
 
-        private void OnStartRun() => TryEnter(GameState.Prep);
+        public void StartEndlessRun() => StartRun(true);
+        private void OnStartRun() => StartRun(false);
+
+        private void StartRun(bool endless)
+        {
+            if (Current != GameState.MainMenu) return;
+            Endless = endless;
+            TryEnter(GameState.Prep);
+        }
+
         private void OnNightStart() => TryEnter(GameState.Night);
-        private void OnNightCompleted() => TryEnter(GameState.Dawn);
-        private void OnRunWon() => TryEnter(GameState.Win);
+        private void OnNightCompleted()
+        {
+            if (Paused || Current != GameState.Night) return;
+            if (Endless && NightIndex + 1 > EndlessRecord)
+            {
+                PlayerPrefs.SetInt(EndlessRecordKey, NightIndex + 1);
+                PlayerPrefs.Save();
+            }
+            TryEnter(GameState.Dawn);
+        }
+
+        private void OnRunWon()
+        {
+            if (!Endless) TryEnter(GameState.Win);
+        }
         private void OnLose() => TryEnter(GameState.Lose);
 
         private void OnDawnContinue()
         {
-            if (Current != GameState.Dawn) return;
+            if (Paused || Current != GameState.Dawn) return;
             NightIndex++;
             TryEnter(GameState.Prep);
         }
@@ -119,13 +149,13 @@ namespace SonKandil.Core.GameFlow
 
         private void Restart()
         {
-            s_skipMenuOnce = true;
+            s_restartEndless = Endless;
             ReloadScene();
         }
 
         private void ToMainMenu()
         {
-            s_skipMenuOnce = false;
+            s_restartEndless = null;
             ReloadScene();
         }
 
@@ -159,7 +189,7 @@ namespace SonKandil.Core.GameFlow
         private void Broadcast(GameState previous)
         {
             if (stateChannel != null)
-                stateChannel.RaiseAndRemember(new GameStateChange(previous, Current, NightIndex, Paused));
+                stateChannel.RaiseAndRemember(new GameStateChange(previous, Current, NightIndex, Paused, Endless));
         }
 
         private void ReloadScene()
