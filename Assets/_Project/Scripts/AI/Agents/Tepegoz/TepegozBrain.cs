@@ -19,6 +19,7 @@ namespace SonKandil.AI.Agents.Tepegoz
         [SerializeField] private TepegozData data;
         [SerializeField] private BillboardSpriteAnimator spriteAnimator;
         [SerializeField] private Collider bodyCollider;
+        [SerializeField] private Collider eyeCollider;
         [SerializeField] private Transform hand;
         [SerializeField] private TepegozRock rockPrefab;
         [SerializeField] private SoundEventChannel soundChannel;
@@ -66,6 +67,7 @@ namespace SonKandil.AI.Agents.Tepegoz
         private float _eyeLastTime;
         private float _nextStaggerAllowed;
         private CharacterController _playerBody;
+        private TepegozRock _airborne;
 
         private void Awake()
         {
@@ -144,6 +146,7 @@ namespace SonKandil.AI.Agents.Tepegoz
             if (Physics.Raycast(target + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 20f, ~0, QueryTriggerInteraction.Ignore)) target = hit.point;
             Vector3 from = hand != null ? hand.position : transform.position + Vector3.up * 5f;
             TepegozRock rock = Instantiate(rockPrefab, from, Random.rotation);
+            _airborne = rock;
             rock.Launch(from, target, data.rockFlightTime, data.rockDamage, data.rockRadius, Player, gameObject, soundChannel, rockImpactCue);
             PlaySound(data.throwCue, 1f);
         }
@@ -205,10 +208,12 @@ namespace SonKandil.AI.Agents.Tepegoz
         private void OnDied(DamageInfo info)
         {
             _dying = true;
+            if (_airborne != null) Destroy(_airborne.gameObject);
             _dyingTime = 0f;
             Motor.Stop();
             if (Motor.Agent != null) Motor.Agent.enabled = false;
             if (bodyCollider != null) bodyCollider.enabled = false;
+            if (eyeCollider != null) eyeCollider.enabled = false;
             spriteAnimator.SpeedFactor = 1f;
             spriteAnimator.Play(data.deathFrames, data.deathFrames.Length / data.deathDuration, loop: false);
             if (info.Type != DamageType.Sunlight) PlaySound(data.deathCue, 1f);

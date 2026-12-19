@@ -34,7 +34,8 @@ namespace SonKandil.AI.Agents.Tepegoz
                 Brain.Sprite.Play(Data.throwFrames, 1f, loop: true);
                 Brain.ThrowRock();
             }
-            if (_timer >= Data.throwWindup + Data.throwRecover)
+            // Walking frames already show the next rock in hand.
+            if (_timer >= Data.throwWindup + Mathf.Max(Data.throwRecover, Data.rockFlightTime))
                 Brain.Machine.ChangeState(Brain.AtGate ? Brain.Smash : Brain.Approach);
         }
     }

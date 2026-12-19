@@ -114,9 +114,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 1.1
-  m_Height: 6
+  m_Height: 4.25
   m_Direction: 1
-  m_Center: {x: 0, y: 3, z: 0}
+  m_Center: {x: 0, y: 2.125, z: 0}
 --- !u!114 &5527196750606002745
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -145,6 +145,7 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: 5b8472d69fe38834e99ebc49a8aba427, type: 2}
   spriteAnimator: {fileID: 5527196750606002745}
   bodyCollider: {fileID: 1551154511233758468}
+  eyeCollider: {fileID: 5081938621308517804}
   hand: {fileID: 1435043011676159683}
   rockPrefab: {fileID: 5424109678553934210, guid: dfa96171a564cca438f9361e91787853, type: 3}
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
@@ -152,6 +153,9 @@ MonoBehaviour:
   screenShakeChannel: {fileID: 11400000, guid: 24588ef76ca01e04584ab2d326d5f76a, type: 2}
   bossAnnounced: {fileID: 11400000, guid: 336c98a86b89e0541a511210aa0f079a, type: 2}
   gateArriveDistance: 2.5
+  occluders:
+    serializedVersion: 2
+    m_Bits: 64
 --- !u!1 &2948531592980737882
 GameObject:
   m_ObjectHideFlags: 0
@@ -269,7 +273,7 @@ Transform:
   m_GameObject: {fileID: 3654913033119888062}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 5.05, z: 0.15}
+  m_LocalPosition: {x: 0, y: 4.75, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -310,7 +314,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SonKandil.Combat::SonKandil.Combat.Hitbox
   health: {fileID: 4433245498857999514}
   damageMultiplier: 3
-  isCritical: 0
+  isCritical: 1
 --- !u!1 &5521500966855317509
 GameObject:
   m_ObjectHideFlags: 0
@@ -336,7 +340,7 @@ Transform:
   m_GameObject: {fileID: 5521500966855317509}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.4, y: 5.6, z: 0.6}
+  m_LocalPosition: {x: 0, y: 5.85, z: 0.35}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

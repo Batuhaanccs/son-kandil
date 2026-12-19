@@ -15,6 +15,8 @@ Shader "SonKandil/Billboard Sprite"
         [HDR] _EmissionColor ("Emission Color", Color) = (2, 0.6, 0.1, 1)
         _Cutoff ("Alpha Cutoff", Range(0,1)) = 0.5
         _Frames ("Atlas Columns (x) / Rows (y)", Vector) = (1,1,0,0)
+        [Toggle(_OMIT_ATLAS_REGION)] _Omit ("Replace painted prop with projectile", Float) = 0
+        _OmitRect ("Prop bounds in atlas UV (min XY, max XY)", Vector) = (0,0,0,0)
         _Wrap ("Diffuse Wrap", Range(0,1)) = 0.5
         _FogEmissionKeep ("Emission Kept Through Fog", Range(0,1)) = 0.85
         [HDR] _FlashColor ("Hit Flash Color", Color) = (3,3,3,1)
@@ -39,6 +41,7 @@ Shader "SonKandil/Billboard Sprite"
             half4 _EmissionColor;
             half4 _FlashColor;
             float4 _Frames;
+            float4 _OmitRect;
             half _Cutoff;
             half _Wrap;
             half _FogEmissionKeep;
@@ -77,6 +80,12 @@ Shader "SonKandil/Billboard Sprite"
             float row = grid.y - 1 - floor(f / grid.x);   // frame 0 = top-left
             return (uv + float2(col, row)) / grid;
         }
+        void ClipProp(float2 uv)
+        {
+            #if defined(_OMIT_ATLAS_REGION)
+            if (all(uv >= _OmitRect.xy) && all(uv < _OmitRect.zw)) discard;
+            #endif
+        }
         ENDHLSL
 
         Pass
@@ -90,6 +99,7 @@ Shader "SonKandil/Billboard Sprite"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
+            #pragma shader_feature_local_fragment _OMIT_ATLAS_REGION
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
@@ -131,6 +141,7 @@ Shader "SonKandil/Billboard Sprite"
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
+                ClipProp(input.uv);
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
                 clip(albedo.a - _Cutoff);
 
@@ -194,6 +205,7 @@ Shader "SonKandil/Billboard Sprite"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
+            #pragma shader_feature_local_fragment _OMIT_ATLAS_REGION
 
             struct Varyings
             {
@@ -216,6 +228,7 @@ Shader "SonKandil/Billboard Sprite"
             half Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
+                ClipProp(input.uv);
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a - _Cutoff);
                 return input.positionCS.z;
             }
