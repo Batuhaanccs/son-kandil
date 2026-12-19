@@ -33,6 +33,7 @@ namespace SonKandil.Player
             stateChannel.Raised += OnStateChanged;
             if (shopOpenChannel != null) shopOpenChannel.Raised += OnShopOpen;
             if (cutsceneChannel != null) cutsceneChannel.Raised += OnCutscene;
+            _cutscene = CutsceneState.IsPlaying(cutsceneChannel);
             if (stateChannel.HasValue) OnStateChanged(stateChannel.Last);
         }
 

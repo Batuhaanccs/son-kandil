@@ -83,7 +83,15 @@ namespace SonKandil.Player.Cinematics
         {
             // Only a run started from the main menu opens with the shot (not a quick restart).
             if (change.Paused || change.Previous != GameState.MainMenu || change.Current != GameState.Prep) return;
-            if (_shot == null && path != null && path.Length >= 2 && shotCamera != null) _shot = StartCoroutine(Play());
+            if (_shot == null && CanPlay()) _shot = StartCoroutine(Play());
+        }
+
+        private bool CanPlay()
+        {
+            if (shotCamera == null || path == null || path.Length < 2) return false;
+            foreach (Transform waypoint in path)
+                if (waypoint == null) return false;
+            return true;
         }
 
         private void OnSkip()
@@ -94,14 +102,18 @@ namespace SonKandil.Player.Cinematics
         private IEnumerator Play()
         {
             _skip = false;
-            if (cutsceneChannel != null) cutsceneChannel.Raise(true);
+            CutsceneState.SetPlaying(cutsceneChannel, true);
             shotCamera.gameObject.SetActive(true);
             if (skipHint != null) skipHint.SetActive(true);
-            Place(0f);
 
             float t = 0f;
             while (t < duration && !_skip)
             {
+                if (!CanPlay())
+                {
+                    Finish();
+                    yield break;
+                }
                 t += Time.deltaTime;
                 Place(progress.Evaluate(Mathf.Clamp01(t / duration)));
                 UpdateCaptions(t);
@@ -111,7 +123,7 @@ namespace SonKandil.Player.Cinematics
             // Hand over: fade the words, switch the shot off, let the brain blend into the player's eyes.
             SetAlpha(captionGroup, 0f);
             if (skipHint != null) skipHint.SetActive(false);
-            shotCamera.gameObject.SetActive(false);
+            if (shotCamera != null) shotCamera.gameObject.SetActive(false);
             float fade = 0f;
             float startTitle = titleGroup != null ? titleGroup.alpha : 0f;
             while (fade < handOverSeconds)
@@ -131,7 +143,7 @@ namespace SonKandil.Player.Cinematics
             if (skipHint != null) skipHint.SetActive(false);
             if (_shot != null) StopCoroutine(_shot);
             _shot = null;
-            if (cutsceneChannel != null) cutsceneChannel.Raise(false);
+            CutsceneState.SetPlaying(cutsceneChannel, false);
         }
 
         private void UpdateCaptions(float t)
