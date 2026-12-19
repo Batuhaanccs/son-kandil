@@ -20,6 +20,7 @@ namespace SonKandil.AI.Agents.AlKarisi
             Brain.Sprite.SpeedFactor = 1f;
             Brain.Sprite.Play(Data.screamFrames, 1f, loop: true);
             Brain.RaiseNoise(NoiseType.Scream, Data.screamRadius);
+            Brain.PlaySound(Data.screamCue);
         }
 
         public override void Tick(float dt)

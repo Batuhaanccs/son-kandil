@@ -1,3 +1,4 @@
+using SonKandil.Core.Audio;
 using UnityEngine;
 
 namespace SonKandil.AI.Agents.Gulyabani
@@ -48,6 +49,9 @@ namespace SonKandil.AI.Agents.Gulyabani
         [Min(0)] public float investigateLookTime = 3f;
         [Tooltip("Seconds without seeing the player before a chase becomes a search.")]
         [Min(0)] public float loseTargetTime = 3f;
+
+        [Header("Sound")]
+        [Tooltip("Shriek when it crouches to pounce.")] public SoundCue attackCue;
 
         [Header("Attack")]
         [Min(0)] public float attackDamage = 22f;

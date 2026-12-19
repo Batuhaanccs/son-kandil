@@ -161,6 +161,7 @@ GameObject:
   - component: {fileID: 6883299973337340128}
   - component: {fileID: 940774449715952968}
   - component: {fileID: 5033111290457327886}
+  - component: {fileID: 938690304279645001}
   m_Layer: 8
   m_Name: Gulyabani
   m_TagString: Untagged
@@ -324,6 +325,24 @@ MonoBehaviour:
   hearing: {fileID: 6883299973337340128}
   spriteAnimator: {fileID: 940774449715952968}
   bodyCollider: {fileID: 8285739759553766750}
+  soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+--- !u!114 &938690304279645001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4572299119928288091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73f4932683486e2458e58df48ed6a07a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.HealthAudio
+  health: {fileID: 3981947101116830476}
+  channel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  hurtCue: {fileID: 0}
+  deathCue: {fileID: 11400000, guid: e3b4173eba7166c4ab84476f3eff9296, type: 2}
+  minDamage: 1
 --- !u!1 &5460239242784131044
 GameObject:
   m_ObjectHideFlags: 0

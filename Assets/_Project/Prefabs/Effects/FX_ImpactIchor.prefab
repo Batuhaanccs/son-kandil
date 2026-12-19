@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5132149021305598035}
   - component: {fileID: 3957663502953614019}
   - component: {fileID: 5571215936651875825}
+  - component: {fileID: 8796653317877129439}
   m_Layer: 0
   m_Name: FX_ImpactIchor
   m_TagString: Untagged
@@ -4921,3 +4922,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Pooling.ReleaseAfterSeconds
   lifetime: 0.7
+--- !u!114 &8796653317877129439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8847593613728997545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98b445128f7fecc4281761b13c0498cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.EffectSound
+  channel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  cue: {fileID: 11400000, guid: fae86eeda66b1904eae8340b1b855566, type: 2}
+  volumeScale: 1

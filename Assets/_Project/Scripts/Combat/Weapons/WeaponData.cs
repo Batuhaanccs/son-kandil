@@ -67,6 +67,8 @@ namespace SonKandil.Combat
         public PooledObject impactEffect;
         public PooledObject fleshImpactEffect;
         public PooledObject tracerEffect;
+        [Tooltip("Optional: variants for the shot. When set it is used instead of Fire Sound.")]
+        public SonKandil.Core.Audio.SoundCue fireCue;
         public AudioClip fireSound;
         public AudioClip reloadSound;
         public AudioClip dryFireSound;

@@ -20,6 +20,7 @@ namespace SonKandil.AI.Agents.AlKarisi
         [SerializeField] private AlKarisiData data;
         [SerializeField] private BillboardSpriteAnimator spriteAnimator;
         [SerializeField] private Collider bodyCollider;
+        [SerializeField] private SonKandil.Core.Audio.SoundEventChannel soundChannel;
         [Tooltip("Raised when it screams (other hunters hear it).")]
         [SerializeField] private NoiseEventChannel noiseChannel;
         [Tooltip("What blocks the player's view of it.")]
@@ -188,6 +189,12 @@ namespace SonKandil.AI.Agents.AlKarisi
         {
             spriteAnimator.SetVisible(!hidden);
             if (bodyCollider != null) bodyCollider.enabled = !hidden;
+        }
+
+        /// <summary>Plays a voice cue at the creature (no-op when no channel or cue is set).</summary>
+        public void PlaySound(SonKandil.Core.Audio.SoundCue cue)
+        {
+            if (soundChannel != null) soundChannel.Play(cue, transform.position + Vector3.up * 1.5f);
         }
     }
 }

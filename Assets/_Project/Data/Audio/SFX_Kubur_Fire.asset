@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dd393dd752a3634c9c8048971c34cc9, type: 3}
+  m_Name: SFX_Kubur_Fire
+  m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Audio.SoundCue
+  clips:
+  - {fileID: 8300000, guid: b417749a890042e4a870fbbb8c0bfaad, type: 3}
+  - {fileID: 8300000, guid: 4d4142d6c40ec384c9a3ec6493d2ecf7, type: 3}
+  - {fileID: 8300000, guid: beabebe596091b1428cb5ccdfeb5e77a, type: 3}
+  output: {fileID: 2007192816325235415, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  volume: {x: 1, y: 1}
+  pitch: {x: 1, y: 1}
+  spatialBlend: 0
+  minDistance: 1
+  maxDistance: 20
+  minInterval: 0
+  priority: 128

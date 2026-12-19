@@ -173,7 +173,7 @@ namespace SonKandil.Player
             }
             if (screenShakeChannel != null) screenShakeChannel.Raise(new ScreenShakeRequest(origin, data.screenShake, global: true));
             if (noiseChannel != null) noiseChannel.Raise(new NoiseEvent(origin, data.noiseRadius, NoiseType.Gunshot, gameObject));
-            PlayClip(data.fireSound);
+            PlayClip(data.fireCue != null ? data.fireCue.PickClip() : data.fireSound);
             RaiseAmmo();
 
             if (slot.Magazine == 0) StartReload();

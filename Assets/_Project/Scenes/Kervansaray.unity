@@ -2659,6 +2659,7 @@ Transform:
   - {fileID: 1860538893}
   - {fileID: 757153424}
   - {fileID: 1283926914}
+  - {fileID: 1075588319}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &45631615
@@ -15204,6 +15205,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8798c52dc16ae3a4081d6ea90dfe8d08, type: 3}
       insertIndex: -1
       addedObject: {fileID: 242014494}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8798c52dc16ae3a4081d6ea90dfe8d08, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 242014497}
   m_SourcePrefab: {fileID: 100100000, guid: 8798c52dc16ae3a4081d6ea90dfe8d08, type: 3}
 --- !u!4 &242014492 stripped
 Transform:
@@ -15236,6 +15240,103 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.1880832, y: 1.1538504, z: 1.1182504}
   m_Center: {x: 0.00000023841858, y: -0.00000035762787, z: 0.42750007}
+--- !u!82 &242014497
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 242014493}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 2007192816325235415, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 58693d21d06f7b64888a630caaecaade, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 0.5
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 1.5
+  MaxDistance: 14
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &244361758
 GameObject:
   m_ObjectHideFlags: 0
@@ -28310,6 +28411,7 @@ GameObject:
   m_Component:
   - component: {fileID: 423160464}
   - component: {fileID: 423160465}
+  - component: {fileID: 423160466}
   m_Layer: 0
   m_Name: Kandil_Visual
   m_TagString: Untagged
@@ -28360,6 +28462,103 @@ MonoBehaviour:
   scaleRange: {x: 0.15, y: 1}
   rateRange: {x: 3, y: 26}
   glowColor: {r: 4, g: 2, b: 0.7, a: 1}
+--- !u!82 &423160466
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 423160463}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 2007192816325235415, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 58693d21d06f7b64888a630caaecaade, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 0.6
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 2
+  MaxDistance: 18
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1001 &423322014
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33910,6 +34109,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: SonKandil.Building::SonKandil.Building.GateRepair
   wallet: {fileID: 11400000, guid: b0309302128156c4e8c5f494c2f13758, type: 2}
   stateChannel: {fileID: 11400000, guid: 68bf35865b87be641b98989288064af8, type: 2}
+  soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  repairCue: {fileID: 11400000, guid: ba4d7d127898c194a951a92d71d0dc4a, type: 2}
   holdSeconds: 0.8
   goldPerRepair: 10
   healthPerRepair: 250
@@ -40711,6 +40912,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.VolumeSlider
   slider: {fileID: 1191460378}
+  mixer: {fileID: 24100000, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  parameter: MasterVolume
   defaultVolume: 0.8
 --- !u!1 &602128459
 GameObject:
@@ -42236,6 +42439,7 @@ GameObject:
   - component: {fileID: 638289306}
   - component: {fileID: 638289305}
   - component: {fileID: 638289310}
+  - component: {fileID: 638289311}
   m_Layer: 0
   m_Name: Menus
   m_TagString: Untagged
@@ -42388,6 +42592,21 @@ MonoBehaviour:
   listRoot: {fileID: 16177267}
   goldText: {fileID: 2132057194}
   closeButton: {fileID: 1893144100}
+--- !u!114 &638289311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 638289304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b29a7c246fd9e4f43a37813b7280ee58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.UIButtonSounds
+  channel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  hoverCue: {fileID: 11400000, guid: 583d2a65089546f43b84c480f8603cc5, type: 2}
+  clickCue: {fileID: 11400000, guid: 65ab134f32ab38e4baab20136e40e6e7, type: 2}
 --- !u!1001 &642565686
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -53093,6 +53312,79 @@ MonoBehaviour:
   criticalColor: {r: 1, g: 0.85, b: 0.2, a: 1}
   killColor: {r: 1, g: 0.25, b: 0.2, a: 1}
   punchScale: 1.4
+--- !u!1 &826212154
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 826212155}
+  - component: {fileID: 826212156}
+  m_Layer: 0
+  m_Name: AmbienceWind
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &826212155
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826212154}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1075588319}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &826212156
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826212154}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac78b14e0bd8c8e44904218bf0f29154, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.StateAudioLoops
+  stateChannel: {fileID: 11400000, guid: 68bf35865b87be641b98989288064af8, type: 2}
+  output: {fileID: -8847882420080418831, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  entries:
+  - state: 1
+    clip: {fileID: 8300000, guid: 3c29307cde4000f41ab74fbd9a425bfa, type: 3}
+    volume: 0.6
+    nightIndex: -1
+  - state: 2
+    clip: {fileID: 8300000, guid: 3c29307cde4000f41ab74fbd9a425bfa, type: 3}
+    volume: 0.35
+    nightIndex: -1
+  - state: 3
+    clip: {fileID: 8300000, guid: 3c29307cde4000f41ab74fbd9a425bfa, type: 3}
+    volume: 0.55
+    nightIndex: -1
+  - state: 4
+    clip: {fileID: 8300000, guid: 3c29307cde4000f41ab74fbd9a425bfa, type: 3}
+    volume: 0.3
+    nightIndex: -1
+  - state: 5
+    clip: {fileID: 8300000, guid: 3c29307cde4000f41ab74fbd9a425bfa, type: 3}
+    volume: 0.3
+    nightIndex: -1
+  - state: 6
+    clip: {fileID: 8300000, guid: 3c29307cde4000f41ab74fbd9a425bfa, type: 3}
+    volume: 0.7
+    nightIndex: -1
+  fadeSeconds: 2.5
+  continueSameClip: 1
 --- !u!1 &827981929
 GameObject:
   m_ObjectHideFlags: 0
@@ -66791,6 +67083,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1035458684}
   - component: {fileID: 1035458685}
+  - component: {fileID: 1035458686}
   m_Layer: 6
   m_Name: Kandil_Platform
   m_TagString: Untagged
@@ -66842,6 +67135,27 @@ MonoBehaviour:
   lightFadeSpeed: 4
   snuffedIntensity: 0.05
   snuffedRange: 2
+--- !u!114 &1035458686
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1035458683}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 270d3a38f7fd86144aabfa0280657dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.KandilAudio
+  kandil: {fileID: 1035458685}
+  flameLight: {fileID: 1083987794}
+  crackle: {fileID: 423160466}
+  stateChannel: {fileID: 11400000, guid: 68bf35865b87be641b98989288064af8, type: 2}
+  channel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  igniteCue: {fileID: 11400000, guid: ac8353ada1d73624b97f531b9d145414, type: 2}
+  snuffCue: {fileID: 11400000, guid: f964e980c722e444d943b007c9958506, type: 2}
+  fullIntensity: 45
+  maxCrackleVolume: 0.8
 --- !u!1001 &1036714852
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -70195,6 +70509,94 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 65a42afe79164a045815c686dab2914b, type: 3}
   m_PrefabInstance: {fileID: 1075568077}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1075588318
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1075588319}
+  - component: {fileID: 1075588322}
+  - component: {fileID: 1075588321}
+  - component: {fileID: 1075588320}
+  m_Layer: 0
+  m_Name: Audio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1075588319
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075588318}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1126299943}
+  - {fileID: 826212155}
+  - {fileID: 1981114035}
+  m_Father: {fileID: 44772135}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1075588320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075588318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad161a2aaef7e43abd838f1641f2d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.WalletAudio
+  wallet: {fileID: 11400000, guid: b0309302128156c4e8c5f494c2f13758, type: 2}
+  channel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  gainCue: {fileID: 11400000, guid: 62911971fb444b84ea3728098def0143, type: 2}
+  spendCue: {fileID: 11400000, guid: 65e3018107031454181fc5b4b5722d3e, type: 2}
+  listener: {fileID: 1876339465}
+--- !u!114 &1075588321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075588318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 085a543efd728334d9e3c4791cb8c1b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.HordeAudio
+  horde: {fileID: 674613044}
+  channel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  listener: {fileID: 1876339465}
+  deathCue: {fileID: 11400000, guid: 26d4f062f20b63646bc6f07d9367e2d1, type: 2}
+  barkCue: {fileID: 11400000, guid: b286dd86d6560ea48a5cbf5129106000, type: 2}
+  barksPerSecond: {x: 0.25, y: 2.5}
+  crowdForMaxRate: 40
+  barkRadius: 30
+--- !u!114 &1075588322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075588318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 911ee7e63fec21341b3159f5acaf3021, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.AudioService
+  channel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  voices: 32
 --- !u!1 &1083180106
 GameObject:
   m_ObjectHideFlags: 0
@@ -73083,6 +73485,83 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1124685044}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1126299942
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1126299943}
+  - component: {fileID: 1126299944}
+  m_Layer: 0
+  m_Name: Music
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1126299943
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126299942}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1075588319}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1126299944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126299942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac78b14e0bd8c8e44904218bf0f29154, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.StateAudioLoops
+  stateChannel: {fileID: 11400000, guid: 68bf35865b87be641b98989288064af8, type: 2}
+  output: {fileID: 9028949953449332810, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  entries:
+  - state: 1
+    clip: {fileID: 8300000, guid: 010eecc3a54ecd24cb74b00eca2dac87, type: 3}
+    volume: 0.8
+    nightIndex: -1
+  - state: 2
+    clip: {fileID: 8300000, guid: c49ce2e6d6a9fb544bebb02a123f79aa, type: 3}
+    volume: 0.6
+    nightIndex: -1
+  - state: 3
+    clip: {fileID: 8300000, guid: 8b6c82e20ed006f4d9d94c883b8b5b88, type: 3}
+    volume: 0.7
+    nightIndex: -1
+  - state: 3
+    clip: {fileID: 8300000, guid: 0831170d60a114348bd43899d5a4fb37, type: 3}
+    volume: 0.85
+    nightIndex: 4
+  - state: 4
+    clip: {fileID: 8300000, guid: 2652d3d98221ebe4c8afe274f72b54da, type: 3}
+    volume: 0.7
+    nightIndex: -1
+  - state: 5
+    clip: {fileID: 8300000, guid: 2652d3d98221ebe4c8afe274f72b54da, type: 3}
+    volume: 0.85
+    nightIndex: -1
+  - state: 6
+    clip: {fileID: 8300000, guid: e0f09d7630569434f8f14132971d143a, type: 3}
+    volume: 0.8
+    nightIndex: -1
+  fadeSeconds: 2.5
+  continueSameClip: 1
 --- !u!1 &1130327831
 GameObject:
   m_ObjectHideFlags: 0
@@ -93000,6 +93479,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.VolumeSlider
   slider: {fileID: 1382022437}
+  mixer: {fileID: 24100000, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  parameter: MasterVolume
   defaultVolume: 0.8
 --- !u!1 &1385996982
 GameObject:
@@ -136243,6 +136724,63 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1981114034
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1981114035}
+  - component: {fileID: 1981114036}
+  m_Layer: 0
+  m_Name: AmbienceCrickets
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1981114035
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1981114034}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1075588319}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1981114036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1981114034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac78b14e0bd8c8e44904218bf0f29154, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.StateAudioLoops
+  stateChannel: {fileID: 11400000, guid: 68bf35865b87be641b98989288064af8, type: 2}
+  output: {fileID: -8847882420080418831, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  entries:
+  - state: 1
+    clip: {fileID: 8300000, guid: 231431a50503a1d4aa6352e0473d009d, type: 3}
+    volume: 0.5
+    nightIndex: -1
+  - state: 3
+    clip: {fileID: 8300000, guid: 231431a50503a1d4aa6352e0473d009d, type: 3}
+    volume: 0.45
+    nightIndex: -1
+  fadeSeconds: 2.5
+  continueSameClip: 1
 --- !u!1 &1981585228
 GameObject:
   m_ObjectHideFlags: 0
@@ -147674,6 +148212,10 @@ PrefabInstance:
       propertyPath: headBobNoise
       value: 
       objectReference: {fileID: 1280125661}
+    - target: {fileID: 3517149086130718204, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
+      propertyPath: OutputAudioMixerGroup
+      value: 
+      objectReference: {fileID: 2007192816325235415, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
     - target: {fileID: 6686625729561986786, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
       propertyPath: m_Name
       value: Player
@@ -147751,6 +148293,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6686625729561986786, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2848464874442295776}
+    - targetCorrespondingSourceObject: {fileID: 6686625729561986786, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2848464874442295778}
+    - targetCorrespondingSourceObject: {fileID: 6686625729561986786, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2848464874442295777}
     - targetCorrespondingSourceObject: {fileID: 7671932755725617035, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 950035850}
@@ -147826,6 +148374,8 @@ MonoBehaviour:
   input: {fileID: 11400000, guid: a0681ca1a65985c49832850af8ccd4b7, type: 2}
   screenShakeChannel: {fileID: 11400000, guid: 24588ef76ca01e04584ab2d326d5f76a, type: 2}
   cooldownChannel: {fileID: 11400000, guid: 2b16f1c2fc75bc14ea44352321125140, type: 2}
+  soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  dashCue: {fileID: 11400000, guid: c9497f15f71aa084c8385716ef4a931a, type: 2}
   targets:
     serializedVersion: 2
     m_Bits: 256
@@ -147907,6 +148457,43 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4160
   heldRadius: 0.4
+--- !u!114 &2848464874442295777
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 679450718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73f4932683486e2458e58df48ed6a07a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.HealthAudio
+  health: {fileID: 2848464874442295763}
+  channel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  hurtCue: {fileID: 11400000, guid: c47f35ad4cd146c4691065bc59e4eb11, type: 2}
+  deathCue: {fileID: 11400000, guid: c47f35ad4cd146c4691065bc59e4eb11, type: 2}
+  minDamage: 1
+--- !u!114 &2848464874442295778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 679450718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f862191aa2e613b468cccdba82316619, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.FootstepAudio
+  channel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  stoneCue: {fileID: 11400000, guid: 553f9c3fd7f061844af84f0a64a0ab43, type: 2}
+  dirtCue: {fileID: 11400000, guid: ea69ec8a44d4147438e15845ba2f5c0c, type: 2}
+  stoneArea:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 21, y: 10, z: 21}
+  stride: 2.1
+  minSpeed: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
