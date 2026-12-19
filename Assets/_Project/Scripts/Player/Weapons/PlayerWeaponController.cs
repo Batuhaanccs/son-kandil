@@ -173,7 +173,11 @@ namespace SonKandil.Player
             }
             if (screenShakeChannel != null) screenShakeChannel.Raise(new ScreenShakeRequest(origin, data.screenShake, global: true));
             if (noiseChannel != null) noiseChannel.Raise(new NoiseEvent(origin, data.noiseRadius, NoiseType.Gunshot, gameObject));
-            PlayClip(data.fireCue != null ? data.fireCue.PickClip() : data.fireSound);
+            var cue = data.fireCue;
+            if (cue != null)
+                PlayClip(cue.PickClip(), Random.Range(cue.volume.x, cue.volume.y));
+            else
+                PlayClip(data.fireSound);
             RaiseAmmo();
 
             if (slot.Magazine == 0) StartReload();
@@ -351,11 +355,11 @@ namespace SonKandil.Player
             ammoChannel.Raise(new AmmoState(s.Magazine, s.Data.magazineSize, s.Reserve, _reloading));
         }
 
-        private void PlayClip(AudioClip clip)
+        private void PlayClip(AudioClip clip, float volume = 1f)
         {
             if (clip == null || audioSource == null) return;
             audioSource.pitch = Random.Range(pitchVariation.x, pitchVariation.y);
-            audioSource.PlayOneShot(clip);
+            audioSource.PlayOneShot(clip, volume);
         }
     }
 }

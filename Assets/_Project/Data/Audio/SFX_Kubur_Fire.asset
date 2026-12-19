@@ -17,10 +17,11 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 4d4142d6c40ec384c9a3ec6493d2ecf7, type: 3}
   - {fileID: 8300000, guid: beabebe596091b1428cb5ccdfeb5e77a, type: 3}
   output: {fileID: 2007192816325235415, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
-  volume: {x: 1, y: 1}
+  volume: {x: 0.45, y: 0.48}
   pitch: {x: 1, y: 1}
   spatialBlend: 0
   minDistance: 1
   maxDistance: 20
   minInterval: 0
   priority: 128
+  ignorePause: 0
