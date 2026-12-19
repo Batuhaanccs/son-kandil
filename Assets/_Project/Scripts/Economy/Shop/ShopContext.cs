@@ -1,5 +1,6 @@
 using SonKandil.AI.Agents.Guard;
 using SonKandil.Combat;
+using SonKandil.Interaction;
 using SonKandil.Player;
 
 namespace SonKandil.Economy
@@ -12,5 +13,6 @@ namespace SonKandil.Economy
         public PlayerDash Dash;
         public Health GateHealth;
         public GuardRoster Guards;
+        public BarrelSupply Barrels;
     }
 }
