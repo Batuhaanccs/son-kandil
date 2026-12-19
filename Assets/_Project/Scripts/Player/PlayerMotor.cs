@@ -18,6 +18,9 @@ namespace SonKandil.Player
         [Tooltip("Pitch pivot that carries the camera; moved down when crouching.")]
         [SerializeField] private Transform cameraRoot;
         [SerializeField] private LayerMask groundMask = ~0;
+        [Tooltip("Recover at the spawn point if a collision fault drops the player below the level.")]
+        [SerializeField] private float recoveryHeight = -8f;
+        private Vector3 _spawn;
 
         /// <summary>Raised on touchdown with the downward speed at impact (m/s, positive).</summary>
         public event Action<float> Landed;
@@ -50,6 +53,7 @@ namespace SonKandil.Player
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
+            _spawn = transform.position;
             _currentHeight = settings.standingHeight;
             ApplyHeight(_currentHeight);
         }
@@ -76,6 +80,16 @@ namespace SonKandil.Player
 
         private void Update()
         {
+            if (transform.position.y < recoveryHeight)
+            {
+                _controller.enabled = false;
+                transform.position = _spawn;
+                _controller.enabled = true;
+                _horizontalVelocity = Vector3.zero;
+                _verticalVelocity = 0f;
+                _forcedDistanceLeft = 0f;
+                _forcedActive = false;
+            }
             float dt = Time.deltaTime;
             bool wasGrounded = IsGrounded;
 

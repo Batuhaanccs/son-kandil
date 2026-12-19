@@ -40,8 +40,9 @@ namespace SonKandil.Interaction
         [SerializeField] private ScreenShakeEventChannel screenShakeChannel;
         [SerializeField, Min(0)] private float shake = 1f;
 
-        private static readonly Collider[] Hits = new Collider[128];
-        private readonly HashSet<IDamageable> _damaged = new();
+        // Damage may synchronously detonate another keg inside this loop.
+        private readonly Collider[] _hits = new Collider[128];
+        private readonly HashSet<int> _damaged = new();
         private readonly HashSet<IShovable> _shoved = new();
         private Health _health;
         private bool _exploded;
@@ -74,19 +75,20 @@ namespace SonKandil.Interaction
             _exploded = true;
             Vector3 centre = transform.position + Vector3.up * 0.5f;
 
-            int n = Physics.OverlapSphereNonAlloc(centre, radius, Hits, affected, QueryTriggerInteraction.Ignore);
+            int n = Physics.OverlapSphereNonAlloc(centre, radius, _hits, affected, QueryTriggerInteraction.Ignore);
             _damaged.Clear();
             _shoved.Clear();
             for (int i = 0; i < n; i++)
             {
-                Collider c = Hits[i];
+                Collider c = _hits[i];
+                if (c == null) continue;
                 if (c.attachedRigidbody != null && c.attachedRigidbody.gameObject == gameObject) continue;
                 Vector3 to = c.bounds.center - centre;
                 float k = 1f - Mathf.Clamp01(to.magnitude / radius);
                 Vector3 dir = to.sqrMagnitude > 0.0001f ? to.normalized : Vector3.up;
 
                 IDamageable d = c.GetComponentInParent<IDamageable>();
-                if (d != null && _damaged.Add(d) && d.CanTakeDamage)
+                if (d != null && d.CanTakeDamage && _damaged.Add(d.OwnerId))
                     d.TakeDamage(new DamageInfo(maxDamage * Mathf.Lerp(edgeDamage, 1f, k), DamageType.Explosion, c.bounds.center, dir, gameObject));
 
                 IShovable s = c.GetComponentInParent<IShovable>();

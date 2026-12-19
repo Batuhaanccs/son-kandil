@@ -63,7 +63,7 @@ namespace SonKandil.AI.Horde
         }
 
         /// <summary>Nearest walkable cell to a world position (spiral search), or -1.</summary>
-        public int NearestWalkable(Vector3 world, int maxRadius = 6)
+        public int NearestWalkable(Vector3 world, int maxRadius = 6, FlowField requiredPath = null)
         {
             Vector2Int c = WorldToCoord(world);
             for (int r = 0; r <= maxRadius; r++)
@@ -77,7 +77,7 @@ namespace SonKandil.AI.Horde
                     var nc = new Vector2Int(c.x + x, c.y + y);
                     if (!InBounds(nc)) continue;
                     int i = ToIndex(nc);
-                    if (!_walkable[i]) continue;
+                    if (!_walkable[i] || (requiredPath != null && requiredPath.CostOfCell(i) >= FlowField.Unreachable)) continue;
                     float d = (CellCenter(i) - world).sqrMagnitude;
                     if (d < bestDist) { bestDist = d; best = i; }
                 }

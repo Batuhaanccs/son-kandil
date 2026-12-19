@@ -26,6 +26,8 @@ namespace SonKandil.AI.Horde
         [Tooltip("Max height difference for the player to count as reachable on the ground (m).")]
         [SerializeField, Min(0)] private float playerReachableHeight = 1.5f;
         [SerializeField] private float groundHeight;
+        [Tooltip("Search distance in grid cells when a spawn disc overlaps a wall or isolated pocket.")]
+        [SerializeField, Min(1)] private int spawnSearchRadius = 12;
         [SerializeField, Min(16)] private int initialCapacity = 256;
         [Tooltip("Below this fraction of its speed an agent shows its standing frame instead of walking.")]
         [SerializeField, Range(0, 1)] private float standStillRatio = 0.2f;
@@ -75,6 +77,18 @@ namespace SonKandil.AI.Horde
 
         public HordeAgent Spawn(HordeAgent prefab, EnemyData data, Vector3 position)
         {
+            // Preserve the random offset on open ground. Only project bad samples onto the field.
+            if (flowFields.SiegeField.CostAt(position) >= FlowField.Unreachable)
+            {
+                var grid = flowFields.Grid;
+                int cell = grid.NearestWalkable(position, spawnSearchRadius, flowFields.SiegeField);
+                if (cell < 0)
+                {
+                    Debug.LogWarning($"No route from spawn near {position} to the siege target.", this);
+                    return null;
+                }
+                position = grid.CellCenter(cell);
+            }
             position.y = groundHeight;
             HordeAgent agent = pool.Spawn(prefab, position, Quaternion.identity);
             if (agent == null) return null;
