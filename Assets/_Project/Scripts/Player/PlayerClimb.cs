@@ -13,7 +13,8 @@ namespace SonKandil.Player
     /// wall; W pulls (each pull = one hand reaching up, then both hands hauling the body up), S slides
     /// down, E or Jump lets go. At the top the player pulls over the parapet onto the wall walk.
     /// The body really travels up the wall (with collisions), so the climb takes time and the player
-    /// can look around, see what is below, and be hit, but cannot shoot.
+    /// can look around, see what is below, and be hit, but cannot shoot. Holding Sprint makes it an
+    /// emergency climb: faster hauls, a faster slide and a quicker roll over the parapet.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class PlayerClimb : MonoBehaviour
@@ -56,6 +57,12 @@ namespace SonKandil.Player
         [Tooltip("Part of each pull spent reaching up with the free hand before the body moves (0..1).")]
         [SerializeField, Range(0f, 0.9f)] private float reachFraction = 0.4f;
         [SerializeField, Min(0.1f)] private float slideSpeed = 3.2f;
+        [Tooltip("Holding Sprint hauls this many times faster (an emergency climb: shakier and quicker).")]
+        [SerializeField, Min(1f)] private float sprintPullMultiplier = 1.9f;
+        [Tooltip("Holding Sprint while sliding drops this many times faster.")]
+        [SerializeField, Min(1f)] private float sprintSlideMultiplier = 1.6f;
+        [Tooltip("Holding Sprint at the top rolls over the parapet this many times faster.")]
+        [SerializeField, Min(1f)] private float sprintMantleMultiplier = 1.6f;
 
         [Header("Pulling over the parapet")]
         [Tooltip("Start pulling over when the feet are this far below the wall walk (hands reach the stone).")]
@@ -82,6 +89,7 @@ namespace SonKandil.Player
         private Vector3 _grabFrom, _grabTo;
         private Vector3 _mantleFrom, _mantleMid;
         private bool _armsInUse;
+        private bool _hurriedMantle;
 
         public bool IsClimbing => _phase != Phase.None;
 
@@ -122,7 +130,7 @@ namespace SonKandil.Player
             look.GuideTowards(_grabTo + Vector3.up * 1.6f + _facing * standOff, 12f);
             _phase = Phase.Grabbing;
             Play(grabCue);
-            if (focusHud != null) focusHud.Raise(new FocusHudState("Urgan", "Tırmanırken ateş edemezsin", "[W] Çek    [S] Kay    [E] Bırak"));
+            if (focusHud != null) focusHud.Raise(new FocusHudState("Urgan", "Tırmanırken ateş edemezsin", "[W] Çek    [Shift] Hızlı    [S] Kay    [E] Bırak"));
         }
 
         private void OnStateChanged(GameStateChange change)
@@ -172,11 +180,12 @@ namespace SonKandil.Player
             float move = input.Move.y;
             float strength = cameraMotion != null ? cameraMotion.Strength : 1f;
             bool sliding = move < -0.3f;
+            bool hurry = input.SprintHeld;
 
             if (move > 0.3f)
             {
                 float before = _pulls;
-                _pulls += pullsPerSecond * dt;
+                _pulls += pullsPerSecond * (hurry ? sprintPullMultiplier : 1f) * dt;
                 float gain = (HaulCurve(_pulls) - HaulCurve(before)) * pullLength;
                 if (Mathf.FloorToInt(_pulls - reachFraction) != Mathf.FloorToInt(before - reachFraction)) Play(pullCue); // the haul starts
                 CollisionFlags flags = motor.MoveExternally(Vector3.up * gain);
@@ -184,7 +193,7 @@ namespace SonKandil.Player
             }
             else if (sliding)
             {
-                CollisionFlags flags = motor.MoveExternally(Vector3.down * (slideSpeed * dt));
+                CollisionFlags flags = motor.MoveExternally(Vector3.down * (slideSpeed * (hurry ? sprintSlideMultiplier : 1f) * dt));
                 if ((flags & CollisionFlags.Below) != 0 || transform.position.y <= _rope.RopeBase.y + 0.01f)
                 {
                     End(push: false); // feet on the ground
@@ -212,7 +221,8 @@ namespace SonKandil.Player
             float frac = Mathf.Repeat(_pulls, 1f);
             float haul = frac > reachFraction ? Mathf.Sin(Mathf.PI * Mathf.InverseLerp(reachFraction, 1f, frac)) : 0f;
             float side = Mathf.FloorToInt(_pulls) % 2 == 0 ? 1f : -1f; // left hand first
-            Vector3 offset = new Vector3(haul * pullNod, 0f, haul * pullRoll * side) * strength;
+            float hurryShake = hurry && move > 0.3f ? 1.5f : 1f; // a frantic climb rocks the view more
+            Vector3 offset = new Vector3(haul * pullNod, 0f, haul * pullRoll * side) * (strength * hurryShake);
             if (sliding) offset += Random.insideUnitSphere * (slideShake * strength);
             look.SetViewOffset(offset);
 
@@ -235,6 +245,7 @@ namespace SonKandil.Player
             _timer = 0f;
             _mantleFrom = transform.position;
             _mantleMid = HangPoint(_rope.Top.position.y + mantleClearance);
+            _hurriedMantle = input.SprintHeld;
             if (_armsInUse) arms.PlayMantle();
             Play(mantleCue);
             if (slideSource != null) slideSource.Stop();
@@ -243,7 +254,7 @@ namespace SonKandil.Player
 
         private void UpdateMantle()
         {
-            _timer += Time.deltaTime / mantleDuration;
+            _timer += Time.deltaTime * (_hurriedMantle ? sprintMantleMultiplier : 1f) / mantleDuration;
             float t = Mathf.Min(1f, _timer);
             // Up first (hands pushing on the stone), then over and down onto the wall walk.
             Vector3 p = t < 0.55f

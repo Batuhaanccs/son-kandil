@@ -3289,10 +3289,13 @@ MonoBehaviour:
   standOff: 0.45
   grabDuration: 0.25
   yawHalfRange: 80
-  pullLength: 0.7
-  pullsPerSecond: 1.9
+  pullLength: 0.8
+  pullsPerSecond: 2.6
   reachFraction: 0.4
   slideSpeed: 3.2
+  sprintPullMultiplier: 1.9
+  sprintSlideMultiplier: 1.6
+  sprintMantleMultiplier: 1.6
   mantleReach: 1.2
   mantleClearance: 0.5
   mantleDuration: 0.75
