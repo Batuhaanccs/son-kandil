@@ -28,6 +28,24 @@ namespace SonKandil.AI.Agents.AlKarisi
         [Tooltip("Seconds it must stand at the kandil undisturbed to put it out.")]
         [Min(0.1f)] public float snuffDuration = 3f;
 
+        [Header("Abduction")]
+        [Tooltip("Chance per visit that it looks for a traveler outside before going for the kandil.")]
+        [Range(0, 1)] public float abductWeight = 0.75f;
+        [Tooltip("It notices travelers within this range (metres), in its field of view and line of sight.")]
+        [Min(1)] public float abductRange = 24f;
+        [Range(1, 360)] public float abductFov = 150f;
+        [Min(0.05f)] public float abductScanInterval = 0.2f;
+        [Tooltip("Gives up the chase (back to the kandil) after this many seconds.")]
+        [Min(0.1f)] public float chaseSeconds = 8f;
+        [Tooltip("Gives up the chase when the traveler stays out of sight this long.")]
+        [Min(0f)] public float loseSightSeconds = 1.5f;
+        [Min(0.1f)] public float grabReach = 1.5f;
+        [Min(0.1f)] public float dragSpeed = 3f;
+        [Tooltip("Seconds of dragging towards the dark before the traveler is gone for good.")]
+        [Min(0.1f)] public float dragSeconds = 5f;
+        [Tooltip("Damage taken while dragging that makes it drop the traveler and flee.")]
+        [Min(0.1f)] public float releaseDamage = 20f;
+
         [Header("Being spotted")]
         [Tooltip("The player spots it when looking at it from within this range...")]
         [Min(1)] public float spotRange = 16f;

@@ -1,4 +1,5 @@
 using SonKandil.AI.Core;
+using SonKandil.AI.Agents.Traveler;
 using SonKandil.Combat;
 using SonKandil.Core.Noise;
 using SonKandil.Core.Runtime;
@@ -11,11 +12,12 @@ namespace SonKandil.AI.Agents.AlKarisi
     /// The Al karısı: a saboteur, not a fighter. It climbs in where it is dark, creeps to the kandil
     /// along the darkest route (lit NavMesh areas cost more), and blows the flame out: while the
     /// kandil is out, kills pay half. If the player looks straight at it, shoots or shoves it, it
-    /// shrieks (alarming the other hunters) and flees over the wall, returning later.
-    /// States: Sneak → Snuff → Flee → Away, and Scream whenever it is caught.
+    /// shrieks (alarming the other hunters) and flees over the wall, returning later. On some visits
+    /// it first goes for a traveler left outside and drags them into the dark (Abduct).
+    /// States: Sneak → Snuff → Flee → Away, Sneak → Abduct → Flee, and Scream whenever it is caught.
     /// </summary>
     [RequireComponent(typeof(NavAgentMotor), typeof(Health))]
-    public sealed class AlKarisiBrain : MonoBehaviour, IEliteAgent, IShovable
+    public sealed class AlKarisiBrain : MonoBehaviour, IEliteAgent, IShovable, ITravelerTaker
     {
         [SerializeField] private AlKarisiData data;
         [SerializeField] private BillboardSpriteAnimator spriteAnimator;
@@ -48,9 +50,12 @@ namespace SonKandil.AI.Agents.AlKarisi
         public AlKarisiScreamState Scream { get; private set; }
         public AlKarisiFleeState Flee { get; private set; }
         public AlKarisiAwayState Away { get; private set; }
+        public AlKarisiAbductState Abduct { get; private set; }
 
         private int _kandilArea = -1, _lanternArea = -1;
         private float _spotTimer;
+        private float _nextScan;
+        private bool _hunt;
         private bool _dying;
         private float _dyingTime;
 
@@ -58,6 +63,7 @@ namespace SonKandil.AI.Agents.AlKarisi
         {
             Motor = GetComponent<NavAgentMotor>();
             Health = GetComponent<Health>();
+            Abduct = new AlKarisiAbductState(this);
             Sneak = new AlKarisiSneakState(this);
             Snuff = new AlKarisiSnuffState(this);
             Scream = new AlKarisiScreamState(this);
@@ -76,6 +82,7 @@ namespace SonKandil.AI.Agents.AlKarisi
 
         private void OnDisable()
         {
+            Abduct.Exit(); // never leave a traveler hanging on a disabled body
             EliteRegistry.Remove(this);
             Health.Damaged -= OnDamaged;
             Health.Died -= OnDied;
@@ -88,11 +95,16 @@ namespace SonKandil.AI.Agents.AlKarisi
             EnterFromOutside();
         }
 
-        /// <summary>Climb in at a random entry point and start creeping to the kandil.</summary>
+        /// <summary>Appear outside (an entry point, or a hiding spot when hunting) and start creeping to the kandil.</summary>
         public void EnterFromOutside()
         {
-            Motor.Warp(Context.RandomEntry().position);
+            _hunt = data.abductWeight > 0f && Random.value <= data.abductWeight;
+            // A hunting visit starts from a hiding spot out on the steppe, so it crosses the open
+            // ground where travelers wait instead of climbing straight in at the wall.
+            Transform start = _hunt && AnyPrey() ? Context.RandomLurk() : Context.RandomEntry();
+            Motor.Warp(start.position);
             _spotTimer = 0f;
+            _nextScan = 0f;
             SetHidden(false);
             Machine.ChangeState(Sneak);
         }
@@ -127,8 +139,14 @@ namespace SonKandil.AI.Agents.AlKarisi
             else _spotTimer = Mathf.Max(0f, _spotTimer - Time.deltaTime);
             if (looked && _spotTimer >= data.spotTime) Machine.ChangeState(Scream);
 
+            if (_hunt && Machine.IsIn(Sneak) && Time.time >= _nextScan && !Motor.IsClimbing)
+            {
+                _nextScan = Time.time + data.abductScanInterval;
+                TravelerBrain closest = ClosestVisiblePrey();
+                if (closest != null) TryTake(closest);
+            }
             Machine.Tick(Time.deltaTime);
-            if (Machine.IsIn(Sneak) || Machine.IsIn(Flee)) spriteAnimator.SpeedFactor = Mathf.Max(0.15f, Motor.SpeedFraction);
+            if (Machine.IsIn(Sneak) || Machine.IsIn(Flee) || Machine.IsIn(Abduct)) spriteAnimator.SpeedFactor = Mathf.Max(0.15f, Motor.SpeedFraction);
         }
 
         /// <summary>Reverse sight check, cheap to expensive: range, the player's aim angle, then a raycast.</summary>
@@ -152,11 +170,58 @@ namespace SonKandil.AI.Agents.AlKarisi
             if (noiseChannel != null) noiseChannel.Raise(new NoiseEvent(transform.position, radius, type, gameObject));
         }
 
+        private static bool AnyPrey()
+        {
+            var travelers = TravelerRegistry.All;
+            for (int i = 0; i < travelers.Count; i++)
+                if (travelers[i] != null && travelers[i].IsAvailablePrey) return true;
+            return false;
+        }
+
+        private TravelerBrain ClosestVisiblePrey()
+        {
+            TravelerBrain closest = null;
+            float best = float.PositiveInfinity;
+            var travelers = TravelerRegistry.All;
+            for (int i = 0; i < travelers.Count; i++)
+            {
+                TravelerBrain candidate = travelers[i];
+                if (candidate == null || !candidate.IsAvailablePrey) continue;
+                float distance = (candidate.transform.position - transform.position).sqrMagnitude;
+                if (distance >= best || !Visible(candidate, data.abductRange, true)) continue;
+                closest = candidate;
+                best = distance;
+            }
+            return closest;
+        }
+
+        /// <summary>Range, field of view (optional), then a line of sight that only the traveler itself may block.</summary>
+        internal bool Visible(TravelerBrain target, float range, bool checkFacing)
+        {
+            Vector3 delta = target.transform.position - transform.position;
+            if (delta.sqrMagnitude > range * range) return false;
+            if (checkFacing && Vector3.Angle(transform.forward, delta) > data.abductFov * 0.5f) return false;
+            Vector3 eye = transform.position + Vector3.up * 1.2f;
+            return !Physics.Linecast(eye, eye + delta, out var hit, occluders, QueryTriggerInteraction.Ignore) ||
+                hit.transform.IsChildOf(target.transform);
+        }
+
+        public bool TryTake(TravelerBrain traveler)
+        {
+            if (_dying || !isActiveAndEnabled || !Machine.IsIn(Sneak) || Motor.IsClimbing ||
+                traveler == null || !traveler.IsAvailablePrey || !Visible(traveler, data.abductRange, true)) return false;
+            _hunt = false;
+            Abduct.Target = traveler;
+            Machine.ChangeState(Abduct);
+            return true;
+        }
+
         private void OnDamaged(DamageInfo info)
         {
             spriteAnimator.Flash();
             if (info.Type == DamageType.Sunlight || !Health.IsAlive) return;
-            if (Machine.IsIn(Sneak) || Machine.IsIn(Snuff)) Machine.ChangeState(Scream);
+            if (Machine.IsIn(Abduct)) Abduct.Interrupt();
+            else if (Machine.IsIn(Sneak) || Machine.IsIn(Snuff)) Machine.ChangeState(Scream);
         }
 
         /// <summary>A shove interrupts whatever it was doing: caught.</summary>
@@ -164,12 +229,14 @@ namespace SonKandil.AI.Agents.AlKarisi
         {
             if (_dying || Machine.IsIn(Away) || !Motor.Agent.isOnNavMesh) return;
             Motor.Agent.velocity = direction * speed;
-            if (Machine.IsIn(Sneak) || Machine.IsIn(Snuff)) Machine.ChangeState(Scream);
+            if (Machine.IsIn(Abduct)) Machine.ChangeState(Abduct.Dragging ? Flee : Scream);
+            else if (Machine.IsIn(Sneak) || Machine.IsIn(Snuff)) Machine.ChangeState(Scream);
         }
 
         private void OnDied(DamageInfo info)
         {
             _dying = true;
+            Abduct.Exit(); // drops a dragged traveler, who runs for the gate
             _dyingTime = 0f;
             Motor.DisableNavigation();
             if (bodyCollider != null) bodyCollider.enabled = false;

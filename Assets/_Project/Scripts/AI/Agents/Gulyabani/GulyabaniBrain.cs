@@ -1,3 +1,4 @@
+using SonKandil.AI.Agents.Traveler;
 using SonKandil.AI.Core;
 using SonKandil.AI.Perception;
 using SonKandil.Combat;
@@ -32,12 +33,12 @@ namespace SonKandil.AI.Agents.Gulyabani
         public Awareness Awareness { get; } = new();
         public EliteSceneContext Context { get; private set; }
         public StateMachine Machine { get; } = new();
-        /// <summary>True when it can see its current prey (the player or a guard).</summary>
+        /// <summary>True when it can see its current prey (the player, a guard or a traveler).</summary>
         public bool CanSeePrey { get; private set; }
-        public bool CanSeePlayer => CanSeePrey && !HuntingGuard;
-        /// <summary>What it is hunting: the player, or a hired guard left exposed while the player is far.</summary>
+        public bool CanSeePlayer => CanSeePrey && _prey == null;
+        /// <summary>What it is hunting: the player, or an exposed guard or traveler while the player is far.</summary>
         public Transform Prey => _prey != null ? _prey : Player;
-        public bool HuntingGuard => _prey != null;
+        public bool HuntingGuard => _prey != null && _traveler == null;
         public bool FledThisVisit { get; set; }
         public float NextAttackTime { get; set; }
 
@@ -53,7 +54,8 @@ namespace SonKandil.AI.Agents.Gulyabani
 
         private bool _dying;
         private float _dyingTime;
-        private Transform _prey;      // a guard, or null = the player
+        private Transform _prey;      // null selects the player
+        private TravelerBrain _traveler;
         private Health _preyHealth;
         private float _preyCheck;
 
@@ -158,15 +160,16 @@ namespace SonKandil.AI.Agents.Gulyabani
         }
 
         /// <summary>
-        /// Usually the player. While stalking, a guard that stands much closer than the player (and in
+        /// Usually the player. While stalking, an exposed target standing much closer than the player (and in
         /// range) becomes the prey; the player takes over again when they come close, shoot it, or the
-        /// Al karısı screams. A dead guard drops it at once.
+        /// Al karısı screams. Drop invalid targets immediately.
         /// </summary>
         private void UpdatePrey(float dt)
         {
-            if (_prey != null && (_preyHealth == null || !_preyHealth.IsAlive || !_prey.gameObject.activeInHierarchy)) SetPrey(null);
+            if (_prey != null && (_preyHealth == null || !_preyHealth.IsAlive || !_prey.gameObject.activeInHierarchy ||
+                (_traveler != null && !_traveler.IsAvailablePrey))) SetPrey(null);
             _preyCheck -= dt;
-            if (_preyCheck > 0f || Machine.IsIn(Attack) || Context.guards == null) return;
+            if (_preyCheck > 0f || Machine.IsIn(Attack)) return;
             _preyCheck = 0.5f;
 
             Transform player = Player;
@@ -177,25 +180,40 @@ namespace SonKandil.AI.Agents.Gulyabani
                 if (playerDist < preyDist * 0.5f || playerDist < data.cornerDistance * 2f) SetPrey(null);
                 return;
             }
-            if (!Machine.IsIn(Stalk)) return;
+            if (!Machine.IsIn(Stalk) || playerDist < data.cornerDistance * 2f) return;
 
-            SonKandil.AI.Agents.Guard.GuardBrain best = null;
-            float bestDist = data.guardHuntRange;
-            foreach (var g in Context.guards.Guards)
+            Transform best = null;
+            float bestDist = Mathf.Min(data.guardHuntRange, playerDist * data.guardPreferFactor);
+            if (Context.guards != null)
             {
-                if (g == null || !g.Health.IsAlive) continue;
-                float d = Vector3.Distance(transform.position, g.transform.position);
-                if (d < bestDist) { best = g; bestDist = d; }
+                foreach (var g in Context.guards.Guards)
+                {
+                    if (g == null || !g.isActiveAndEnabled || !g.Health.IsAlive) continue;
+                    float d = Vector3.Distance(transform.position, g.transform.position);
+                    if (d < bestDist) { best = g.transform; bestDist = d; }
+                }
             }
-            if (best != null && bestDist < playerDist * data.guardPreferFactor) SetPrey(best.transform);
+            var travelers = TravelerRegistry.All;
+            for (int i = 0; i < travelers.Count; i++)
+            {
+                TravelerBrain t = travelers[i];
+                if (t == null || !t.IsAvailablePrey) continue;
+                float d = Vector3.Distance(transform.position, t.transform.position);
+                if (d < bestDist) { best = t.transform; bestDist = d; }
+            }
+            if (best != null) SetPrey(best);
         }
 
-        private void SetPrey(Transform guard)
+        private void SetPrey(Transform target)
         {
-            if (guard == _prey) return;
-            _prey = guard;
-            _preyHealth = guard != null ? guard.GetComponent<Health>() : null;
-            if (guard != null) Awareness.Alert(guard.position);
+            if (target == _prey) return;
+            _prey = target;
+            _preyHealth = null;
+            _traveler = null;
+            if (target == null) return;
+            target.TryGetComponent(out _preyHealth);
+            target.TryGetComponent(out _traveler);
+            Awareness.Alert(target.position);
         }
 
         public void PlayWalk() => spriteAnimator.Play(data.walkFrames, data.walkFps, loop: true, restart: false);
@@ -204,7 +222,7 @@ namespace SonKandil.AI.Agents.Gulyabani
         {
             if (_dying || Machine.IsIn(Away) || Machine.IsIn(Flee)) return;
             // The Al karısı's shriek is an alarm: it gives away the player, wherever this hunter is.
-            if (noise.Type == NoiseType.Scream && Player != null && !Machine.IsIn(Attack))
+            if (noise.Type == NoiseType.Scream && (noise.Source == null || !noise.Source.TryGetComponent<Traveler.TravelerBrain>(out _)) && Player != null && !Machine.IsIn(Attack))
             {
                 SetPrey(null);
                 Awareness.Alert(Player.position);
