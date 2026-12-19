@@ -9,6 +9,7 @@ namespace SonKandil.Player
     /// Connects input to the game flow without either knowing the other: the Pause key becomes a
     /// pause request, and every state change picks the input mode (gameplay only in Prep/Night, unpaused).
     /// While the shop is open the cursor is free, and the Pause key closes the shop instead of pausing.
+    /// While a cinematic plays gameplay input is off and the Pause key is left to the cinematic.
     /// </summary>
     public sealed class GameStateInputBridge : MonoBehaviour
     {
@@ -18,8 +19,11 @@ namespace SonKandil.Player
         [SerializeField] private VoidEventChannel pauseToggleRequested;
         [SerializeField] private BoolEventChannel shopOpenChannel;
         [SerializeField] private VoidEventChannel shopCloseRequested;
+        [Tooltip("True while a cinematic plays: gameplay input is off and Esc belongs to the cinematic (skip).")]
+        [SerializeField] private BoolEventChannel cutsceneChannel;
 
         private bool _shopOpen;
+        private bool _cutscene;
         private GameStateChange _lastState;
         private bool _hasState;
 
@@ -28,6 +32,7 @@ namespace SonKandil.Player
             input.PausePressed += OnPausePressed;
             stateChannel.Raised += OnStateChanged;
             if (shopOpenChannel != null) shopOpenChannel.Raised += OnShopOpen;
+            if (cutsceneChannel != null) cutsceneChannel.Raised += OnCutscene;
             if (stateChannel.HasValue) OnStateChanged(stateChannel.Last);
         }
 
@@ -36,10 +41,12 @@ namespace SonKandil.Player
             input.PausePressed -= OnPausePressed;
             stateChannel.Raised -= OnStateChanged;
             if (shopOpenChannel != null) shopOpenChannel.Raised -= OnShopOpen;
+            if (cutsceneChannel != null) cutsceneChannel.Raised -= OnCutscene;
         }
 
         private void OnPausePressed()
         {
+            if (_cutscene) return; // the cinematic itself listens for Esc (skip)
             if (_shopOpen && shopCloseRequested != null) shopCloseRequested.Raise();
             else pauseToggleRequested.Raise();
         }
@@ -47,6 +54,12 @@ namespace SonKandil.Player
         private void OnShopOpen(bool open)
         {
             _shopOpen = open;
+            Apply();
+        }
+
+        private void OnCutscene(bool playing)
+        {
+            _cutscene = playing;
             Apply();
         }
 
@@ -59,7 +72,7 @@ namespace SonKandil.Player
 
         private void Apply()
         {
-            bool gameplay = _hasState && !_shopOpen && !_lastState.Paused && _lastState.Current is GameState.Prep or GameState.Night;
+            bool gameplay = _hasState && !_shopOpen && !_cutscene && !_lastState.Paused && _lastState.Current is GameState.Prep or GameState.Night;
             if (gameplay) modeSwitcher.SetGameplay();
             else modeSwitcher.SetMenu();
         }

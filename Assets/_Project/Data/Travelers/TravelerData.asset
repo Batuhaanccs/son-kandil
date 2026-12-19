@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a7733b90ee8a9e4a967c33c61f71469, type: 3}
+  m_Name: TravelerData
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerData
+  walkSpeed: 1.6
+  runSpeed: 4.2
+  followDistance: 1.8
+  escortLeash: 25
+  shelterReachDistance: 0.6
+  scanInterval: 0.2
+  sampleRadius: 1
+  retriesBeforeRecovery: 3
+  threatRadius: 20
+  threatVisionRange: 18
+  fov: 130
+  hearingSensitivity: 1
+  panicDuration: 3
+  calmDownTime: 2
+  cowerDistance: 3
+  attackTouchRadius: 1.4
+  damagePerSecondFromHorde: 12
+  maxHealth: 60
+  waitCallInterval: 7
+  screamNoiseRadius: 22
+  callNoiseRadius: 12
+  callCue: {fileID: 11400000, guid: a8a5d9b8750dbdb4b96574d97712c35d, type: 2}
+  screamCue: {fileID: 11400000, guid: 3aedae9e10a7afc4f836c2843db0d98d, type: 2}
+  abductCue: {fileID: 11400000, guid: 3aedae9e10a7afc4f836c2843db0d98d, type: 2}
+  carryOffset: 0.65

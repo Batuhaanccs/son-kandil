@@ -9,7 +9,7 @@ namespace SonKandil.UI
     /// <summary>
     /// The shop panel. Builds one row per item from a template once, then only refreshes texts and
     /// button states when the shop raises Changed (open, close, purchase, gold change).
-    /// Buttons call the shop; the view holds no rules of its own.
+    /// Buttons call the shop; the view holds no rules of its own. Only the open stall's items are shown.
     /// </summary>
     public sealed class ShopView : MonoBehaviour
     {
@@ -18,6 +18,10 @@ namespace SonKandil.UI
         [SerializeField] private ShopRowView rowTemplate;
         [SerializeField] private Transform listRoot;
         [SerializeField] private TMP_Text goldText;
+        [Tooltip("Optional: the stall's name (e.g. \"Hasan Usta'nın Örsü\").")]
+        [SerializeField] private TMP_Text titleText;
+        [Tooltip("Optional: the keeper's greeting line.")]
+        [SerializeField] private TMP_Text greetingText;
         [SerializeField] private Button closeButton;
 
         private readonly List<ShopRowView> _rows = new();
@@ -49,8 +53,17 @@ namespace SonKandil.UI
             panel.SetActive(shop.IsOpen);
             if (!shop.IsOpen) return;
             goldText.text = $"Altın: {shop.Gold}";
+            if (titleText != null) titleText.text = shop.Title;
+            if (greetingText != null)
+            {
+                greetingText.text = string.IsNullOrEmpty(shop.Greeting) ? "" : $"“{shop.Greeting}”";
+                greetingText.gameObject.SetActive(!string.IsNullOrEmpty(shop.Greeting));
+            }
             for (int i = 0; i < _rows.Count; i++)
             {
+                bool listed = shop.IsListed(i);
+                if (_rows[i].gameObject.activeSelf != listed) _rows[i].gameObject.SetActive(listed);
+                if (!listed) continue;
                 ShopItem item = shop.Item(i);
                 string blocked = shop.BlockReason(i);
                 string limit = item.maxPurchases > 0 ? $"  <size=70%>({shop.Bought(i)}/{item.maxPurchases})</size>" : "";

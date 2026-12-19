@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
+  m_Name: Profile_yolcu_k
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  anonymous: 1
+  displayName: Yolcu
+  profession: 
+  spriteMaterial: {fileID: 2100000, guid: 45a3cf8318541b745a6215ab0b5b1649, type: 2}
+  rescueLine: "Ayaklar\u0131m beni buraya kadar getirdi. Sa\u011F ol, bek\xE7i."
+  vendorGreeting: "H\xE2l\xE2 titriyorum ama sa\u011F\u0131m.\nSabah olsun, yola
+    d\xFC\u015Ferim.\nBu duvarlar\u0131n ard\u0131nda uyuyabilirim."
+  rescueGold: 0

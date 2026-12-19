@@ -85,7 +85,8 @@ namespace SonKandil.AI.Agents.Gulyabani
                 Vector3 d = player.position - Brain.transform.position;
                 bool sameLevel = Mathf.Abs(d.y) < MaxHeightDifference; // not through a floor: player up on the wall walk
                 d.y = 0f;
-                if (sameLevel && d.sqrMagnitude <= Data.attackRange * Data.attackRange && player.TryGetComponent(out IDamageable target) && target.CanTakeDamage)
+                if (sameLevel && d.sqrMagnitude <= Data.attackRange * Data.attackRange && player.TryGetComponent(out IDamageable target) &&
+                    target.CanTakeDamage && _alliesHit.Add(target))
                 {
                     _hit = true;
                     target.TakeDamage(new DamageInfo(Data.attackDamage, DamageType.Melee, player.position + Vector3.up, _leapDir, Brain.gameObject));
@@ -119,7 +120,10 @@ namespace SonKandil.AI.Agents.Gulyabani
             for (int i = 0; i < n; i++)
             {
                 IDamageable d = AllyHits[i].GetComponentInParent<IDamageable>();
-                if (d == null || !d.CanTakeDamage || !_alliesHit.Add(d)) continue;
+                if (d == null || !d.CanTakeDamage || _alliesHit.Contains(d)) continue;
+                // Travelers are only hit as explicit prey, never through the ally mask.
+                if (d is Component body && body.TryGetComponent(out Traveler.TravelerBrain _)) continue;
+                _alliesHit.Add(d);
                 d.TakeDamage(new DamageInfo(Data.attackDamage, DamageType.Melee, AllyHits[i].bounds.center, _leapDir, Brain.gameObject));
             }
         }

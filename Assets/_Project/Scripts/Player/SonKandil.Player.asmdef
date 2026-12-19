@@ -7,7 +7,8 @@
         "SonKandil.Input",
         "Unity.InputSystem",
         "Unity.Cinemachine",
-        "SonKandil.Interaction"
+        "SonKandil.Interaction",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

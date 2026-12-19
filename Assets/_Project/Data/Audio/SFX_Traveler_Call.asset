@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dd393dd752a3634c9c8048971c34cc9, type: 3}
+  m_Name: SFX_Traveler_Call
+  m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Audio.SoundCue
+  clips:
+  - {fileID: 8300000, guid: 5bd76b38223f96e408c762de6437e868, type: 3}
+  - {fileID: 8300000, guid: 97ffb0aa437e84840bed181a8a34ea45, type: 3}
+  - {fileID: 8300000, guid: dfc4135eee81c8b47b7649b05cd9aa07, type: 3}
+  - {fileID: 8300000, guid: 273278b07b9e26343a8a5846691c27ff, type: 3}
+  - {fileID: 8300000, guid: 86b614f00dde4f24aa74fc7d303c7bc1, type: 3}
+  - {fileID: 8300000, guid: 9d5f7b2dd43e5af4ba190e0b69c95d08, type: 3}
+  output: {fileID: 2007192816325235415, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  volume: {x: 0.55, y: 0.7}
+  pitch: {x: 1.05, y: 1.2}
+  spatialBlend: 1
+  minDistance: 3
+  maxDistance: 45
+  minInterval: 0.5
+  priority: 128
+  ignorePause: 0

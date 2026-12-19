@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c643e7b955d2294fa2c7baa638300e5, type: 3}
+  m_Name: CaravanSchedule
+  m_EditorClassIdentifier: SonKandil.Waves::SonKandil.Waves.CaravanSchedule
+  nights:
+  - travelers:
+    - profile: {fileID: 11400000, guid: aa6ab5dec731aa941946dd432d24080a, type: 2}
+      seconds: 15
+      spawnIndex: 2
+    - profile: {fileID: 11400000, guid: 09e4d5a843a96b44daf6ce49db0ee533, type: 2}
+      seconds: 45
+      spawnIndex: 3
+    - profile: {fileID: 11400000, guid: 3001f1b9b7dcfb8419d0c933e101d280, type: 2}
+      seconds: 75
+      spawnIndex: 4
+  - travelers:
+    - profile: {fileID: 11400000, guid: d254d59ffcfcfdb4288d057ecfb6294e, type: 2}
+      seconds: 15
+      spawnIndex: 5
+    - profile: {fileID: 11400000, guid: d2686273c717f73419737a67014409f4, type: 2}
+      seconds: 50
+      spawnIndex: 2
+    - profile: {fileID: 11400000, guid: e9b956de30998be4cb9e7bcdd9ba9a65, type: 2}
+      seconds: 80
+      spawnIndex: 3
+  - travelers:
+    - profile: {fileID: 11400000, guid: 3ea8fc4bfb8ab8d48bbc85f2736751e5, type: 2}
+      seconds: 20
+      spawnIndex: 4
+    - profile: {fileID: 11400000, guid: 09e4d5a843a96b44daf6ce49db0ee533, type: 2}
+      seconds: 55
+      spawnIndex: 5
+    - profile: {fileID: 11400000, guid: d2686273c717f73419737a67014409f4, type: 2}
+      seconds: 85
+      spawnIndex: 2
+  - travelers:
+    - profile: {fileID: 11400000, guid: 09e4d5a843a96b44daf6ce49db0ee533, type: 2}
+      seconds: 20
+      spawnIndex: 3
+    - profile: {fileID: 11400000, guid: d2686273c717f73419737a67014409f4, type: 2}
+      seconds: 50
+      spawnIndex: 4
+    - profile: {fileID: 11400000, guid: 09e4d5a843a96b44daf6ce49db0ee533, type: 2}
+      seconds: 80
+      spawnIndex: 5
+  - travelers:
+    - profile: {fileID: 11400000, guid: d2686273c717f73419737a67014409f4, type: 2}
+      seconds: 20
+      spawnIndex: 2
+    - profile: {fileID: 11400000, guid: 09e4d5a843a96b44daf6ce49db0ee533, type: 2}
+      seconds: 60
+      spawnIndex: 3
+  anonymousProfile: {fileID: 11400000, guid: 09e4d5a843a96b44daf6ce49db0ee533, type: 2}
+  extraByLevel: 000000000100000002000000
+  firstExtraSeconds: 12
+  extraSpacing: 20
+  walkHomeAtDawn: 0

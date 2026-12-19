@@ -423,6 +423,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Guard.GuardBrain
   data: {fileID: 11400000, guid: bfcc675f990e4e6408ef98ef11e5a778, type: 2}
+  noise: {fileID: 11400000, guid: 0b89ab9f8c34e8b4db92d4e079d868c0, type: 2}
   animator: {fileID: 5933249423291901923}
   eye: {fileID: 7954265157672783662}
   bodyCollider: {fileID: 8128270587201436728}

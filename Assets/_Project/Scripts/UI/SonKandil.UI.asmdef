@@ -3,6 +3,7 @@
     "rootNamespace": "SonKandil.UI",
     "references": [
         "SonKandil.Core",
+        "SonKandil.AI",
         "SonKandil.Combat",
         "SonKandil.Waves",
         "SonKandil.Economy",

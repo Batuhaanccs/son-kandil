@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using SonKandil.AI.Agents.Guard;
 using SonKandil.Combat;
 using SonKandil.Core.Events;
@@ -13,6 +14,8 @@ namespace SonKandil.Economy
     /// The day-time market: spends the wallet's gold on <see cref="ShopItem"/>s. Open only during
     /// Prep (the stall opens it, the view or Esc closes it); counts purchases per run. The view only
     /// listens to <see cref="Changed"/>; the input bridge listens to the open/closed channel.
+    /// Each courtyard stall (<see cref="Vendors.Vendor"/>) opens it with its own stock, title and
+    /// greeting: the shop then lists only those items.
     /// </summary>
     public sealed class Shop : MonoBehaviour
     {
@@ -35,7 +38,12 @@ namespace SonKandil.Economy
         [Tooltip("Raised by the input bridge when Esc is pressed while the shop is open.")]
         [SerializeField] private VoidEventChannel closeRequested;
 
+        [Header("Default stall")]
+        [SerializeField] private string defaultTitle = "Çarşı";
+
         private ShopContext _context;
+        private bool[] _listed;
+        private float[] _multipliers;
 
         /// <summary>Anything the view shows changed (opened, closed, bought).</summary>
         public event Action Changed;
@@ -49,7 +57,17 @@ namespace SonKandil.Economy
         public ShopItem Item(int i) => items[i];
         public int Bought(int i) => _context.Granted(items[i]);
         /// <summary>Current price of item i (grows with each purchase for tiered upgrades).</summary>
-        public int Price(int i) => items[i].PriceFor(Bought(i));
+        public int Price(int i)
+        {
+            int price = items[i].PriceFor(Bought(i));
+            return _multipliers == null ? price : Mathf.CeilToInt(price * _multipliers[i]);
+        }
+        /// <summary>True when item i belongs to the stall that is open now.</summary>
+        public bool IsListed(int i) => _listed == null || _listed[i];
+        /// <summary>Title of the open stall.</summary>
+        public string Title { get; private set; }
+        /// <summary>What the stall keeper said when the shop opened (may be empty).</summary>
+        public string Greeting { get; private set; }
 
         private void Awake()
         {
@@ -84,9 +102,33 @@ namespace SonKandil.Economy
 
         private void OnGold(int gold) => Changed?.Invoke();
 
-        public void Open()
+        /// <summary>Open with every item (the old single market).</summary>
+        public void Open() => Open(null, defaultTitle, "");
+
+        /// <summary>Open a stall: only <paramref name="stock"/> is listed (null = everything).</summary>
+        public void Open(ShopItem[] stock, string title, string greeting) =>
+            Open(stock, title, greeting, null, 1f);
+
+        public void Open(ShopItem[] stock, string title, string greeting,
+            ICollection<ShopItem> replacement, float priceMultiplier)
         {
             if (!CanOpen || IsOpen) return;
+            _listed = null;
+            _multipliers = null;
+            if (stock != null)
+            {
+                _listed = new bool[items.Length];
+                if (replacement != null && replacement.Count > 0) _multipliers = new float[items.Length];
+                for (int i = 0; i < items.Length; i++)
+                {
+                    bool regular = Array.IndexOf(stock, items[i]) >= 0;
+                    bool extra = !regular && _multipliers != null && replacement.Contains(items[i]);
+                    _listed[i] = regular || extra;
+                    if (_multipliers != null) _multipliers[i] = extra ? Mathf.Max(1f, priceMultiplier) : 1f;
+                }
+            }
+            Title = string.IsNullOrEmpty(title) ? defaultTitle : title;
+            Greeting = greeting ?? "";
             IsOpen = true;
             if (shopOpenChannel != null) shopOpenChannel.Raise(true);
             Changed?.Invoke();
@@ -118,7 +160,7 @@ namespace SonKandil.Economy
 
         public bool TryBuy(int i)
         {
-            if (!IsOpen || i < 0 || i >= items.Length || BlockReason(i) != null) return false;
+            if (!IsOpen || i < 0 || i >= items.Length || !IsListed(i) || BlockReason(i) != null) return false;
             if (!wallet.TrySpend(Price(i))) return false;
             _context.Grant(items[i]);
             Changed?.Invoke(); // the wallet already raised once; this covers items whose state changed

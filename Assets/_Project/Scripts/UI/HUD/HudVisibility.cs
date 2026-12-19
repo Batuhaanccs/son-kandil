@@ -14,10 +14,13 @@ namespace SonKandil.UI
         [SerializeField] private GameStateEventChannel stateChannel;
         [Tooltip("Optional: the HUD hides while this is true (shop open).")]
         [SerializeField] private BoolEventChannel overlayOpenChannel;
+        [Tooltip("Optional: the HUD hides while a cinematic plays.")]
+        [SerializeField] private BoolEventChannel cutsceneChannel;
 
         private CanvasGroup _group;
         private bool _stateVisible;
         private bool _overlayOpen;
+        private bool _cutscene;
 
         private void Awake() => _group = GetComponent<CanvasGroup>();
 
@@ -25,6 +28,7 @@ namespace SonKandil.UI
         {
             stateChannel.Raised += OnState;
             if (overlayOpenChannel != null) overlayOpenChannel.Raised += OnOverlay;
+            if (cutsceneChannel != null) cutsceneChannel.Raised += OnCutscene;
             _stateVisible = stateChannel.HasValue && Visible(stateChannel.Last);
             Apply();
         }
@@ -33,6 +37,7 @@ namespace SonKandil.UI
         {
             stateChannel.Raised -= OnState;
             if (overlayOpenChannel != null) overlayOpenChannel.Raised -= OnOverlay;
+            if (cutsceneChannel != null) cutsceneChannel.Raised -= OnCutscene;
         }
 
         private void OnState(GameStateChange c)
@@ -47,7 +52,13 @@ namespace SonKandil.UI
             Apply();
         }
 
-        private void Apply() => _group.alpha = _stateVisible && !_overlayOpen ? 1f : 0f;
+        private void OnCutscene(bool playing)
+        {
+            _cutscene = playing;
+            Apply();
+        }
+
+        private void Apply() => _group.alpha = _stateVisible && !_overlayOpen && !_cutscene ? 1f : 0f;
 
         // Dawn has its own full-screen summary and blessing cards; the HUD would only clutter it.
         private static bool Visible(GameStateChange c) => !c.Paused && c.Current is GameState.Prep or GameState.Night;
