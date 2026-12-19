@@ -53,7 +53,7 @@ namespace SonKandil.Waves
         private int _nextSpawn;
         private float _elapsed;
         private int _kills;
-        private int _killGold; // before the kandil multiplier
+        private float _killGold; // before the kandil multiplier; fractional while the kandil is out
         private bool _running;
         private NightProgress _lastProgress;
 
@@ -88,7 +88,7 @@ namespace SonKandil.Waves
             _level = run.GetLevel(kandil != null ? kandil.SelectedLevel : run.defaultKandilLevel);
             _elapsed = 0f;
             _kills = 0;
-            _killGold = 0;
+            _killGold = 0f;
             _nextSpawn = 0;
             _nextElite = 0;
             _elites.Clear();
@@ -168,7 +168,7 @@ namespace SonKandil.Waves
         private void CountKill(int gold)
         {
             _kills++;
-            _killGold += kandil != null && kandil.IsSnuffed ? Mathf.RoundToInt(gold * snuffedGoldFactor) : gold;
+            _killGold += kandil != null && kandil.IsSnuffed ? gold * snuffedGoldFactor : gold; // rounded only in the total
         }
 
         private int KillGoldNow => Mathf.RoundToInt(_killGold * _level.rewardMultiplier);

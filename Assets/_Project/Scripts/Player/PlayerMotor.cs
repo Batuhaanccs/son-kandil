@@ -40,11 +40,12 @@ namespace SonKandil.Player
         private bool _onSteepSlope;
         private readonly Collider[] _overlapBuffer = new Collider[4];
         private Vector3 _forcedVelocity;
+        private float _forcedDistanceLeft;
         private float _forcedUntil;
         private bool _forcedActive;
 
         /// <summary>True while a forced move (dash) overrides the player's steering.</summary>
-        public bool IsForcedMoving => Time.time < _forcedUntil;
+        public bool IsForcedMoving => _forcedDistanceLeft > 0.001f && Time.time < _forcedUntil;
 
         private void Awake()
         {
@@ -146,7 +147,10 @@ namespace SonKandil.Player
         {
             if (IsForcedMoving)
             {
-                _horizontalVelocity = _forcedVelocity;
+                // Distance based, so the dash covers the same ground at any frame rate.
+                float step = Mathf.Min(_forcedVelocity.magnitude * dt, _forcedDistanceLeft);
+                _forcedDistanceLeft -= step;
+                _horizontalVelocity = dt > 0f ? _forcedVelocity.normalized * (step / dt) : Vector3.zero;
                 IsSprinting = false;
                 return;
             }
@@ -226,7 +230,8 @@ namespace SonKandil.Player
         public void ForceMove(Vector3 velocity, float seconds)
         {
             _forcedVelocity = new Vector3(velocity.x, 0f, velocity.z);
-            _forcedUntil = Time.time + seconds;
+            _forcedDistanceLeft = _forcedVelocity.magnitude * seconds;
+            _forcedUntil = Time.time + seconds * 2f + 0.1f; // safety cap if something stalls it
             _forcedActive = true;
         }
 

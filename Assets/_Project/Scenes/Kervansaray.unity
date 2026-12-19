@@ -22481,6 +22481,7 @@ GameObject:
   - component: {fileID: 674613045}
   - component: {fileID: 674613044}
   - component: {fileID: 674613043}
+  - component: {fileID: 674613046}
   m_Layer: 0
   m_Name: AI
   m_TagString: Untagged
@@ -22567,6 +22568,31 @@ MonoBehaviour:
   drawGizmos: 0
   gizmoShowPlayerField: 0
   gizmoStride: 2
+--- !u!114 &674613046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674613041}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ff4cb0eac9c41543b491a228f2ce995, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.DebugTools::SonKandil.DebugTools.AIDebugOverlay
+  input: {fileID: 11400000, guid: a0681ca1a65985c49832850af8ccd4b7, type: 2}
+  lineMaterial: {fileID: 2100000, guid: 7c4b19adbb5a05b47a1ba1a2ee7e2753, type: 2}
+  flowFields: {fileID: 674613045}
+  horde: {fileID: 674613044}
+  player: {fileID: 679450719}
+  viewCamera: {fileID: 1876339464}
+  startVisible: 0
+  arrowRadius: 9
+  arrowStride: 2
+  pathColor: {r: 0.3, g: 0.9, b: 1, a: 1}
+  litColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  darkColor: {r: 0.65, g: 0.35, b: 1, a: 1}
+  flowColor: {r: 0.4, g: 1, b: 0.4, a: 0.6}
 --- !u!43 &678227252
 Mesh:
   m_ObjectHideFlags: 0

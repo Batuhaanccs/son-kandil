@@ -68,12 +68,14 @@ namespace SonKandil.AI.Agents.AlKarisi
 
         private void OnEnable()
         {
+            EliteRegistry.Add(this);
             Health.Damaged += OnDamaged;
             Health.Died += OnDied;
         }
 
         private void OnDisable()
         {
+            EliteRegistry.Remove(this);
             Health.Damaged -= OnDamaged;
             Health.Died -= OnDied;
         }
@@ -119,9 +121,10 @@ namespace SonKandil.AI.Agents.AlKarisi
 
             // Caught in the act? Only while it is still trying to be unseen.
             bool sneaking = Machine.IsIn(Sneak) || Machine.IsIn(Snuff);
-            if (sneaking && PlayerIsLookingAtMe()) _spotTimer += Time.deltaTime;
+            bool looked = sneaking && PlayerIsLookingAtMe();
+            if (looked) _spotTimer += Time.deltaTime;
             else _spotTimer = Mathf.Max(0f, _spotTimer - Time.deltaTime);
-            if (sneaking && _spotTimer >= data.spotTime) Machine.ChangeState(Scream);
+            if (looked && _spotTimer >= data.spotTime) Machine.ChangeState(Scream);
 
             Machine.Tick(Time.deltaTime);
             if (Machine.IsIn(Sneak) || Machine.IsIn(Flee)) spriteAnimator.SpeedFactor = Mathf.Max(0.15f, Motor.SpeedFraction);

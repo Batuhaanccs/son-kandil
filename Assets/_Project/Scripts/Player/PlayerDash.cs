@@ -45,8 +45,8 @@ namespace SonKandil.Player
         private float _dashEnd = float.NegativeInfinity;
         private float _readyAt;
         private bool _reportedReady = true;
-        private bool _invulnerableBefore;
-        private bool _graceRunning; // e.g. the test god mode: the dash must not switch it off
+        private bool _ownsInvulnerability; // false if something else (e.g. the test god mode) had already set it
+        private bool _graceRunning;
 
         public bool IsDashing => Time.time < _dashEnd;
 
@@ -63,7 +63,7 @@ namespace SonKandil.Player
         private void OnDisable()
         {
             input.ShovePressed -= OnDashPressed;
-            if (_graceRunning) _health.Invulnerable = _invulnerableBefore;
+            if (_graceRunning && _ownsInvulnerability) _health.Invulnerable = false;
             _graceRunning = false;
             _controller.excludeLayers = _normalExclude;
         }
@@ -71,7 +71,7 @@ namespace SonKandil.Player
         private void OnDashPressed()
         {
             if (Time.time < _readyAt) return;
-            if (!_graceRunning) _invulnerableBefore = _health.Invulnerable; // remember it before the dash takes over
+            if (!_graceRunning) _ownsInvulnerability = !_health.Invulnerable; // only clear it later if we set it
             _readyAt = Time.time + cooldown;
             _reportedReady = false;
             if (cooldownChannel != null) cooldownChannel.Raise(cooldown);
@@ -97,7 +97,7 @@ namespace SonKandil.Player
             else if (_graceRunning && Time.time >= _dashEnd + graceSeconds)
             {
                 _graceRunning = false;
-                _health.Invulnerable = _invulnerableBefore;
+                if (_ownsInvulnerability) _health.Invulnerable = false;
                 _controller.excludeLayers = _normalExclude;
             }
 
