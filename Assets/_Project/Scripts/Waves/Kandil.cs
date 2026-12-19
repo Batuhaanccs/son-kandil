@@ -19,6 +19,8 @@ namespace SonKandil.Waves
         [SerializeField] private Light flameLight;
         [SerializeField] private GameStateEventChannel stateChannel;
         [SerializeField] private VoidEventChannel nightStartRequested;
+        [Tooltip("Raised true when the flame is blown out and false when it is relit (the swarm grows bolder in the dark).")]
+        [SerializeField] private BoolEventChannel snuffedChannel;
         [SerializeField, Min(0.1f)] private float holdToLight = 1f;
         [SerializeField, Min(0.1f)] private float holdToRelight = 1.5f;
 
@@ -102,11 +104,12 @@ namespace SonKandil.Waves
             RefreshPrompt();
             ApplyTargets(snap: snuffed); // blown out: goes dark at once; relit: fades back up
             SnuffedChanged?.Invoke(snuffed);
+            if (snuffedChannel != null) snuffedChannel.Raise(snuffed);
         }
 
         private void RefreshPrompt()
         {
-            if (_snuffed) { _prompt = "<color=#ff6655>Kandil söndü!</color> Ganimet azaldı\n[E basılı tut] yeniden yak"; return; }
+            if (_snuffed) { _prompt = "<color=#ff6655>Kandil söndü!</color> Sürü azdı, ganimet azaldı\n[E basılı tut] yeniden yak"; return; }
             if (run == null || run.kandilLevels.Length == 0) { _prompt = "Kandil"; return; }
             RunData.KandilLevel l = run.GetLevel(_selected);
             _prompt = $"Kandil: <b>{l.displayName}</b>  (düşman ×{l.enemyMultiplier:0.##}, ödül ×{l.rewardMultiplier:0.##})\n" +

@@ -17,6 +17,8 @@ namespace SonKandil.AI.Agents
         [Tooltip("Inside the caravanserai: courtyard and wall walk.")]
         public Transform[] patrolPoints;
         public TransformAnchor player;
+        [Tooltip("Hired guards: hunters may go after one that stands exposed while the player is far away.")]
+        public SonKandil.AI.Agents.Guard.GuardRoster guards;
         [Tooltip("The kandil (any component implementing ISnuffableLight): the Al karısı's target.")]
         [SerializeField] private MonoBehaviour kandil;
 

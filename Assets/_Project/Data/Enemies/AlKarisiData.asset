@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.AlKarisi.AlKarisiData
   maxHealth: 120
   goldReward: 12
-  sneakSpeed: 2.6
+  sneakSpeed: 3.2
   fleeSpeed: 5.5
   kandilLightCost: 6
   lanternLightCost: 10

@@ -30,8 +30,8 @@ namespace SonKandil.AI.Agents.Gulyabani
                 return;
             }
 
-            Transform player = Brain.Player;
-            if (player != null && Brain.CanSeePlayer && Time.time >= Brain.NextAttackTime)
+            Transform player = Brain.Prey;
+            if (player != null && Brain.CanSeePrey && Time.time >= Brain.NextAttackTime)
             {
                 Vector3 d = player.position - Brain.transform.position; d.y = 0f;
                 if (d.sqrMagnitude <= Data.lungeRange * Data.lungeRange)

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using SonKandil.AI.Horde;
 using SonKandil.Combat;
+using SonKandil.Core.Events;
+using SonKandil.Core.GameFlow;
 using SonKandil.Core.Pooling;
 using UnityEngine;
 
@@ -26,6 +28,8 @@ namespace SonKandil.AI.Agents.Guard
         [SerializeField] private PrefabPool effectPool;
         [Tooltip("Flash and powder smoke at the muzzle for each guard shot.")]
         [SerializeField] private PooledObject muzzleSmoke;
+        [Tooltip("Guards only repair the gate at night; by day repairs cost gold (the player's job).")]
+        [SerializeField] private GameStateEventChannel stateChannel;
 
         private readonly List<GuardBrain> _guards = new();
         private readonly Dictionary<GuardBrain, Transform> _postOf = new();
@@ -38,6 +42,21 @@ namespace SonKandil.AI.Agents.Guard
         public int Capacity => posts.Length;
         public bool CanHire => _guards.Count < posts.Length && guardPrefab != null;
         public IReadOnlyList<GuardBrain> Guards => _guards;
+        /// <summary>Shop upgrade tier for all guards (current and future hires).</summary>
+        public int UpgradeLevel { get; private set; }
+        public float HealthMultiplier { get; private set; } = 1f;
+        public float FireIntervalMultiplier { get; private set; } = 1f;
+
+        /// <summary>Tougher, faster-shooting guards; existing guards get the extra health at once.</summary>
+        public void Upgrade(float healthBonus, float fireIntervalReduction)
+        {
+            UpgradeLevel++;
+            HealthMultiplier *= 1f + healthBonus;
+            FireIntervalMultiplier *= 1f - fireIntervalReduction;
+            foreach (GuardBrain g in _guards) if (g != null) g.ApplyUpgrades();
+        }
+
+        public bool IsNight => stateChannel != null && stateChannel.HasValue && stateChannel.Last.Current == GameState.Night;
 
         public bool Hire()
         {

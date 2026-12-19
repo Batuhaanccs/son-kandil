@@ -55,8 +55,8 @@ namespace SonKandil.UI
                 string blocked = shop.BlockReason(i);
                 string limit = item.maxPurchases > 0 ? $"  <size=70%>({shop.Bought(i)}/{item.maxPurchases})</size>" : "";
                 bool tooPoor = blocked != null && !shop.CanAfford(i) && shop.OnlyGoldMissing(i);
-                string button = blocked == null ? $"{item.price} altın"
-                    : tooPoor ? $"<color=#ff7766>{item.price} altın</color>"
+                string button = blocked == null ? $"{shop.Price(i)} altın"
+                    : tooPoor ? $"<color=#ff7766>{shop.Price(i)} altın</color>"
                     : blocked;
                 _rows[i].Show(item.displayName + limit, item.description, button, blocked == null);
             }

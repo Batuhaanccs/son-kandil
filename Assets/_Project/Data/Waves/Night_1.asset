@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Night_1
   m_EditorClassIdentifier: SonKandil.Waves::SonKandil.Waves.NightData
   displayName: Birinci Gece
-  duration: 90
+  duration: 120
   baseGold: 20
   earlyFinishGoldPerSecond: 2
   groups:
@@ -26,7 +26,7 @@ MonoBehaviour:
   - enemy: {fileID: 11400000, guid: d25ba58f33a07954196d52930db1fa70, type: 2}
     prefab: {fileID: 7746421075195785666, guid: c887eb662b349c845b612f6dae4e7599, type: 3}
     count: 15
-    startTime: 50
-    spreadDuration: 25
+    startTime: 40
+    spreadDuration: 30
     spawnPoints: 
   elites: []

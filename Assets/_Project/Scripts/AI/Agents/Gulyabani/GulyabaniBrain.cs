@@ -31,7 +31,12 @@ namespace SonKandil.AI.Agents.Gulyabani
         public Awareness Awareness { get; } = new();
         public EliteSceneContext Context { get; private set; }
         public StateMachine Machine { get; } = new();
-        public bool CanSeePlayer { get; private set; }
+        /// <summary>True when it can see its current prey (the player or a guard).</summary>
+        public bool CanSeePrey { get; private set; }
+        public bool CanSeePlayer => CanSeePrey && !HuntingGuard;
+        /// <summary>What it is hunting: the player, or a hired guard left exposed while the player is far.</summary>
+        public Transform Prey => _prey != null ? _prey : Player;
+        public bool HuntingGuard => _prey != null;
         public bool FledThisVisit { get; set; }
         public float NextAttackTime { get; set; }
 
@@ -47,6 +52,9 @@ namespace SonKandil.AI.Agents.Gulyabani
 
         private bool _dying;
         private float _dyingTime;
+        private Transform _prey;      // a guard, or null = the player
+        private Health _preyHealth;
+        private float _preyCheck;
 
         public Transform Player => Context != null && Context.player != null ? Context.player.Value : null;
 
@@ -120,13 +128,14 @@ namespace SonKandil.AI.Agents.Gulyabani
             if (Context == null) return;
             float dt = Time.deltaTime;
 
-            // --- Sense
-            Transform player = Player;
+            // --- Choose the prey, then sense it
             bool active = !Machine.IsIn(Away);
+            UpdatePrey(dt);
+            Transform prey = Prey;
             Vector3 seenAt = default;
-            CanSeePlayer = active && vision.CanSee(player, out seenAt);
-            float dist01 = player != null ? Mathf.Clamp01(Vector3.Distance(transform.position, player.position) / data.visionRange) : 1f;
-            Awareness.Tick(dt, CanSeePlayer, CanSeePlayer ? seenAt : default, dist01);
+            CanSeePrey = active && vision.CanSee(prey, out seenAt);
+            float dist01 = prey != null ? Mathf.Clamp01(Vector3.Distance(transform.position, prey.position) / data.visionRange) : 1f;
+            Awareness.Tick(dt, CanSeePrey, CanSeePrey ? seenAt : default, dist01);
 
             // --- Global transitions (priority order)
             if (active)
@@ -147,6 +156,47 @@ namespace SonKandil.AI.Agents.Gulyabani
             if (!Machine.IsIn(Attack)) spriteAnimator.SpeedFactor = Mathf.Max(0.15f, Motor.SpeedFraction);
         }
 
+        /// <summary>
+        /// Usually the player. While stalking, a guard that stands much closer than the player (and in
+        /// range) becomes the prey; the player takes over again when they come close, shoot it, or the
+        /// Al karısı screams. A dead guard drops it at once.
+        /// </summary>
+        private void UpdatePrey(float dt)
+        {
+            if (_prey != null && (_preyHealth == null || !_preyHealth.IsAlive || !_prey.gameObject.activeInHierarchy)) SetPrey(null);
+            _preyCheck -= dt;
+            if (_preyCheck > 0f || Machine.IsIn(Attack) || Context.guards == null) return;
+            _preyCheck = 0.5f;
+
+            Transform player = Player;
+            float playerDist = player != null ? Vector3.Distance(transform.position, player.position) : float.MaxValue;
+            if (_prey != null)
+            {
+                float preyDist = Vector3.Distance(transform.position, _prey.position);
+                if (playerDist < preyDist * 0.5f || playerDist < data.cornerDistance * 2f) SetPrey(null);
+                return;
+            }
+            if (!Machine.IsIn(Stalk)) return;
+
+            SonKandil.AI.Agents.Guard.GuardBrain best = null;
+            float bestDist = data.guardHuntRange;
+            foreach (var g in Context.guards.Guards)
+            {
+                if (g == null || !g.Health.IsAlive) continue;
+                float d = Vector3.Distance(transform.position, g.transform.position);
+                if (d < bestDist) { best = g; bestDist = d; }
+            }
+            if (best != null && bestDist < playerDist * data.guardPreferFactor) SetPrey(best.transform);
+        }
+
+        private void SetPrey(Transform guard)
+        {
+            if (guard == _prey) return;
+            _prey = guard;
+            _preyHealth = guard != null ? guard.GetComponent<Health>() : null;
+            if (guard != null) Awareness.Alert(guard.position);
+        }
+
         public void PlayWalk() => spriteAnimator.Play(data.walkFrames, data.walkFps, loop: true, restart: false);
 
         private void OnHeard(NoiseEvent noise)
@@ -155,6 +205,7 @@ namespace SonKandil.AI.Agents.Gulyabani
             // The Al karısı's shriek is an alarm: it gives away the player, wherever this hunter is.
             if (noise.Type == NoiseType.Scream && Player != null && !Machine.IsIn(Attack))
             {
+                SetPrey(null);
                 Awareness.Alert(Player.position);
                 if (!Machine.IsIn(Chase)) Machine.ChangeState(Chase);
                 return;
@@ -167,7 +218,12 @@ namespace SonKandil.AI.Agents.Gulyabani
         {
             spriteAnimator.Flash();
             if (info.Type == DamageType.Sunlight) return;
-            // Being shot gives away the shooter's position.
+            // Being shot gives away the shooter, and makes them the prey (the player or a guard).
+            if (info.Source != null && !Machine.IsIn(Attack))
+            {
+                if (Player != null && info.Source.transform.root == Player.root) SetPrey(null);
+                else if (info.Source.TryGetComponent(out SonKandil.AI.Agents.Guard.GuardBrain guard) && guard.Health.IsAlive) SetPrey(guard.transform);
+            }
             Vector3 from = info.Source != null ? info.Source.transform.position : transform.position - info.Direction * 5f;
             Awareness.Alert(from);
             if (Machine.IsIn(Patrol) || Machine.IsIn(Investigate) || Machine.IsIn(Stalk)) Machine.ChangeState(Chase);

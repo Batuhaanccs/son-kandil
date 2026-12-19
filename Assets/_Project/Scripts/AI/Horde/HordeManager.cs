@@ -36,6 +36,18 @@ namespace SonKandil.AI.Horde
         [Tooltip("Max agents engaging the player at once.")]
         [SerializeField, Min(1)] private int playerAttackSlots = 4;
 
+        [Header("Snuffed kandil")]
+        [Tooltip("Raised by the kandil when it is blown out (true) or relit (false).")]
+        [SerializeField] private SonKandil.Core.Events.BoolEventChannel kandilSnuffed;
+        [Tooltip("While the kandil is out the swarm runs this much faster...")]
+        [SerializeField, Min(1)] private float snuffedSpeedMultiplier = 1.25f;
+        [Tooltip("...and hits this much harder.")]
+        [SerializeField, Min(1)] private float snuffedDamageMultiplier = 1.25f;
+
+        private float _speedMultiplier = 1f;
+        private float _damageMultiplier = 1f;
+        public bool Emboldened => _speedMultiplier > 1f;
+
         public event Action<HordeAgent, DamageInfo> AgentKilled;
 
         public int AliveCount { get; private set; }
@@ -49,6 +61,16 @@ namespace SonKandil.AI.Horde
         {
             _hash = new AgentSpatialHash(flowFields.Grid, initialCapacity);
             _siegeCollider = flowFields.SiegeTarget;
+        }
+
+        private void OnEnable() { if (kandilSnuffed != null) kandilSnuffed.Raised += OnKandilSnuffed; }
+        private void OnDisable() { if (kandilSnuffed != null) kandilSnuffed.Raised -= OnKandilSnuffed; }
+
+        // The last light is out: the swarm grows bold until it is relit.
+        private void OnKandilSnuffed(bool snuffed)
+        {
+            _speedMultiplier = snuffed ? snuffedSpeedMultiplier : 1f;
+            _damageMultiplier = snuffed ? snuffedDamageMultiplier : 1f;
         }
 
         public HordeAgent Spawn(HordeAgent prefab, EnemyData data, Vector3 position)
@@ -152,7 +174,7 @@ namespace SonKandil.AI.Horde
                     {
                         a.AttackLanded = true;
                         if (target != null && target.CanTakeDamage && distToTarget <= data.attackRange * 1.3f)
-                            target.TakeDamage(new DamageInfo(data.attackDamage, DamageType.Melee, targetPoint,
+                            target.TakeDamage(new DamageInfo(data.attackDamage * _damageMultiplier, DamageType.Melee, targetPoint,
                                 toTarget.normalized, a.gameObject));
                     }
                     if (a.StateTimer >= data.attackWindup + 0.2f) a.State = HordeAgent.AgentState.Moving;
@@ -173,7 +195,7 @@ namespace SonKandil.AI.Horde
                 {
                     // No free slot: hold position but keep jostling so the crowd spreads out behind the front row.
                     Vector3 separation = _hash.Separation(i, data.radius * 2f) * data.separationStrength;
-                    a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.ClampMagnitude(separation, a.Speed * 0.5f), data.acceleration * dt);
+                    a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.ClampMagnitude(separation, a.Speed * _speedMultiplier * 0.5f), data.acceleration * dt);
                 }
                 else
                 {
@@ -182,8 +204,8 @@ namespace SonKandil.AI.Horde
                     Vector3 flow = field.DirectionAt(pos);
                     if (flow == Vector3.zero && distToTarget > 0.01f) flow = toTarget / distToTarget; // at goal cell
                     Vector3 separation = _hash.Separation(i, data.radius * 2f) * data.separationStrength;
-                    Vector3 desired = flow * a.Speed + separation;
-                    a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.ClampMagnitude(desired, a.Speed * 1.3f), data.acceleration * dt);
+                    Vector3 desired = flow * (a.Speed * _speedMultiplier) + separation;
+                    a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.ClampMagnitude(desired, a.Speed * _speedMultiplier * 1.3f), data.acceleration * dt);
                 }
 
                 // --- Move with wall sliding against blocked grid cells
@@ -211,7 +233,7 @@ namespace SonKandil.AI.Horde
                 }
                 else
                 {
-                    float ratio = Mathf.Clamp01(a.MovedSpeed / Mathf.Max(0.01f, a.Speed));
+                    float ratio = Mathf.Clamp01(a.MovedSpeed / Mathf.Max(0.01f, a.Speed * _speedMultiplier));
                     if (ratio < standStillRatio)
                         a.SetVisuals(data.walkFrames.Length > 0 ? data.walkFrames[0] : 0, flash);
                     else

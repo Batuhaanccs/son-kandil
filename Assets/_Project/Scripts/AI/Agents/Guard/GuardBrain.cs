@@ -48,7 +48,8 @@ namespace SonKandil.AI.Agents.Guard
         public bool InDanger { get; private set; }
         /// <summary>No danger for the calm-down time: safe to go back to work.</summary>
         public bool Calm => !InDanger && Time.time - _lastDanger >= data.calmDownTime;
-        public bool GateNeedsRepair => GateHealth != null && GateHealth.IsAlive && GateHealth.Normalized < data.repairBelow;
+        /// <summary>Only at night: by day the gate is repaired with gold, so free repairs would make that pointless.</summary>
+        public bool GateNeedsRepair => Roster != null && Roster.IsNight && GateHealth != null && GateHealth.IsAlive && GateHealth.Normalized < data.repairBelow;
 
         public GuardPostState PostState { get; private set; }
         public GuardEngageState Engage { get; private set; }
@@ -86,8 +87,17 @@ namespace SonKandil.AI.Agents.Guard
         {
             Roster = roster;
             Post = post;
-            Health.SetMax(data.maxHealth);
+            Health.SetMax(data.maxHealth * roster.HealthMultiplier);
             Machine.ChangeState(PostState);
+        }
+
+        /// <summary>Picks up a roster upgrade: the extra max health is added (and healed) at once.</summary>
+        public void ApplyUpgrades()
+        {
+            float max = data.maxHealth * Roster.HealthMultiplier;
+            float gained = max - Health.Max;
+            Health.SetMax(max, refill: false);
+            if (gained > 0f) Health.Heal(gained);
         }
 
         private void Update()

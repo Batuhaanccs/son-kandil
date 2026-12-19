@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b9822b30e7195f4991a4ef9ea2ced45, type: 3}
+  m_Name: Shop_Lantern
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.LanternItem
+  displayName: Avlu feneri
+  description: "Avluya bir fener daha: Al kar\u0131s\u0131n\u0131n karanl\u0131k
+    yolu uzar (en \xE7ok 2)."
+  price: 40
+  maxPurchases: 2
+  priceStep: 20
