@@ -1,0 +1,176 @@
+using SonKandil.Core.GameFlow;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace SonKandil.Rendering
+{
+    /// <summary>
+    /// Drives the time-of-day look from the game state channel: warm afternoon while the player
+    /// prepares, moonlight during the night, a pink-gold sunrise at dawn. Blends every lighting value
+    /// (directional light, trilight ambient, fog, procedural sky) between <see cref="LightingPreset"/>
+    /// assets, so a phase change reads as time passing instead of a hard cut.
+    /// Works on a runtime copy of the sky material, so the asset on disk never changes in Play mode.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class DayNightLighting : MonoBehaviour
+    {
+        [SerializeField] private GameStateEventChannel stateChannel;
+        [SerializeField] private Light skyLight;
+        [SerializeField] private Material skyMaterial;
+
+        [Header("Presets")]
+        [SerializeField] private LightingPreset menu;
+        [SerializeField] private LightingPreset day;
+        [SerializeField] private LightingPreset night;
+        [SerializeField] private LightingPreset dawn;
+
+        [Tooltip("Seconds to blend from one preset to the next.")]
+        [SerializeField, Min(0f)] private float transitionSeconds = 4f;
+
+        private static readonly int ZenithId = Shader.PropertyToID("_ZenithColor");
+        private static readonly int HorizonId = Shader.PropertyToID("_HorizonColor");
+        private static readonly int GroundId = Shader.PropertyToID("_GroundColor");
+        private static readonly int GlowId = Shader.PropertyToID("_HorizonGlow");
+        private static readonly int StarsId = Shader.PropertyToID("_StarBrightness");
+        private static readonly int DiscDirId = Shader.PropertyToID("_MoonDirection");
+        private static readonly int DiscColorId = Shader.PropertyToID("_MoonColor");
+        private static readonly int DiscSizeId = Shader.PropertyToID("_MoonSize");
+        private static readonly int DiscHaloId = Shader.PropertyToID("_MoonHalo");
+
+        private Material _skyInstance;
+        private Material _skyOriginal;
+        private LightingPreset _from;
+        private LightingPreset _to;
+        private float _t = 1f;
+
+        private void OnEnable()
+        {
+            if (skyMaterial != null)
+            {
+                _skyOriginal = RenderSettings.skybox;
+                _skyInstance = new Material(skyMaterial) { name = skyMaterial.name + " (runtime)" };
+                RenderSettings.skybox = _skyInstance;
+            }
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+
+            LightingPreset start = night;
+            if (stateChannel != null)
+            {
+                stateChannel.Raised += OnStateChanged;
+                if (stateChannel.HasValue) start = PresetFor(stateChannel.Last.Current) ?? night;
+            }
+            Snap(start);
+        }
+
+        private void OnDisable()
+        {
+            if (stateChannel != null) stateChannel.Raised -= OnStateChanged;
+            if (_skyInstance != null)
+            {
+                if (RenderSettings.skybox == _skyInstance) RenderSettings.skybox = _skyOriginal;
+                Destroy(_skyInstance);
+            }
+        }
+
+        private LightingPreset PresetFor(GameState state)
+        {
+            switch (state)
+            {
+                case GameState.Prep: return day;
+                case GameState.Night: return night;
+                case GameState.Dawn:
+                case GameState.Win: return dawn;
+                case GameState.Lose: return night;
+                default: return menu != null ? menu : night;
+            }
+        }
+
+        private void OnStateChanged(GameStateChange change)
+        {
+            var target = PresetFor(change.Current);
+            if (target == null || target == _to) return;
+            // Start from wherever the current blend has got to, so quick state changes never pop.
+            var captured = Capture();
+            if (_from != null && _from.hideFlags == HideFlags.DontSave) Destroy(_from);
+            _from = captured;
+            _to = target;
+            _t = 0f;
+        }
+
+        private void Snap(LightingPreset preset)
+        {
+            if (preset == null) return;
+            _from = preset;
+            _to = preset;
+            _t = 1f;
+            Apply(preset, preset, 1f);
+        }
+
+        private void Update()
+        {
+            if (_to == null || _t >= 1f) return;
+            // Unscaled: the sky keeps turning while the dawn summary pauses gameplay.
+            _t = transitionSeconds <= 0f ? 1f : Mathf.Min(1f, _t + Time.unscaledDeltaTime / transitionSeconds);
+            Apply(_from, _to, Mathf.SmoothStep(0f, 1f, _t));
+        }
+
+        /// <summary>Snapshot of the values currently on screen, used as the start of a new blend.</summary>
+        private LightingPreset Capture()
+        {
+            var p = ScriptableObject.CreateInstance<LightingPreset>();
+            p.hideFlags = HideFlags.DontSave;
+            if (skyLight != null)
+            {
+                p.lightColor = skyLight.color;
+                p.lightIntensity = skyLight.intensity;
+                var e = skyLight.transform.eulerAngles;
+                p.lightAngles = new Vector2(e.x, e.y);
+            }
+            p.ambientSky = RenderSettings.ambientSkyColor;
+            p.ambientEquator = RenderSettings.ambientEquatorColor;
+            p.ambientGround = RenderSettings.ambientGroundColor;
+            p.fogColor = RenderSettings.fogColor;
+            p.fogDensity = RenderSettings.fogDensity;
+            if (_skyInstance != null)
+            {
+                p.zenith = _skyInstance.GetColor(ZenithId);
+                p.horizon = _skyInstance.GetColor(HorizonId);
+                p.horizonGlow = _skyInstance.GetColor(GlowId);
+                p.starBrightness = _skyInstance.GetFloat(StarsId);
+                p.discColor = _skyInstance.GetColor(DiscColorId);
+                p.discSize = _skyInstance.GetFloat(DiscSizeId);
+                p.discHalo = _skyInstance.GetFloat(DiscHaloId);
+            }
+            return p;
+        }
+
+        private void Apply(LightingPreset a, LightingPreset b, float k)
+        {
+            if (skyLight != null)
+            {
+                skyLight.color = Color.Lerp(a.lightColor, b.lightColor, k);
+                skyLight.intensity = Mathf.Lerp(a.lightIntensity, b.lightIntensity, k);
+                var angles = new Vector2(Mathf.LerpAngle(a.lightAngles.x, b.lightAngles.x, k), Mathf.LerpAngle(a.lightAngles.y, b.lightAngles.y, k));
+                skyLight.transform.rotation = Quaternion.Euler(angles.x, angles.y, 0f);
+            }
+
+            RenderSettings.ambientSkyColor = Color.Lerp(a.ambientSky, b.ambientSky, k);
+            RenderSettings.ambientEquatorColor = Color.Lerp(a.ambientEquator, b.ambientEquator, k);
+            RenderSettings.ambientGroundColor = Color.Lerp(a.ambientGround, b.ambientGround, k);
+            RenderSettings.fogColor = Color.Lerp(a.fogColor, b.fogColor, k);
+            RenderSettings.fogDensity = Mathf.Lerp(a.fogDensity, b.fogDensity, k);
+
+            if (_skyInstance == null) return;
+            var horizon = Color.Lerp(a.horizon, b.horizon, k);
+            _skyInstance.SetColor(ZenithId, Color.Lerp(a.zenith, b.zenith, k));
+            _skyInstance.SetColor(HorizonId, horizon);
+            _skyInstance.SetColor(GroundId, Color.Lerp(horizon, RenderSettings.fogColor, 0.6f) * 0.7f);
+            _skyInstance.SetColor(GlowId, Color.Lerp(a.horizonGlow, b.horizonGlow, k));
+            _skyInstance.SetFloat(StarsId, Mathf.Lerp(a.starBrightness, b.starBrightness, k));
+            _skyInstance.SetColor(DiscColorId, Color.Lerp(a.discColor, b.discColor, k));
+            _skyInstance.SetFloat(DiscSizeId, Mathf.Lerp(a.discSize, b.discSize, k));
+            _skyInstance.SetFloat(DiscHaloId, Mathf.Lerp(a.discHalo, b.discHalo, k));
+            if (skyLight != null) _skyInstance.SetVector(DiscDirId, -skyLight.transform.forward);
+        }
+    }
+}
