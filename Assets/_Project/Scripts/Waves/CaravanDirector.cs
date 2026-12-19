@@ -162,6 +162,7 @@ namespace SonKandil.Waves
                 if (travelerArrived != null) travelerArrived.Raise(t);
                 return;
             }
+            RetryUnspawned(entry.profile);
             Debug.LogWarning("CaravanDirector: no valid spawn point on the navigation mesh.", this);
         }
 
@@ -191,11 +192,13 @@ namespace SonKandil.Waves
         private void KeepUnspawned()
         {
             for (int i = _index; i < _queue.Count; i++)
-            {
-                TravelerProfile p = _queue[i].profile;
-                if (!Anonymous(p) && !_retry.Contains(p)) _retry.Add(p);
-            }
+                RetryUnspawned(_queue[i].profile);
             _index = _queue.Count;
+        }
+
+        private void RetryUnspawned(TravelerProfile profile)
+        {
+            if (!Anonymous(profile) && !_retry.Contains(profile)) _retry.Add(profile);
         }
 
         /// <summary>Every traveler still out there and alive counts as rescued (no-op for finished ones).</summary>

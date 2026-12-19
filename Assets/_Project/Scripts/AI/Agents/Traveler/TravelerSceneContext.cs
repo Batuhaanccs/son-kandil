@@ -25,15 +25,15 @@ namespace SonKandil.AI.Agents.Traveler
         public BoxCollider courtyard;
         public bool IsOpen { get; private set; }
 
-        private void OnEnable()
+        // Keep the last gate state even while this context is disabled.
+        private void Awake()
         {
             if (wicketOpenChanged != null) wicketOpenChanged.Raised += OnWicket;
         }
 
-        private void OnDisable()
+        private void OnDestroy()
         {
             if (wicketOpenChanged != null) wicketOpenChanged.Raised -= OnWicket;
-            IsOpen = false;
         }
 
         private void OnWicket(bool open) => IsOpen = open;

@@ -29,6 +29,7 @@ namespace SonKandil.UI
             stateChannel.Raised += OnState;
             if (overlayOpenChannel != null) overlayOpenChannel.Raised += OnOverlay;
             if (cutsceneChannel != null) cutsceneChannel.Raised += OnCutscene;
+            _cutscene = CutsceneState.IsPlaying(cutsceneChannel);
             _stateVisible = stateChannel.HasValue && Visible(stateChannel.Last);
             Apply();
         }
