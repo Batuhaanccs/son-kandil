@@ -1,6 +1,0 @@
-FP_Arms.fbx
-- Arms mesh and rig: "PSX First Person Arms" v1.1.0 by Drillimpact
-  https://drillimpact.itch.io/psx-first-person-arms-free
-  License: Creative Commons Zero v1.0 Universal (CC0). Arms_Skin.png is the pack's arms_01.png.
-- Weapon models, their textures (Gun_*.png) and all animation clips were made for Son Kandil
-  (procedurally in Blender, _batuhan/uretim/arms/build_fp_arms.py).
