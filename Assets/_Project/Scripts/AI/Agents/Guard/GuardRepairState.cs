@@ -23,7 +23,7 @@ namespace SonKandil.AI.Agents.Guard
         public override void Tick(float dt)
         {
             if (Brain.Target != null) { Brain.Machine.ChangeState(Brain.Engage); return; }
-            if (!Brain.GateNeedsRepair && Brain.GateHealth.Normalized >= 0.999f) { Brain.Machine.ChangeState(Brain.PostState); return; }
+            if (!Brain.Roster.IsNight || (!Brain.GateNeedsRepair && Brain.GateHealth.Normalized >= 0.999f)) { Brain.Machine.ChangeState(Brain.PostState); return; }
 
             if (!_working && (Brain.RepairSpot == null || Motor.HasArrived(0.6f)))
             {

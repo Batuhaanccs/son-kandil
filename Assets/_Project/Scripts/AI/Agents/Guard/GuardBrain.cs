@@ -48,7 +48,8 @@ namespace SonKandil.AI.Agents.Guard
         public bool InDanger { get; private set; }
         /// <summary>No danger for the calm-down time: safe to go back to work.</summary>
         public bool Calm => !InDanger && Time.time - _lastDanger >= data.calmDownTime;
-        public bool GateNeedsRepair => GateHealth != null && GateHealth.IsAlive && GateHealth.Normalized < data.repairBelow;
+        /// <summary>Only at night: by day the gate is repaired with gold, so free repairs would make that pointless.</summary>
+        public bool GateNeedsRepair => Roster != null && Roster.IsNight && GateHealth != null && GateHealth.IsAlive && GateHealth.Normalized < data.repairBelow;
 
         public GuardPostState PostState { get; private set; }
         public GuardEngageState Engage { get; private set; }
