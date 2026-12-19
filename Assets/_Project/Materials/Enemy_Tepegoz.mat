@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: 4800000, guid: 27fdaf705456f4d4da4563349f87774d, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _OMIT_ATLAS_REGION
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
@@ -37,11 +38,13 @@ Material:
     - _Flash: 0
     - _FogEmissionKeep: 0.85
     - _Frame: 0
+    - _Omit: 1
     - _Wrap: 0.5
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 1.5462, g: 1.1285999, b: 1.8, a: 1}
     - _FlashColor: {r: 3, g: 3, b: 3, a: 1}
     - _Frames: {r: 4, g: 2, b: 0, a: 0}
+    - _OmitRect: {r: 0.42382812, g: 0.34765625, b: 0.47851562, a: 0.453125}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

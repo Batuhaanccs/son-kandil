@@ -64,7 +64,8 @@ namespace SonKandil.AI.Agents
             if (spriteRenderer != null) spriteRenderer.enabled = visible;
         }
 
-        private void Update()
+        // Resolve after the brains advance, including the frame a projectile launches.
+        private void LateUpdate()
         {
             if (spriteRenderer == null || _frames == null || _frames.Length == 0) return;
             _time += Time.deltaTime * (_loop ? SpeedFactor : 1f);
