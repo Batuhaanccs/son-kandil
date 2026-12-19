@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Shop_Barrel
   m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.BarrelItem
   displayName: "Barut f\u0131\xE7\u0131s\u0131"
-  description: "Tezg\xE2h\u0131n yan\u0131na b\u0131rak\u0131l\u0131r. [E] kald\u0131r,
-    surdan [G] f\u0131rlat: sert d\xFC\u015F\xFCnce ya da vurulunca patlar."
+  description: "Tezg\xE2htan E ile al. G ile f\u0131rlat veya ate\u015F ederek patlat."
   price: 20
   maxPurchases: 0
+  priceStep: 0
