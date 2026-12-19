@@ -3,9 +3,29 @@ guid: f74ee9ff0d2c60c4db49a73b8f8e46a4
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Arms
+    second: {fileID: 2100000, guid: 4c8f5743cc5422a4385ecface86c646f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gun_Brass
+    second: {fileID: 2100000, guid: 6bbca5f39fc0e1748b2aadc2dce9b26d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gun_Iron
+    second: {fileID: 2100000, guid: 32e902af06c12694086893ab5fe59469, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gun_Wood
+    second: {fileID: 2100000, guid: 8aea6e649ca50244aa568e789e180043, type: 2}
   materials:
-    materialImportMode: 0
+    materialImportMode: 1
     materialName: 0
     materialSearch: 1
     materialLocation: 1
