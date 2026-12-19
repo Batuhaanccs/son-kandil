@@ -38,6 +38,8 @@ namespace SonKandil.Waves
         [Tooltip("Wick glow added by each strike's sparks (intensity), fading quickly.")]
         [SerializeField, Min(0f)] private float strikeGlow = 6f;
         [SerializeField, Min(0.1f)] private float flareFadeSpeed = 3f;
+        [Tooltip("If the night request is refused (e.g. the game was paused that frame), ask again after this long.")]
+        [SerializeField, Min(0.05f)] private float nightRetry = 0.25f;
 
         [Header("Day look")]
         [SerializeField, Min(0)] private float unlitIntensity = 0.3f;
@@ -60,6 +62,7 @@ namespace SonKandil.Waves
         private bool _snuffed;
         private bool _inHand;
         private bool _igniting;
+        private bool _paused;
         private float _nightAt = -1f;
         private int _strikes;
         private float _flare;
@@ -136,6 +139,7 @@ namespace SonKandil.Waves
         private void OnStateChanged(GameStateChange change)
         {
             _prep = change.Current == GameState.Prep && !change.Paused;
+            _paused = change.Paused;
             _lit = change.Current == GameState.Night || (change.Paused && _lit);
             if (change.Current != GameState.Prep && !change.Paused) { _igniting = false; _nightAt = -1f; }
             if (!_lit) SetSnuffed(false); // a new night always starts with the flame burning
@@ -247,9 +251,10 @@ namespace SonKandil.Waves
 
         private void Update()
         {
-            if (_igniting && _nightAt >= 0f && Time.time >= _nightAt)
+            // Keep asking until the night really starts (OnStateChanged clears _igniting then).
+            if (_igniting && !_paused && _nightAt >= 0f && Time.time >= _nightAt)
             {
-                _nightAt = -1f;
+                _nightAt = Time.time + nightRetry;
                 nightStartRequested.Raise();
             }
 

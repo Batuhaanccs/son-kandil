@@ -3279,6 +3279,7 @@ MonoBehaviour:
   climbRequested: {fileID: 11400000, guid: dd1e5a73fdeaff647a2451978f48b1f8, type: 2}
   focusHud: {fileID: 11400000, guid: 60b1e7cd34b20a94aa85c692a42dce25, type: 2}
   cameraMotion: {fileID: 11400000, guid: a57cb7c272929324aaa2f00d374fec77, type: 2}
+  stateChannel: {fileID: 11400000, guid: 68bf35865b87be641b98989288064af8, type: 2}
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   grabCue: {fileID: 11400000, guid: 44d6fa5c7012edc43888c6e81f7a87a3, type: 2}
   pullCue: {fileID: 11400000, guid: 1245e58eb6593414a9ce93073aba86e1, type: 2}
@@ -3320,6 +3321,7 @@ MonoBehaviour:
   viewPoint: {fileID: 0}
   ritualRequested: {fileID: 11400000, guid: d15c58a7d0cdfc847b34d3c68d310cba, type: 2}
   focusHud: {fileID: 11400000, guid: 60b1e7cd34b20a94aa85c692a42dce25, type: 2}
+  stateChannel: {fileID: 11400000, guid: 68bf35865b87be641b98989288064af8, type: 2}
   effectPool: {fileID: 0}
   sparksPrefab: {fileID: 5231402108559041925, guid: 4b7dd015a4327b744a6507e0f5f21a06, type: 3}
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}

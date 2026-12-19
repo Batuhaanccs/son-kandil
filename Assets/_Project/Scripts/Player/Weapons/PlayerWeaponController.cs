@@ -59,6 +59,7 @@ namespace SonKandil.Player
         private float _equipEndTime;
         private bool _reloading;
         private bool _firedThisPress;
+        private bool _fireBlocked;
 
         public WeaponData CurrentWeapon => _current >= 0 ? _slots[_current].Data : null;
         public bool IsReloading => _reloading;
@@ -86,6 +87,7 @@ namespace SonKandil.Player
         private void OnEnable()
         {
             input.AttackPressed += OnAttackPressed;
+            input.AttackReleased += OnAttackReleased;
             input.ReloadPressed += StartReload;
             input.WeaponSlotPressed += Equip;
             input.WeaponCyclePressed += Cycle;
@@ -95,6 +97,7 @@ namespace SonKandil.Player
         private void OnDisable()
         {
             input.AttackPressed -= OnAttackPressed;
+            input.AttackReleased -= OnAttackReleased;
             input.ReloadPressed -= StartReload;
             input.WeaponSlotPressed -= Equip;
             input.WeaponCyclePressed -= Cycle;
@@ -124,9 +127,14 @@ namespace SonKandil.Player
         }
 
         private void OnAttackPressed() => _firedThisPress = false;
+        private void OnAttackReleased() => _fireBlocked = false;
 
-        /// <summary>The fire button held right now was used for something else (striking flint): don't shoot on it.</summary>
-        public void ConsumeAttackPress() => _firedThisPress = true;
+        /// <summary>The fire button held right now was used for something else (striking flint): no shot until it is released.</summary>
+        public void ConsumeAttackPress()
+        {
+            _firedThisPress = true;
+            _fireBlocked = true;
+        }
 
         private void Update()
         {
@@ -135,7 +143,8 @@ namespace SonKandil.Player
 
             if (_reloading && Time.time >= _reloadEndTime) FinishReload(slot);
 
-            if (!input.AttackHeld) return;
+            if (!input.AttackHeld) { _fireBlocked = false; return; }
+            if (_fireBlocked) return;
             if (!slot.Data.automatic && _firedThisPress) return;
             if (_reloading || Time.time < _equipEndTime || Time.time < _nextFireTime) return;
 

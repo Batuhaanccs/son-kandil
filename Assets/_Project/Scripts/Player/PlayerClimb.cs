@@ -1,6 +1,7 @@
 using SonKandil.Core;
 using SonKandil.Core.Audio;
 using SonKandil.Core.Events;
+using SonKandil.Core.GameFlow;
 using SonKandil.Input;
 using SonKandil.Interaction;
 using UnityEngine;
@@ -28,6 +29,8 @@ namespace SonKandil.Player
         [SerializeField] private ClimbPointEventChannel climbRequested;
         [SerializeField] private FocusHudEventChannel focusHud;
         [SerializeField] private CameraMotion cameraMotion;
+        [Tooltip("Leaving Prep / Night (dawn, defeat, victory) lets go of the rope.")]
+        [SerializeField] private GameStateEventChannel stateChannel;
 
         [Header("Sound")]
         [SerializeField] private SoundEventChannel soundChannel;
@@ -87,6 +90,7 @@ namespace SonKandil.Player
             climbRequested.Raised += OnClimbRequested;
             input.InteractPressed += OnLetGoPressed;
             input.JumpPressed += OnLetGoPressed;
+            if (stateChannel != null) stateChannel.Raised += OnStateChanged;
         }
 
         private void OnDisable()
@@ -94,6 +98,7 @@ namespace SonKandil.Player
             climbRequested.Raised -= OnClimbRequested;
             input.InteractPressed -= OnLetGoPressed;
             input.JumpPressed -= OnLetGoPressed;
+            if (stateChannel != null) stateChannel.Raised -= OnStateChanged;
             if (_phase != Phase.None) End(push: false);
         }
 
@@ -118,6 +123,12 @@ namespace SonKandil.Player
             _phase = Phase.Grabbing;
             Play(grabCue);
             if (focusHud != null) focusHud.Raise(new FocusHudState("Urgan", "Tırmanırken ateş edemezsin", "[W] Çek    [S] Kay    [E] Bırak"));
+        }
+
+        private void OnStateChanged(GameStateChange change)
+        {
+            if (_phase == Phase.None || change.Paused) return;
+            if (change.Current != GameState.Prep && change.Current != GameState.Night) End(push: false);
         }
 
         private void OnLetGoPressed()

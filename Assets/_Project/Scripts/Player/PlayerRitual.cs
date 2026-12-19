@@ -1,4 +1,5 @@
 using SonKandil.Core.Audio;
+using SonKandil.Core.GameFlow;
 using SonKandil.Core.Pooling;
 using SonKandil.Input;
 using SonKandil.Interaction;
@@ -25,6 +26,8 @@ namespace SonKandil.Player
         [SerializeField] private Transform viewPoint;
         [SerializeField] private RitualTargetEventChannel ritualRequested;
         [SerializeField] private FocusHudEventChannel focusHud;
+        [Tooltip("Any real state change (night falls, dawn, defeat) takes the kandil out of the hands.")]
+        [SerializeField] private GameStateEventChannel stateChannel;
 
         [Header("Strike")]
         [SerializeField] private PrefabPool effectPool;
@@ -57,6 +60,7 @@ namespace SonKandil.Player
         private float _contactAt = -1f;
         private float _releaseAt = -1f;
         private int _lastStep;
+        private bool _settled;
 
         public bool IsBusy => _target != null;
 
@@ -65,6 +69,7 @@ namespace SonKandil.Player
             ritualRequested.Raised += OnRitualRequested;
             input.InteractPressed += OnLetGoPressed;
             input.AttackPressed += OnStrikePressed;
+            if (stateChannel != null) stateChannel.Raised += OnStateChanged;
         }
 
         private void OnDisable()
@@ -72,6 +77,7 @@ namespace SonKandil.Player
             ritualRequested.Raised -= OnRitualRequested;
             input.InteractPressed -= OnLetGoPressed;
             input.AttackPressed -= OnStrikePressed;
+            if (stateChannel != null) stateChannel.Raised -= OnStateChanged;
             if (_target != null) End();
         }
 
@@ -83,7 +89,9 @@ namespace SonKandil.Player
             _contactAt = -1f;
             _releaseAt = -1f;
             _nextStrike = Time.time + 0.2f; // the hands need a moment to come up
-            _lastStep = 0;
+            // W/S already held while walking up does not count as a choice: wait for a fresh push.
+            _lastStep = input.Move.y > 0.5f ? 1 : input.Move.y < -0.5f ? -1 : 0;
+            _settled = false;
 
             motor.SetExternalControl(true);
             interactor.enabled = false;
@@ -97,6 +105,11 @@ namespace SonKandil.Player
             PublishHud();
         }
 
+        private void OnStateChanged(GameStateChange change)
+        {
+            if (_target != null && !change.Paused && change.Current != change.Previous) End();
+        }
+
         private void OnLetGoPressed()
         {
             if (_target != null && _releaseAt < 0f) End();
@@ -104,7 +117,7 @@ namespace SonKandil.Player
 
         private void OnStrikePressed()
         {
-            if (_target == null || _releaseAt >= 0f || !_target.AcceptsStrikes || Time.time < _nextStrike) return;
+            if (_target == null || _releaseAt >= 0f || _contactAt >= 0f || !_target.AcceptsStrikes || Time.time < _nextStrike) return;
             _nextStrike = Time.time + strikeInterval;
             _contactAt = Time.time + contactDelay;
             if (_armsInUse) arms.PlayStrike();
@@ -114,8 +127,9 @@ namespace SonKandil.Player
         {
             if (_target == null) return;
             _since += Time.deltaTime;
-            if (_since >= guideTime && _releaseAt < 0f)
+            if (!_settled && _since >= guideTime && _releaseAt < 0f)
             {
+                _settled = true; // clamp around where the view settled, once
                 look.StopGuide();
                 look.ClampYaw(transform.eulerAngles.y, yawHalfRange);
             }
