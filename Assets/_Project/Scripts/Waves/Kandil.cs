@@ -55,6 +55,8 @@ namespace SonKandil.Waves
         [Header("Prompt")]
         [Tooltip("Height above the flame where the prompt marker sits.")]
         [SerializeField] private float promptHeight = 0.45f;
+        [Tooltip("Highest the prompt may sit above the viewer's eye, in metres.")]
+        [SerializeField] private float maxPromptRise = 0.6f;
 
         private int _selected;
         private bool _prep;
@@ -119,7 +121,13 @@ namespace SonKandil.Waves
             }
         }
 
-        public Vector3 PromptAnchor(Vector3 viewPoint) => FocusPoint + Vector3.up * promptHeight;
+        public Vector3 PromptAnchor(Vector3 viewPoint)
+        {
+            Vector3 p = FocusPoint + Vector3.up * promptHeight;
+            // The lamp sits high on its column: keep the prompt near eye level, clear of the top HUD.
+            p.y = Mathf.Min(p.y, viewPoint.y + maxPromptRise);
+            return p;
+        }
 
         private void Awake()
         {
