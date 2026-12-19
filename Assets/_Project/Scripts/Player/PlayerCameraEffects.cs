@@ -1,3 +1,4 @@
+using SonKandil.Core;
 using SonKandil.Core.Events;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -16,6 +17,8 @@ namespace SonKandil.Player
         [SerializeField] private CinemachineBasicMultiChannelPerlin headBobNoise;
         [SerializeField] private CinemachineImpulseSource impulseSource;
         [SerializeField] private ScreenShakeEventChannel screenShakeChannel;
+        [SerializeField] private CameraMotion motion;
+        private float _strength = 1f;
 
         [Header("Head bob")]
         [SerializeField, Min(0)] private float idleAmplitude = 0.15f;
@@ -36,14 +39,26 @@ namespace SonKandil.Player
 
         private void OnEnable()
         {
+            if (motion != null)
+            {
+                ApplyMotion(motion.Strength);
+                motion.Changed += ApplyMotion;
+            }
             motor.Landed += OnLanded;
             if (screenShakeChannel != null) screenShakeChannel.Raised += OnShakeRequested;
         }
 
         private void OnDisable()
         {
+            if (motion != null) motion.Changed -= ApplyMotion;
             motor.Landed -= OnLanded;
             if (screenShakeChannel != null) screenShakeChannel.Raised -= OnShakeRequested;
+        }
+
+        private void ApplyMotion(float value)
+        {
+            _strength = value;
+            if (value == 0f && headBobNoise != null) headBobNoise.AmplitudeGain = 0f;
         }
 
         private void Update()
@@ -52,7 +67,7 @@ namespace SonKandil.Player
 
             float t = motor.IsGrounded ? motor.SpeedRatio : 0f;
             float k = 1f - Mathf.Exp(-bobSmoothing * Time.deltaTime);
-            headBobNoise.AmplitudeGain = Mathf.Lerp(headBobNoise.AmplitudeGain, Mathf.Lerp(idleAmplitude, moveAmplitude, t), k);
+            headBobNoise.AmplitudeGain = Mathf.Lerp(headBobNoise.AmplitudeGain, Mathf.Lerp(idleAmplitude, moveAmplitude, t) * _strength, k);
             headBobNoise.FrequencyGain = Mathf.Lerp(headBobNoise.FrequencyGain, Mathf.Lerp(idleFrequency, moveFrequency, t), k);
         }
 
@@ -76,8 +91,8 @@ namespace SonKandil.Player
 
         private void Shake(Vector3 velocity)
         {
-            if (impulseSource == null) return;
-            impulseSource.GenerateImpulseWithVelocity(Vector3.ClampMagnitude(velocity, maxShake));
+            if (impulseSource == null || _strength <= 0f) return;
+            impulseSource.GenerateImpulseWithVelocity(Vector3.ClampMagnitude(velocity, maxShake) * _strength);
         }
     }
 }
