@@ -81588,6 +81588,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 5184
   tapMaxDuration: 0.3
+  carry: {fileID: 2848464874442295776}
 --- !u!114 &2848464874442295765
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -81695,7 +81696,7 @@ MonoBehaviour:
   pickUpGlide: 0.15
   obstacleMask:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 4160
   heldRadius: 0.4
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

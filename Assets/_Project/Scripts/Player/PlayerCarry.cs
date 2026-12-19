@@ -30,7 +30,7 @@ namespace SonKandil.Player
         [Tooltip("Seconds the object takes to glide from where it was into the hands.")]
         [SerializeField, Min(0.01f)] private float pickUpGlide = 0.15f;
         [Tooltip("Geometry the released object must not start inside (walls, floor).")]
-        [SerializeField] private LayerMask obstacleMask = 1 << 6;
+        [SerializeField] private LayerMask obstacleMask = (1 << 6) | (1 << 12);
         [Tooltip("Rough radius of a carried object, used to keep it out of walls on release.")]
         [SerializeField, Min(0.05f)] private float heldRadius = 0.5f;
 
@@ -47,14 +47,12 @@ namespace SonKandil.Player
         {
             pickUpRequested.Raised += PickUp;
             input.ThrowPressed += Throw;
-            input.InteractPressed += Drop;
         }
 
         private void OnDisable()
         {
             pickUpRequested.Raised -= PickUp;
             input.ThrowPressed -= Throw;
-            input.InteractPressed -= Drop;
             Release(Vector3.zero);
         }
 
@@ -95,9 +93,11 @@ namespace SonKandil.Player
             Release(velocity);
         }
 
-        // Interact while carrying sets the object down just in front. The press that picked it up
-        // never drops it: the pick-up happens after this handler, in the interactor's Update.
-        private void Drop()
+        /// <summary>
+        /// Sets the carried object down just in front. Called by the interactor, which owns the
+        /// Interact key: while carrying, a press drops and does nothing else.
+        /// </summary>
+        public void Drop()
         {
             if (_held == null) return;
             Vector3 fwd = Vector3.ProjectOnPlane(holdPoint.forward, Vector3.up).normalized;
@@ -126,6 +126,7 @@ namespace SonKandil.Player
             if (Physics.SphereCast(eye, heldRadius, toObj.normalized, out RaycastHit hit, toObj.magnitude, obstacleMask, QueryTriggerInteraction.Ignore))
                 c.transform.position += eye + toObj.normalized * Mathf.Max(0f, hit.distance - 0.05f) - centre;
             Collider[] cols = _heldColliders;
+            PushOutOfGeometry(c.transform, cols);
             foreach (Collider col in cols)
             {
                 if (col == null) continue;
@@ -142,17 +143,48 @@ namespace SonKandil.Player
             c.Body.angularVelocity = velocity.sqrMagnitude > 1f ? Random.insideUnitSphere * 3f : Vector3.zero;
             c.IsCarried = false;
             c.BlockPickUp(0.4f);
+            int token = ++c.ReleaseToken;
             if (weapons != null) weapons.SetHolstered(false);
             if (carryingChannel != null) carryingChannel.Raise(false);
-            if (isActiveAndEnabled) StartCoroutine(RestoreCollisions(cols));
+            if (isActiveAndEnabled) StartCoroutine(RestoreCollisions(c, cols, token));
             else foreach (Collider col in cols) if (col != null) Physics.IgnoreCollision(col, playerCollider, false);
         }
 
         // Collide with the player again only once it is clear of them.
-        private System.Collections.IEnumerator RestoreCollisions(Collider[] cols)
+        // A later pick-up and release supersedes this one (token), so an old timer never restores early.
+        private System.Collections.IEnumerator RestoreCollisions(Carryable c, Collider[] cols, int token)
         {
             yield return new WaitForSeconds(0.5f);
+            if (c == null || c.IsCarried || c.ReleaseToken != token) yield break;
             foreach (Collider col in cols) if (col != null) Physics.IgnoreCollision(col, playerCollider, false);
+        }
+
+        // The sweep above uses a sphere; the real collider (a tall keg) can still poke into the floor
+        // or a wall, e.g. when dropped while crouching. Resolve any remaining overlap with the exact shapes.
+        private readonly Collider[] _overlaps = new Collider[8];
+        private void PushOutOfGeometry(Transform t, Collider[] cols)
+        {
+            for (int iteration = 0; iteration < 3; iteration++)
+            {
+                bool moved = false;
+                foreach (Collider col in cols)
+                {
+                    if (col == null || col.isTrigger) continue;
+                    Vector3 centre = col.transform.TransformPoint(col is CapsuleCollider cap ? cap.center : col is BoxCollider box ? box.center : Vector3.zero);
+                    int n = Physics.OverlapSphereNonAlloc(centre, heldRadius * 2f, _overlaps, obstacleMask, QueryTriggerInteraction.Ignore);
+                    for (int i = 0; i < n; i++)
+                    {
+                        Collider other = _overlaps[i];
+                        if (Physics.ComputePenetration(col, col.transform.position, col.transform.rotation,
+                                other, other.transform.position, other.transform.rotation, out Vector3 dir, out float dist))
+                        {
+                            t.position += dir * (dist + 0.01f);
+                            moved = true;
+                        }
+                    }
+                }
+                if (!moved) break;
+            }
         }
     }
 }

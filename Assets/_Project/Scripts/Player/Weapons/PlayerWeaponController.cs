@@ -214,7 +214,10 @@ namespace SonKandil.Player
         {
             if (Holstered == holstered) return;
             Holstered = holstered;
+            bool wasReloading = _reloading;
             _reloading = false;
+            if (wasReloading && viewmodel != null) viewmodel.CancelReload();
+            if (wasReloading) RaiseAmmo(); // the HUD stops showing "reloading"
             if (viewmodel != null) viewmodel.SetHidden(holstered);
             if (!holstered && _current >= 0)
             {

@@ -14,6 +14,8 @@ namespace SonKandil.Interaction
 
         public Rigidbody Body { get; private set; }
         public bool IsCarried { get; set; }
+        /// <summary>Bumped on every release, so a pending collision restore from an older release is ignored.</summary>
+        public int ReleaseToken { get; set; }
 
         private float _pickUpBlockedUntil;
 
