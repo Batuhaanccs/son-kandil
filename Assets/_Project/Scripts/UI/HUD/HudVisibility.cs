@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SonKandil.UI
 {
     /// <summary>
-    /// Hides the gameplay HUD outside play (main menu, win, lose) and while a full-screen panel such
+    /// Hides the gameplay HUD outside play (main menu, dawn, win, lose) and while a full-screen panel such
     /// as the shop is open, via a CanvasGroup.
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
@@ -49,6 +49,7 @@ namespace SonKandil.UI
 
         private void Apply() => _group.alpha = _stateVisible && !_overlayOpen ? 1f : 0f;
 
-        private static bool Visible(GameState s) => s is GameState.Prep or GameState.Night or GameState.Dawn;
+        // Dawn has its own full-screen summary and blessing cards; the HUD would only clutter it.
+        private static bool Visible(GameState s) => s is GameState.Prep or GameState.Night;
     }
 }
