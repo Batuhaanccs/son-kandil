@@ -25,6 +25,8 @@ namespace SonKandil.UI
         [SerializeField] private GameObject losePanel;
         [SerializeField] private TMP_Text dawnSummary;
         [SerializeField] private TMP_Text winSummary;
+        [SerializeField] private TMP_Text loseSummary;
+        [SerializeField] private TMP_Text endlessRecord;
 
         [Header("Buttons")]
         [SerializeField] private Button startButton;
@@ -79,8 +81,17 @@ namespace SonKandil.UI
                 _ => null
             };
             ShowOnly(panel);
+            if (c.Current == GameState.MainMenu && endlessRecord != null)
+                endlessRecord.text = $"Sonsuz rekoru   ·   {GameStateManager.EndlessRecord} gece";
+            if (c.Current == GameState.Lose && loseSummary != null)
+            {
+                int survived = c.NightIndex + (c.Previous == GameState.Dawn ? 1 : 0);
+                loseSummary.text = c.Endless
+                    ? $"Sonsuz   ·   {survived} gece atlatıldı\nRekor   ·   {GameStateManager.EndlessRecord} gece"
+                    : $"Sefer   ·   {survived} gece atlatıldı";
+            }
             if (c.Current == GameState.Win && winSummary != null)
-                winSummary.text = $"Beş gece boyunca kandil sönmedi.\nToplam: {_totalKills} yaratık, {_totalGold} altın.";
+                winSummary.text = $"{c.NightIndex + 1} gece boyunca kervansarayı korudun.\nToplam: {_totalKills} yaratık, {_totalGold} altın.";
         }
 
         private void OnNightResult(NightResult r)

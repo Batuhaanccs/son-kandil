@@ -36,6 +36,23 @@ namespace SonKandil.UI
             root.SetActive(show);
             if (!show) return;
             int count = run != null ? run.nights.Length : 0;
+            if (change.Endless)
+            {
+                int number = change.NightIndex + 1;
+                bool boss = count > 0 && run.TemplateIndex(change.NightIndex, true) == count - 1;
+                if (change.Current == GameState.Prep)
+                {
+                    int cycle = run != null ? run.RepeatCycle(change.NightIndex, true) : 0;
+                    string danger = cycle > 0
+                        ? $"Sürü ×{run.SwarmMultiplier(cycle):0.##}   ·   Düşman canı ×{run.HealthMultiplier(cycle):0.##}"
+                        : "Hazır olunca kandili yak.";
+                    titleText.text = $"Sonsuz   ·   {number}. geceye hazırlık";
+                    detailText.text = (boss ? "Tepegöz geliyor!   " : "") + danger + $"   ·   Rekor {GameStateManager.EndlessRecord}";
+                    detailText.color = Color.white;
+                }
+                else titleText.text = $"Sonsuz   ·   {number}. gece" + (boss ? "   ·   Tepegöz" : "");
+                return;
+            }
             string nightName = run != null && change.NightIndex < count ? run.nights[change.NightIndex].displayName : "";
             if (change.Current == GameState.Prep)
             {

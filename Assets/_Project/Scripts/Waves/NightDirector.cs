@@ -50,6 +50,8 @@ namespace SonKandil.Waves
         private NightData _night;
         private RunData.KandilLevel _level;
         private int _nightIndex;
+        private bool _endless;
+        private float _swarmMultiplier, _healthMultiplier;
         private int _nextSpawn;
         private float _elapsed;
         private int _kills;
@@ -76,15 +78,19 @@ namespace SonKandil.Waves
         private void OnStateChanged(GameStateChange change)
         {
             if (change.Paused || change.Previous == change.Current) return;
-            if (change.Current == GameState.Night) BeginNight(change.NightIndex);
+            if (change.Current == GameState.Night) BeginNight(change.NightIndex, change.Endless);
             else _running = false; // Lose, Win, etc.: stop spawning, leave the swarm as it is
         }
 
-        private void BeginNight(int index)
+        private void BeginNight(int index, bool endless)
         {
             if (run == null || run.nights.Length == 0) { Debug.LogError("NightDirector: RunData has no nights.", this); return; }
-            _nightIndex = Mathf.Clamp(index, 0, run.nights.Length - 1);
-            _night = run.nights[_nightIndex];
+            _nightIndex = index;
+            _endless = endless;
+            _night = run.nights[run.TemplateIndex(index, endless)];
+            int cycle = run.RepeatCycle(index, endless);
+            _swarmMultiplier = run.SwarmMultiplier(cycle);
+            _healthMultiplier = run.HealthMultiplier(cycle);
             _level = run.GetLevel(kandil != null ? kandil.SelectedLevel : run.defaultKandilLevel);
             _elapsed = 0f;
             _kills = 0;
@@ -106,7 +112,7 @@ namespace SonKandil.Waves
             for (int g = 0; g < _night.groups.Length; g++)
             {
                 NightData.SpawnGroup group = _night.groups[g];
-                int count = Mathf.RoundToInt(group.count * _level.enemyMultiplier);
+                int count = Mathf.RoundToInt(group.count * _level.enemyMultiplier * _swarmMultiplier);
                 for (int k = 0; k < count; k++)
                 {
                     float t = group.startTime + (count > 1 ? group.spreadDuration * k / (count - 1) : 0f);
@@ -144,7 +150,8 @@ namespace SonKandil.Waves
                 : Random.Range(0, spawnPoints.Length);
             Transform p = spawnPoints[Mathf.Clamp(index, 0, spawnPoints.Length - 1)];
             Vector2 offset = Random.insideUnitCircle * spawnRadius;
-            horde.Spawn(group.prefab, group.enemy, p.position + new Vector3(offset.x, 0f, offset.y));
+            var agent = horde.Spawn(group.prefab, group.enemy, p.position + new Vector3(offset.x, 0f, offset.y));
+            if (_healthMultiplier > 1f && agent != null) agent.Health.SetMax(group.enemy.maxHealth * _healthMultiplier);
         }
 
         private void SpawnElite(in NightData.EliteSpawn spawn)
@@ -154,6 +161,7 @@ namespace SonKandil.Waves
             if (!go.TryGetComponent(out IEliteAgent elite)) { Destroy(go); return; }
             elite.Health.Died += OnEliteDied;
             elite.Initialise(eliteContext);
+            if (_healthMultiplier > 1f) elite.Health.SetMax(elite.Health.Max * _healthMultiplier);
             _elites.Add(elite);
         }
 
@@ -202,14 +210,14 @@ namespace SonKandil.Waves
             if (wallet != null) wallet.Add(result.TotalGold);
             nightResult.Raise(result);
 
-            bool last = _nightIndex >= run.nights.Length - 1;
+            bool last = !_endless && _nightIndex >= run.nights.Length - 1;
             if (last) runWon.Raise();
             else nightCompleted.Raise();
         }
 
         private void PublishProgress()
         {
-            var p = new NightProgress(_nightIndex, run.nights.Length, Mathf.CeilToInt(SecondsLeft), horde.AliveCount + AliveElites(),
+            var p = new NightProgress(_nightIndex, _endless ? 0 : run.nights.Length, Mathf.CeilToInt(SecondsLeft), horde.AliveCount + AliveElites(),
                 _schedule.Count - _nextSpawn + _night.elites.Length - _nextElite, KillGoldNow,
                 kandil != null && kandil.IsSnuffed);
             if (p.SameAs(_lastProgress)) return;
