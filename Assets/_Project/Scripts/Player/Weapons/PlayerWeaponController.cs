@@ -59,6 +59,8 @@ namespace SonKandil.Player
 
         public WeaponData CurrentWeapon => _current >= 0 ? _slots[_current].Data : null;
         public bool IsReloading => _reloading;
+        /// <summary>True while the hands are busy (carrying something): no firing, reloading or switching.</summary>
+        public bool Holstered { get; private set; }
 
         private void Awake()
         {
@@ -120,7 +122,7 @@ namespace SonKandil.Player
 
         private void Update()
         {
-            if (_current < 0) return;
+            if (_current < 0 || Holstered) return;
             Slot slot = _slots[_current];
 
             if (_reloading && Time.time >= _reloadEndTime) FinishReload(slot);
@@ -207,9 +209,25 @@ namespace SonKandil.Player
                 effectPool.Spawn(data.fleshImpactEffect, shot.LastDamagePoint, facing);
         }
 
+        /// <summary>Puts the weapon away (hides the viewmodel) or takes it out again with its equip delay.</summary>
+        public void SetHolstered(bool holstered)
+        {
+            if (Holstered == holstered) return;
+            Holstered = holstered;
+            _reloading = false;
+            if (viewmodel != null) viewmodel.SetHidden(holstered);
+            if (!holstered && _current >= 0)
+            {
+                WeaponData data = _slots[_current].Data;
+                _equipEndTime = Time.time + data.equipTime;
+                if (viewmodel != null) viewmodel.Equip(data, data.equipTime);
+                RaiseAmmo();
+            }
+        }
+
         public void StartReload()
         {
-            if (_current < 0 || _reloading) return;
+            if (_current < 0 || _reloading || Holstered) return;
             Slot slot = _slots[_current];
             if (slot.Magazine >= slot.Data.magazineSize || slot.Reserve == 0) return;
 
@@ -232,7 +250,7 @@ namespace SonKandil.Player
 
         public void Equip(int index)
         {
-            if (index < 0 || index >= _slots.Length || index == _current || !_slots[index].Unlocked) return;
+            if (index < 0 || index >= _slots.Length || index == _current || !_slots[index].Unlocked || Holstered) return;
 
             _reloading = false;
             _current = index;

@@ -46,7 +46,13 @@ namespace SonKandil.Player
 
             if (_current != null && _current.CanInteract)
             {
-                if (held && !_holdConsumed)
+                if (held && !_wasHeld && _current.HoldDuration <= 0f)
+                {
+                    // Nothing to hold for: act on the press itself, not on release, so it feels instant.
+                    _current.Interact();
+                    _holdConsumed = true;
+                }
+                else if (held && !_holdConsumed)
                 {
                     _heldTime += Time.deltaTime;
                     if (_current.HoldDuration > 0f && _heldTime >= _current.HoldDuration)
