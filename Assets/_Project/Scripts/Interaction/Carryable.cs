@@ -14,9 +14,13 @@ namespace SonKandil.Interaction
 
         public Rigidbody Body { get; private set; }
         public bool IsCarried { get; set; }
+        /// <summary>Bumped on every release, so a pending collision restore from an older release is ignored.</summary>
+        public int ReleaseToken { get; set; }
 
-        public bool CanInteract => !IsCarried && pickUpRequested != null;
-        public string Prompt => $"{displayName}\n[E] kaldır   ·   taşırken [G] fırlat";
+        private float _pickUpBlockedUntil;
+
+        public bool CanInteract => !IsCarried && pickUpRequested != null && Time.time >= _pickUpBlockedUntil;
+        public string Prompt => $"{displayName}\n[E] kaldır   ·   taşırken [G] fırlat, [E] bırak";
         public float HoldDuration => 0f;
         public bool RepeatHold => false;
 
@@ -24,5 +28,8 @@ namespace SonKandil.Interaction
 
         public void Interact() => pickUpRequested.Raise(this);
         public void CompleteHold() { }
+
+        /// <summary>Stops the object being picked up again for a moment (right after it is dropped).</summary>
+        public void BlockPickUp(float seconds) => _pickUpBlockedUntil = Time.time + seconds;
     }
 }

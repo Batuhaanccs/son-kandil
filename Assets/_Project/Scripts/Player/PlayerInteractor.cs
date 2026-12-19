@@ -17,6 +17,8 @@ namespace SonKandil.Player
         [SerializeField] private LayerMask mask = ~0;
         [Tooltip("Presses shorter than this count as a tap when released.")]
         [SerializeField, Min(0.05f)] private float tapMaxDuration = 0.3f;
+        [Tooltip("While carrying, the Interact key only sets the object down.")]
+        [SerializeField] private PlayerCarry carry;
 
         private IInteractable _current;
         private float _heldTime;
@@ -33,7 +35,8 @@ namespace SonKandil.Player
 
         private void Update()
         {
-            IInteractable target = FindTarget();
+            bool carrying = carry != null && carry.IsCarrying;
+            IInteractable target = carrying ? null : FindTarget();
             if (target != _current)
             {
                 _current = target;
@@ -43,10 +46,24 @@ namespace SonKandil.Player
 
             bool held = input.InteractHeld;
             if (held && !_wasHeld) { _heldTime = 0f; _holdConsumed = false; _repeating = false; }
+            if (carrying)
+            {
+                // This press is spent on setting the object down; nothing else happens until E is released.
+                if (held && !_wasHeld) { carry.Drop(); _holdConsumed = true; }
+                _wasHeld = held;
+                Publish(InteractionPrompt.Hidden);
+                return;
+            }
 
             if (_current != null && _current.CanInteract)
             {
-                if (held && !_holdConsumed)
+                if (held && !_wasHeld && _current.HoldDuration <= 0f)
+                {
+                    // Nothing to hold for: act on the press itself, not on release, so it feels instant.
+                    _current.Interact();
+                    _holdConsumed = true;
+                }
+                else if (held && !_holdConsumed)
                 {
                     _heldTime += Time.deltaTime;
                     if (_current.HoldDuration > 0f && _heldTime >= _current.HoldDuration)

@@ -8,11 +8,12 @@ using UnityEngine;
 namespace SonKandil.AI.Agents.Guard
 {
     /// <summary>
-    /// A hired crossbowman, the ally NPC. Holds a post behind the gate and shoots through the
+    /// A hired village musketeer, the ally NPC. Holds a post behind the gate and shoots through the
     /// portcullis at the swarm and at elite hunters; repairs the gate when there is nothing to shoot;
     /// reacts to danger (a hunter close by, or heavy wounds) by retreating to the kandil to heal.
-    /// States: Post, Engage, Repair, Retreat (+ dying). Rigged KayKit model: an Animator blend tree
-    /// (idle / walk / run) driven by the NavMeshAgent's real speed, plus aim, shoot, work, hit, death.
+    /// States: Post, Engage, Repair, Retreat (+ dying). Billboard sprite (front / back view) animated by an
+    /// Animator: walk / run blend tree driven by the NavMeshAgent's real speed, plus aim, shoot, work,
+    /// hit and death (see <see cref="GuardSpriteView"/>).
     /// </summary>
     [RequireComponent(typeof(NavAgentMotor), typeof(Health))]
     public sealed class GuardBrain : MonoBehaviour
@@ -167,7 +168,7 @@ namespace SonKandil.AI.Agents.Guard
 
         private Vector3 EyePosition => eye != null ? eye.position : transform.position + Vector3.up * 1.5f;
 
-        /// <summary>Shoots one bolt at the current target with a little aim error (shared hitscan, like the player).</summary>
+        /// <summary>Shoots one musket ball at the current target with a little aim error (shared hitscan, like the player).</summary>
         public void FireAtTarget()
         {
             if (Target == null || data.weapon == null) return;

@@ -84,6 +84,12 @@ namespace SonKandil.Player
             return _active;
         }
 
+        /// <summary>Hides the held weapon model (hands busy) without forgetting which one it is.</summary>
+        public void SetHidden(bool hidden)
+        {
+            if (_active != null) _active.gameObject.SetActive(!hidden);
+        }
+
         public void Kick(float metres) => _kick += metres;
 
         public void PlayReload(float duration)

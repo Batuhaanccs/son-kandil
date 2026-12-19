@@ -104,8 +104,9 @@ MonoBehaviour:
     m_Bits: 1921
   impactSpeed: 7
   thrownWindow: 3
+  armDelay: 0.25
   effectPool: {fileID: 0}
-  blastEffect: {fileID: 4932868606006895042, guid: fa6ee8e16a003af49a6339feb869cebf, type: 3}
+  blastEffect: {fileID: 4932868606006895042, guid: 5253003878492d84fa4d2c774d26ea15, type: 3}
   noiseChannel: {fileID: 11400000, guid: 0b89ab9f8c34e8b4db92d4e079d868c0, type: 2}
   noiseRadius: 40
   screenShakeChannel: {fileID: 11400000, guid: 24588ef76ca01e04584ab2d326d5f76a, type: 2}

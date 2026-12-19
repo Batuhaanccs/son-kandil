@@ -3,8 +3,8 @@ using UnityEngine;
 namespace SonKandil.AI.Agents.Guard
 {
     /// <summary>
-    /// Stands, aims at the current target and fires a bolt every fire interval (aim → shoot
-    /// animation → bolt after a short delay). Loses the target → back to the post.
+    /// Stands, aims at the current target and fires a shot every fire interval (aim → shoot
+    /// animation → shot after a short delay). Loses the target → back to the post.
     /// </summary>
     public sealed class GuardEngageState : GuardState
     {
@@ -18,7 +18,7 @@ namespace SonKandil.AI.Agents.Guard
         {
             Motor.Stop();
             Brain.SetAiming(true);
-            _nextShot = Time.time + 0.4f; // raise the crossbow first
+            _nextShot = Time.time + 0.4f; // raise the musket first
             _boltAt = -1f;
         }
 
