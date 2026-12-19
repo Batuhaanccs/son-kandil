@@ -11,6 +11,7 @@ namespace SonKandil.UI
         [SerializeField] private GameStateEventChannel stateChannel;
         [SerializeField] private NightProgressEventChannel progressChannel;
         [SerializeField] private RunData run;
+        [SerializeField] private Kandil kandil;
         [SerializeField] private GameObject root;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text detailText;
@@ -56,8 +57,8 @@ namespace SonKandil.UI
             string nightName = run != null && change.NightIndex < count ? run.nights[change.NightIndex].displayName : "";
             if (change.Current == GameState.Prep)
             {
-                titleText.text = $"Gündüz · {change.NightIndex + 1}/{count}";
-                detailText.text = $"Sırada: {nightName}. Hazır olunca kandili yak.";
+                titleText.text = $"Hazırlık    ·    {change.NightIndex + 1} / {count}";
+                detailText.text = "Çarşıdan alışveriş yap. Kandilin yanında E tuşunu basılı tut.";
                 detailText.color = Color.white;
             }
             else titleText.text = $"{nightName} · {change.NightIndex + 1}/{count}";
@@ -66,9 +67,9 @@ namespace SonKandil.UI
         private void OnProgress(NightProgress p)
         {
             int m = p.SecondsLeft / 60, s = p.SecondsLeft % 60;
-            string coming = p.StillToCome > 0 ? $"   ·   Yolda: {p.StillToCome}" : "";
-            string snuffed = p.KandilSnuffed ? "\n<color=#ff6655>KANDİL SÖNDÜ: sürü azdı, ganimet yarıya düştü. Kandili yeniden yak!</color>" : "";
-            detailText.text = $"Şafağa {m}:{s:00}   ·   Düşman: {p.Alive}{coming}   ·   Ganimet: +{p.GoldEarned}{snuffed}";
+            string level = kandil != null && run != null ? run.GetLevel(kandil.SelectedLevel).displayName : "";
+            string flame = p.KandilSnuffed ? "<color=#FF7458>Kandil söndü! Yeniden yak.</color>" : $"Kandil  {level}";
+            detailText.text = $"Şafağa {m}:{s:00}    ·    Saldıran {p.Alive}    ·    Yolda {p.StillToCome}\n{flame}    ·    +{p.GoldEarned} altın";
             detailText.color = p.SecondsLeft <= urgentSeconds ? urgentColor : Color.white;
         }
     }

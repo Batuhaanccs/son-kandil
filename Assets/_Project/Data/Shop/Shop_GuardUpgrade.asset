@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Shop_GuardUpgrade
   m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.GuardUpgradeItem
   displayName: "Muhaf\u0131z talimi"
-  description: "B\xFCt\xFCn muhaf\u0131zlar: can +%40, at\u0131\u015F %15 h\u0131zl\u0131
-    (\u015Fimdikiler ve sonra tutulanlar, 2 kademe)."
+  description: "T\xFCm muhaf\u0131zlara +%40 can ve +%15 at\u0131\u015F h\u0131z\u0131."
   price: 60
   maxPurchases: 2
   priceStep: 40

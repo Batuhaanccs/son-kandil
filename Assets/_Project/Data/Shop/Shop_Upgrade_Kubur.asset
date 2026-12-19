@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Shop_Upgrade_Kubur
   m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.WeaponUpgradeItem
   displayName: "Kubur ustas\u0131"
-  description: "Kubur: hasar +%20, doldurma %15 h\u0131zl\u0131 (3 kademe, her kademe
-    pahalan\u0131r)."
+  description: "Her kademe +%20 hasar ve %15 h\u0131zl\u0131 doldurma."
   price: 30
   maxPurchases: 3
   priceStep: 20

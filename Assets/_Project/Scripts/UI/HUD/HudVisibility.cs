@@ -25,7 +25,7 @@ namespace SonKandil.UI
         {
             stateChannel.Raised += OnState;
             if (overlayOpenChannel != null) overlayOpenChannel.Raised += OnOverlay;
-            _stateVisible = stateChannel.HasValue && Visible(stateChannel.Last.Current);
+            _stateVisible = stateChannel.HasValue && Visible(stateChannel.Last);
             Apply();
         }
 
@@ -37,7 +37,7 @@ namespace SonKandil.UI
 
         private void OnState(GameStateChange c)
         {
-            _stateVisible = Visible(c.Current);
+            _stateVisible = Visible(c);
             Apply();
         }
 
@@ -50,6 +50,6 @@ namespace SonKandil.UI
         private void Apply() => _group.alpha = _stateVisible && !_overlayOpen ? 1f : 0f;
 
         // Dawn has its own full-screen summary and blessing cards; the HUD would only clutter it.
-        private static bool Visible(GameState s) => s is GameState.Prep or GameState.Night;
+        private static bool Visible(GameStateChange c) => !c.Paused && c.Current is GameState.Prep or GameState.Night;
     }
 }
