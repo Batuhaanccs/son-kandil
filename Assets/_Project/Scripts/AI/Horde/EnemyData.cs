@@ -33,8 +33,8 @@ namespace SonKandil.AI.Horde
         [Tooltip("Delay between starting the attack animation and the hit landing.")]
         [Min(0)] public float attackWindup = 0.25f;
 
-        [Header("Rewards")]
-        [Min(0)] public int xpReward = 5;
+        [Header("Reward")]
+        [Tooltip("Gold for killing one (sunlight deaths at dawn pay nothing). Paid at dawn, times the kandil's reward multiplier.")]
         [Min(0)] public int goldReward = 1;
 
         [Header("Visuals")]

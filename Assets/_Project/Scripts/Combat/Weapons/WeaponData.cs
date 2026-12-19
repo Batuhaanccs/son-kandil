@@ -34,6 +34,10 @@ namespace SonKandil.Combat
         [Min(1)] public int magazineSize = 6;
         [Tooltip("Spare ammo at start. Negative means infinite.")]
         public int startingReserve = -1;
+        [Tooltip("Most spare ammo that can be carried (limited weapons only).")]
+        [Min(0)] public int maxReserve = 24;
+        [Tooltip("Each dawn the spare ammo refills up to this fraction of the maximum; more is bought in the shop.")]
+        [Range(0, 1)] public float dawnRefillFraction = 0.5f;
         [Min(0)] public float reloadTime = 1.3f;
         [Min(0)] public float equipTime = 0.35f;
 

@@ -50,7 +50,7 @@ namespace SonKandil.UI
         {
             int m = p.SecondsLeft / 60, s = p.SecondsLeft % 60;
             string coming = p.StillToCome > 0 ? $"   ·   Yolda: {p.StillToCome}" : "";
-            detailText.text = $"Şafağa {m}:{s:00}   ·   Düşman: {p.Alive}{coming}";
+            detailText.text = $"Şafağa {m}:{s:00}   ·   Düşman: {p.Alive}{coming}   ·   Ganimet: +{p.GoldEarned}";
             detailText.color = p.SecondsLeft <= urgentSeconds ? urgentColor : Color.white;
         }
     }

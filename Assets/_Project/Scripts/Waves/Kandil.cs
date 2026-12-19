@@ -34,6 +34,7 @@ namespace SonKandil.Waves
         public bool CanInteract => _prep;
         public string Prompt => _prompt;
         public float HoldDuration => holdToLight;
+        public bool RepeatHold => false;
 
         private void Awake()
         {

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: SonKandil.Waves::SonKandil.Waves.NightData
   displayName: "Be\u015Finci Gece"
   duration: 150
-  baseGold: 120
-  earlyFinishGoldPerSecond: 0.5
+  baseGold: 40
+  earlyFinishGoldPerSecond: 2
   groups:
   - enemy: {fileID: 11400000, guid: d25ba58f33a07954196d52930db1fa70, type: 2}
     prefab: {fileID: 7746421075195785666, guid: c887eb662b349c845b612f6dae4e7599, type: 3}
