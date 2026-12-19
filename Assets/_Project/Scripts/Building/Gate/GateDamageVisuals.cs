@@ -118,7 +118,7 @@ namespace SonKandil.Building
             Vector3 center = transform.position;
             if (effectPool != null && stageBreakEffect != null)
                 for (int k = -1; k <= 1; k++)
-                    effectPool.Spawn(stageBreakEffect, center + transform.right * (k * 1.8f), Quaternion.LookRotation(-transform.forward));
+                    effectPool.Spawn(stageBreakEffect, center + transform.right * (k * 1.8f), Quaternion.LookRotation(transform.forward));
             if (screenShakeChannel != null) screenShakeChannel.Raise(new ScreenShakeRequest(center, stageBreakShake, global: false));
         }
 
