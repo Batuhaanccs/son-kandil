@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 382079475913172623}
   - component: {fileID: 4932868606006895042}
   - component: {fileID: 8561025053689376613}
+  - component: {fileID: 418376657137511923}
   m_Layer: 0
   m_Name: FX_GateBreak
   m_TagString: Untagged
@@ -4932,6 +4933,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Pooling.ReleaseAfterSeconds
   lifetime: 3.6
+--- !u!114 &418376657137511923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4974557417736870347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98b445128f7fecc4281761b13c0498cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.EffectSound
+  channel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  cue: {fileID: 11400000, guid: 490e107f801f4354885589e0b00d65ed, type: 2}
+  volumeScale: 1
 --- !u!1 &5398299020876857435
 GameObject:
   m_ObjectHideFlags: 0

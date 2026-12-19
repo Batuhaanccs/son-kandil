@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dd393dd752a3634c9c8048971c34cc9, type: 3}
+  m_Name: SFX_Step_Dirt
+  m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Audio.SoundCue
+  clips:
+  - {fileID: 8300000, guid: ccd4af77983fd5948b7fe7bace20e10b, type: 3}
+  - {fileID: 8300000, guid: 699b2ade132f96741bb3a9bde28fb1ee, type: 3}
+  - {fileID: 8300000, guid: 465fd0ff57ff73f4ca3e3de7584fee68, type: 3}
+  - {fileID: 8300000, guid: e71ec09757d93f8478013bddbfc013f8, type: 3}
+  - {fileID: 8300000, guid: 4c92c5b76ecb30a4e852d1176c0bd6f4, type: 3}
+  - {fileID: 8300000, guid: 8550af0ffdf26ca49b2313543790b8bf, type: 3}
+  - {fileID: 8300000, guid: b41942b98c9f349489ccf092974c4379, type: 3}
+  - {fileID: 8300000, guid: a505757265551e74fb9b971fef680e66, type: 3}
+  - {fileID: 8300000, guid: 1a8fb3a2fed44d84dba0623849ca46be, type: 3}
+  - {fileID: 8300000, guid: a2b2cec1276638e49a8a3f88dfb8b5d0, type: 3}
+  output: {fileID: 2007192816325235415, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  volume: {x: 0.3, y: 0.4}
+  pitch: {x: 0.9, y: 1.1}
+  spatialBlend: 0
+  minDistance: 1
+  maxDistance: 10
+  minInterval: 0
+  priority: 128

@@ -67,7 +67,8 @@ MonoBehaviour:
   impactEffect: {fileID: 4932868606006895042, guid: a9da8678099d66743842e5d8bf89fe7d, type: 3}
   fleshImpactEffect: {fileID: 3957663502953614019, guid: ae8a993ac3e19b348a39c7f46660bd2e, type: 3}
   tracerEffect: {fileID: 3181729403462102475, guid: 6b9ce59b8f671c548847a612a7b786e8, type: 3}
-  fireSound: {fileID: 0}
-  reloadSound: {fileID: 0}
-  dryFireSound: {fileID: 0}
-  equipSound: {fileID: 0}
+  fireCue: {fileID: 11400000, guid: 2846551528a501c439183958b9b25c60, type: 2}
+  fireSound: {fileID: 8300000, guid: b417749a890042e4a870fbbb8c0bfaad, type: 3}
+  reloadSound: {fileID: 8300000, guid: 06127e7d453de354d98ca1f0d8697868, type: 3}
+  dryFireSound: {fileID: 8300000, guid: 77644a97abfdbac49a645495186fdffa, type: 3}
+  equipSound: {fileID: 8300000, guid: 9075101bea0f905409348b0a71101a6f, type: 3}

@@ -16,6 +16,8 @@ namespace SonKandil.Building
     {
         [SerializeField] private GoldWallet wallet;
         [SerializeField] private GameStateEventChannel stateChannel;
+        [SerializeField] private SonKandil.Core.Audio.SoundEventChannel soundChannel;
+        [SerializeField] private SonKandil.Core.Audio.SoundCue repairCue;
 
         [Header("Tuning")]
         [SerializeField, Min(0.1f)] private float holdSeconds = 0.8f;
@@ -60,6 +62,7 @@ namespace SonKandil.Building
         {
             if (!CanInteract || !wallet.TrySpend(goldPerRepair)) return;
             _health.Heal(healthPerRepair);
+            if (soundChannel != null) soundChannel.Play(repairCue, transform.position + Vector3.up * 2f);
         }
 
         private void OnChanged(float current, float max) => RefreshPrompt();

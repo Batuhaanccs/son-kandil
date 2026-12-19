@@ -234,6 +234,7 @@ GameObject:
   - component: {fileID: 8285739759553766750}
   - component: {fileID: 940774449715952968}
   - component: {fileID: 8387236863971812223}
+  - component: {fileID: 6618349267144786260}
   m_Layer: 8
   m_Name: AlKarisi
   m_TagString: Untagged
@@ -364,12 +365,30 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: 7ffcd7acaae27434db4971d3488ab1dc, type: 2}
   spriteAnimator: {fileID: 940774449715952968}
   bodyCollider: {fileID: 8285739759553766750}
+  soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   noiseChannel: {fileID: 11400000, guid: 0b89ab9f8c34e8b4db92d4e079d868c0, type: 2}
   occluders:
     serializedVersion: 2
     m_Bits: 4160
   kandilLightArea: LitKandil
   lanternLightArea: LitLantern
+--- !u!114 &6618349267144786260
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4572299119928288091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73f4932683486e2458e58df48ed6a07a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Audio::SonKandil.Audio.HealthAudio
+  health: {fileID: 3981947101116830476}
+  channel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  hurtCue: {fileID: 0}
+  deathCue: {fileID: 11400000, guid: 311b045d04b282a47b684f8bc13f89c4, type: 2}
+  minDamage: 1
 --- !u!1 &6296403061031506544
 GameObject:
   m_ObjectHideFlags: 0

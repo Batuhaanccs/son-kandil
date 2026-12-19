@@ -1,3 +1,4 @@
+using SonKandil.Core.Audio;
 using UnityEngine;
 
 namespace SonKandil.AI.Agents.AlKarisi
@@ -34,6 +35,9 @@ namespace SonKandil.AI.Agents.AlKarisi
         [Range(1, 60)] public float spotAngle = 18f;
         [Tooltip("...for this long. Then it screams and flees.")]
         [Min(0)] public float spotTime = 0.35f;
+
+        [Header("Sound")]
+        public SoundCue screamCue;
 
         [Header("Scream (alarm)")]
         [Min(0)] public float screamDuration = 0.9f;

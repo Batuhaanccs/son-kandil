@@ -1,7 +1,14 @@
 {
     "name": "SonKandil.Audio",
     "rootNamespace": "SonKandil.Audio",
-    "references": ["SonKandil.Core"],
+    "references": [
+        "SonKandil.Core",
+        "SonKandil.Combat",
+        "SonKandil.AI",
+        "SonKandil.Economy",
+        "SonKandil.Waves",
+        "UnityEngine.UI"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

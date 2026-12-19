@@ -18,6 +18,8 @@ namespace SonKandil.Player
         [SerializeField] private InputReader input;
         [SerializeField] private ScreenShakeEventChannel screenShakeChannel;
         [SerializeField] private FloatEventChannel cooldownChannel;
+        [SerializeField] private SonKandil.Core.Audio.SoundEventChannel soundChannel;
+        [SerializeField] private SonKandil.Core.Audio.SoundCue dashCue;
         [SerializeField] private LayerMask targets;
 
         [Header("Dash")]
@@ -79,6 +81,7 @@ namespace SonKandil.Player
             _readyAt = Time.time + cooldown;
             _reportedReady = false;
             if (cooldownChannel != null) cooldownChannel.Raise(cooldown);
+            if (soundChannel != null) soundChannel.Play(dashCue, transform.position);
 
             Vector2 move = input.Move;
             _direction = move.sqrMagnitude > 0.01f

@@ -33,6 +33,7 @@ namespace SonKandil.AI.Agents.Gulyabani
             Brain.Sprite.SpeedFactor = 1f;
             Brain.Sprite.Play(Data.windupFrames, 1f, loop: true);
             Brain.NextAttackTime = float.MaxValue; // set properly when it lands
+            Brain.PlaySound(Data.attackCue);
         }
 
         public override void Tick(float dt)

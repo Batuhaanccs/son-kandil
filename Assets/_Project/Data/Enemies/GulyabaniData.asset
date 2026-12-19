@@ -34,10 +34,13 @@ MonoBehaviour:
   patrolWaitTime: 2
   investigateLookTime: 3
   loseTargetTime: 3
+  attackCue: {fileID: 11400000, guid: fb39c35625611d54b8b7358ac8478c2f, type: 2}
   attackDamage: 22
   allyMask:
     serializedVersion: 2
     m_Bits: 512
+  guardHuntRange: 18
+  guardPreferFactor: 0.6
   attackRange: 1.9
   lungeRange: 5.5
   lungeMaxDistance: 6.5

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dd393dd752a3634c9c8048971c34cc9, type: 3}
+  m_Name: SFX_Gulyabani_Death
+  m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Audio.SoundCue
+  clips:
+  - {fileID: 8300000, guid: ceb7bde59dc831e4c9fd072aaed68cac, type: 3}
+  - {fileID: 8300000, guid: 16f891bd26ec0f642b51ba3db859c521, type: 3}
+  - {fileID: 8300000, guid: 026741c128631064ea54af88e09a9965, type: 3}
+  - {fileID: 8300000, guid: f4a543b758a508f468ffe05686de7919, type: 3}
+  - {fileID: 8300000, guid: e29bbfd387b7e0b4fa26914b43f4f196, type: 3}
+  - {fileID: 8300000, guid: a841284f241383647b4be08376c14720, type: 3}
+  - {fileID: 8300000, guid: bd82a072efa348545b6baa0b4160c7f4, type: 3}
+  output: {fileID: 2007192816325235415, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  volume: {x: 1, y: 1}
+  pitch: {x: 0.6, y: 0.7}
+  spatialBlend: 1
+  minDistance: 5
+  maxDistance: 80
+  minInterval: 0
+  priority: 30

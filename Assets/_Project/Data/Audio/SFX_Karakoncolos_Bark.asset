@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dd393dd752a3634c9c8048971c34cc9, type: 3}
+  m_Name: SFX_Karakoncolos_Bark
+  m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Audio.SoundCue
+  clips:
+  - {fileID: 8300000, guid: fb552c42fafa74f4bb3cb077d0bcecdf, type: 3}
+  - {fileID: 8300000, guid: 7f53e61d0414edf428f575a0d12d664c, type: 3}
+  - {fileID: 8300000, guid: 7dd4f2d3446e4544294ddeef7b7fb878, type: 3}
+  - {fileID: 8300000, guid: 9caae4a23c8096b459fb394953daeda8, type: 3}
+  - {fileID: 8300000, guid: 3292517381ad5e64bb97b400c261fffc, type: 3}
+  - {fileID: 8300000, guid: 046379d23e2af7046922aae02ab994a8, type: 3}
+  - {fileID: 8300000, guid: 8fe1b39936330fe4f8650f623769fad2, type: 3}
+  - {fileID: 8300000, guid: fb3841adc79dcb14b9409fb940321ec6, type: 3}
+  - {fileID: 8300000, guid: 028fdc9b22702194d9f191ff11513fb2, type: 3}
+  - {fileID: 8300000, guid: 6f08f93c0af6310468bcd8cdc8acfdf9, type: 3}
+  - {fileID: 8300000, guid: 7c1d01eba108e90408aca0cca1c72cad, type: 3}
+  - {fileID: 8300000, guid: d43d2b7ab4230284aa3fa702f3df8169, type: 3}
+  - {fileID: 8300000, guid: 4c67b9064e11de444868cd63bdbabe13, type: 3}
+  - {fileID: 8300000, guid: 29dbf4a6ec831e949964948f7a1e9017, type: 3}
+  - {fileID: 8300000, guid: ad2928eea69e3d042a4e59151ea7a358, type: 3}
+  output: {fileID: 2007192816325235415, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  volume: {x: 0.4, y: 0.6}
+  pitch: {x: 0.9, y: 1.3}
+  spatialBlend: 1
+  minDistance: 2
+  maxDistance: 28
+  minInterval: 0.1
+  priority: 180

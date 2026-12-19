@@ -21,6 +21,7 @@ namespace SonKandil.AI.Agents.Gulyabani
         [SerializeField] private HearingSensor hearing;
         [SerializeField] private BillboardSpriteAnimator spriteAnimator;
         [SerializeField] private Collider bodyCollider;
+        [SerializeField] private SonKandil.Core.Audio.SoundEventChannel soundChannel;
 
         public GulyabaniData Data => data;
         public VisionSensor Vision => vision;
@@ -269,6 +270,12 @@ namespace SonKandil.AI.Agents.Gulyabani
         {
             spriteAnimator.SetVisible(!hidden);
             if (bodyCollider != null) bodyCollider.enabled = !hidden;
+        }
+
+        /// <summary>Plays a voice cue at the creature (no-op when no channel or cue is set).</summary>
+        public void PlaySound(SonKandil.Core.Audio.SoundCue cue)
+        {
+            if (soundChannel != null) soundChannel.Play(cue, transform.position + Vector3.up * 1.5f);
         }
     }
 }
