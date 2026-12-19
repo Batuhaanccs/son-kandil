@@ -53,6 +53,12 @@ namespace SonKandil.AI.Agents.Gulyabani
         [Min(0)] public float attackDamage = 22f;
         [Tooltip("Allies (hired guards) caught in a leap are hurt too.")]
         public LayerMask allyMask;
+
+        [Header("Hunting guards")]
+        [Tooltip("A guard within this distance can become the prey instead of the player.")]
+        [Min(0)] public float guardHuntRange = 18f;
+        [Tooltip("...if it is this much closer than the player (0.6 = guard distance < 60% of the player's).")]
+        [Range(0.1f, 1f)] public float guardPreferFactor = 0.6f;
         [Tooltip("Hit radius: the leap hurts the player if it passes this close.")]
         [Min(0.1f)] public float attackRange = 1.9f;
         [Tooltip("Starts the leap from this far (needs a clear sight of the player).")]

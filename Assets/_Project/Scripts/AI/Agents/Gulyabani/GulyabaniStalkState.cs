@@ -30,7 +30,7 @@ namespace SonKandil.AI.Agents.Gulyabani
 
         public override void Tick(float dt)
         {
-            Transform player = Brain.Player;
+            Transform player = Brain.Prey;
             if (player == null) { Brain.Machine.ChangeState(Brain.Patrol); return; }
 
             Vector3 toMe = Brain.transform.position - player.position;

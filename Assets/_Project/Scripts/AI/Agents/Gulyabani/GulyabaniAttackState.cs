@@ -48,7 +48,7 @@ namespace SonKandil.AI.Agents.Gulyabani
 
         private void TickCrouch()
         {
-            Transform player = Brain.Player;
+            Transform player = Brain.Prey;
             if (player != null) Motor.FaceTowards(player.position);
             float k = Data.attackWindup > 0f ? Mathf.Clamp01(_timer / Data.attackWindup) : 1f;
             Brain.Sprite.SetPose(0f, Mathf.Lerp(1f, 0.75f, k)); // sink down
@@ -78,7 +78,7 @@ namespace SonKandil.AI.Agents.Gulyabani
             _travelled = wanted;
             Brain.Sprite.SetPose(4f * Data.leapHeight * k * (1f - k), 1.15f); // parabola, stretched
 
-            Transform player = Brain.Player;
+            Transform player = Brain.Prey;
             if (!_hit && player != null)
             {
                 Vector3 d = player.position - Brain.transform.position;

@@ -70520,6 +70520,7 @@ MonoBehaviour:
   - {fileID: 68435391}
   - {fileID: 997336313}
   player: {fileID: 11400000, guid: 241719a94ed50e141be65cffe4147b49, type: 2}
+  guards: {fileID: 674613047}
   kandil: {fileID: 1035458685}
 --- !u!4 &1869214735
 Transform:
