@@ -17,6 +17,8 @@ namespace SonKandil.Player
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private InputReader input;
         [SerializeField] private string viewmodelLayer = "Viewmodel";
+        [Tooltip("Rigged first-person arms. Weapons they hold are animated by their Animator; others fall back to a floating model.")]
+        [SerializeField] private ViewmodelArms arms;
 
         [Header("Look sway")]
         [SerializeField, Min(0)] private float swayPerMousePixel = 0.0012f;
@@ -44,6 +46,8 @@ namespace SonKandil.Player
 
         private readonly Dictionary<WeaponData, ViewmodelModel> _models = new();
         private ViewmodelModel _active;
+        private bool _usingArms;
+        private bool _hidden;
         private Vector3 _sway;
         private float _bobPhase;
         private float _bobWeight;
@@ -62,9 +66,21 @@ namespace SonKandil.Player
 
         public ViewmodelModel Equip(WeaponData data, float duration)
         {
-            if (_active != null) _active.gameObject.SetActive(false);
+            if (_active != null && !_usingArms) _active.gameObject.SetActive(false);
             _active = null;
             CancelReload();
+
+            if (arms != null && arms.TryEquip(data, out ViewmodelModel held))
+            {
+                _usingArms = true;
+                _active = held;
+                arms.gameObject.SetActive(!_hidden);
+                _equipStart = Time.time;
+                _equipDuration = Mathf.Max(0.01f, duration);
+                return _active;
+            }
+            _usingArms = false;
+            if (arms != null) arms.gameObject.SetActive(false);
 
             if (data != null && data.viewmodelPrefab != null)
             {
@@ -87,18 +103,29 @@ namespace SonKandil.Player
         /// <summary>Hides the held weapon model (hands busy) without forgetting which one it is.</summary>
         public void SetHidden(bool hidden)
         {
-            if (_active != null) _active.gameObject.SetActive(!hidden);
+            _hidden = hidden;
+            if (_usingArms) arms.gameObject.SetActive(!hidden);
+            else if (_active != null) _active.gameObject.SetActive(!hidden);
         }
 
-        public void Kick(float metres) => _kick += metres;
+        public void Kick(float metres)
+        {
+            if (_usingArms) arms.Fire(); // the fire clip has its own recoil
+            else _kick += metres;
+        }
 
         public void PlayReload(float duration)
         {
+            if (_usingArms) { arms.Reload(duration); return; }
             _reloadStart = Time.time;
             _reloadDuration = Mathf.Max(0.01f, duration);
         }
 
-        public void CancelReload() => _reloadDuration = 0f;
+        public void CancelReload()
+        {
+            _reloadDuration = 0f;
+            if (_usingArms && arms.isActiveAndEnabled) arms.CancelReload();
+        }
 
         public void PlayMuzzleFlash()
         {
@@ -114,6 +141,14 @@ namespace SonKandil.Player
             Vector2 look = input.Look * (input.LookIsDelta ? swayPerMousePixel : swayPerStick);
             Vector3 targetSway = Vector3.ClampMagnitude(new Vector3(-look.x, -look.y, 0f), maxSway);
             _sway = Vector3.Lerp(_sway, targetSway, 1f - Mathf.Exp(-swaySmoothing * dt));
+
+            if (_usingArms)
+            {
+                // The arms' Animator does bob, recoil, reload and draw; only mouse-look sway is added here.
+                Quaternion swayRot = Quaternion.Euler(0f, _sway.x * swayRotation, _sway.x * swayRotation * 0.5f);
+                arms.transform.SetLocalPositionAndRotation(arms.BasePosition + _sway, swayRot * arms.BaseRotation);
+                return;
+            }
 
             // Walk bob: figure-eight, scaled by speed, faded out in the air.
             float speed = motor.IsGrounded ? motor.SpeedRatio : 0f;
