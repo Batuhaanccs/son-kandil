@@ -36,6 +36,8 @@ namespace SonKandil.AI.Horde
         /// <summary>Which target the held slot belongs to.</summary>
         public bool AttackingPlayer { get; set; }
         public float AnimTime { get; set; }
+        /// <summary>Smoothed speed the agent really moved at (m/s); drives the walk cycle.</summary>
+        public float MovedSpeed { get; set; }
         public float FlashTimer { get; set; }
         /// <summary>Seconds left of a shove stagger: no steering, no attacking.</summary>
         public float StunTimer { get; set; }

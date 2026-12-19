@@ -27,6 +27,8 @@ namespace SonKandil.AI.Horde
         [SerializeField, Min(0)] private float playerReachableHeight = 1.5f;
         [SerializeField] private float groundHeight;
         [SerializeField, Min(16)] private int initialCapacity = 256;
+        [Tooltip("Below this fraction of its speed an agent shows its standing frame instead of walking.")]
+        [SerializeField, Range(0, 1)] private float standStillRatio = 0.2f;
         [Header("Attack slots")]
         [Tooltip("Max agents engaging the siege target (front row). The rest crowd behind them. " +
                  "Siege DPS ~= slots x attackDamage / attackCooldown.")]
@@ -195,16 +197,29 @@ namespace SonKandil.AI.Horde
                     else next = pos;
                 }
                 next.y = groundHeight;
+                Vector3 moved = next - pos; moved.y = 0f;
                 a.transform.position = next;
 
-                // --- Animation
-                a.AnimTime += dt;
-                int[] frames = a.State == HordeAgent.AgentState.Attacking ? data.attackFrames : data.walkFrames;
-                float fps = a.State == HordeAgent.AgentState.Attacking
-                    ? frames.Length / Mathf.Max(0.05f, data.attackWindup + 0.2f)
-                    : data.walkFps * Mathf.Clamp01(a.Velocity.magnitude / Mathf.Max(0.01f, a.Speed));
-                if (a.State == HordeAgent.AgentState.Attacking) a.AnimTime = a.StateTimer;
-                a.SetVisuals(PickFrame(frames, a.AnimTime, fps), a.FlashTimer > 0f ? 1f : 0f);
+                // --- Animation. The walk cycle follows how far the agent really moved, not how fast it
+                // wants to go: agents pressed against the crowd stand still instead of walking on the spot.
+                float flash = a.FlashTimer > 0f ? 1f : 0f;
+                a.MovedSpeed = Mathf.Lerp(a.MovedSpeed, moved.magnitude / Mathf.Max(dt, 0.0001f), 1f - Mathf.Exp(-10f * dt));
+                if (a.State == HordeAgent.AgentState.Attacking)
+                {
+                    a.AnimTime = a.StateTimer;
+                    a.SetVisuals(PickFrame(data.attackFrames, a.AnimTime, data.attackFrames.Length / Mathf.Max(0.05f, data.attackWindup + 0.2f)), flash);
+                }
+                else
+                {
+                    float ratio = Mathf.Clamp01(a.MovedSpeed / Mathf.Max(0.01f, a.Speed));
+                    if (ratio < standStillRatio)
+                        a.SetVisuals(data.walkFrames.Length > 0 ? data.walkFrames[0] : 0, flash);
+                    else
+                    {
+                        a.AnimTime += dt * ratio; // phase advances with speed: no frame jumps when it changes
+                        a.SetVisuals(PickFrame(data.walkFrames, a.AnimTime, data.walkFps), flash);
+                    }
+                }
             }
         }
 

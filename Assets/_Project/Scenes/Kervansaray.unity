@@ -16896,9 +16896,9 @@ MonoBehaviour:
   - {r: 0.7, g: 0.65, b: 0.6, a: 1}
   - {r: 0.4, g: 0.35, b: 0.32, a: 1}
   effectPool: {fileID: 424055487}
-  hitEffect: {fileID: 4932868606006895042, guid: a9da8678099d66743842e5d8bf89fe7d, type: 3}
-  stageBreakEffect: {fileID: 4932868606006895042, guid: a9da8678099d66743842e5d8bf89fe7d, type: 3}
-  hitEffectInterval: 0.12
+  hitEffect: {fileID: 4932868606006895042, guid: 46956adcc44e78848a12c1f99c15d937, type: 3}
+  stageBreakEffect: {fileID: 4932868606006895042, guid: fa6ee8e16a003af49a6339feb869cebf, type: 3}
+  hitEffectInterval: 0.2
   screenShakeChannel: {fileID: 11400000, guid: 24588ef76ca01e04584ab2d326d5f76a, type: 2}
   stageBreakShake: 0.5
 --- !u!114 &508368176
@@ -22062,6 +22062,7 @@ MonoBehaviour:
   playerReachableHeight: 1.5
   groundHeight: 0
   initialCapacity: 256
+  standStillRatio: 0.2
   siegeAttackSlots: 10
   playerAttackSlots: 4
 --- !u!114 &674613045
