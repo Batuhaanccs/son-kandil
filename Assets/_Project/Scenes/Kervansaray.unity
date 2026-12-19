@@ -24288,6 +24288,9 @@ MonoBehaviour:
   standStillRatio: 0.2
   siegeAttackSlots: 10
   playerAttackSlots: 4
+  kandilSnuffed: {fileID: 11400000, guid: 0736081e643750b4580ccebd258009bf, type: 2}
+  snuffedSpeedMultiplier: 1.25
+  snuffedDamageMultiplier: 1.25
 --- !u!114 &674613045
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35907,6 +35910,7 @@ MonoBehaviour:
   flameLight: {fileID: 1083987794}
   stateChannel: {fileID: 11400000, guid: 68bf35865b87be641b98989288064af8, type: 2}
   nightStartRequested: {fileID: 11400000, guid: 8a8dae2009b8f3840824ea5dcb4598d3, type: 2}
+  snuffedChannel: {fileID: 11400000, guid: 0736081e643750b4580ccebd258009bf, type: 2}
   holdToLight: 1
   holdToRelight: 1.5
   unlitIntensity: 0.3
