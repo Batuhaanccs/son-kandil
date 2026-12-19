@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.HireGuardItem
   displayName: "Muhaf\u0131z tut"
   description: "T\xFCfekli bir muhaf\u0131z kap\u0131n\u0131n arkas\u0131nda n\xF6bet
-    tutar, bo\u015Fta kap\u0131y\u0131 onar\u0131r (en \xE7ok 3)."
+    tutar, geceleri bo\u015Fta kap\u0131y\u0131 onar\u0131r (en \xE7ok 3)."
   price: 45
   maxPurchases: 0
   priceStep: 0

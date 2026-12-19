@@ -42,6 +42,20 @@ namespace SonKandil.AI.Agents.Guard
         public int Capacity => posts.Length;
         public bool CanHire => _guards.Count < posts.Length && guardPrefab != null;
         public IReadOnlyList<GuardBrain> Guards => _guards;
+        /// <summary>Shop upgrade tier for all guards (current and future hires).</summary>
+        public int UpgradeLevel { get; private set; }
+        public float HealthMultiplier { get; private set; } = 1f;
+        public float FireIntervalMultiplier { get; private set; } = 1f;
+
+        /// <summary>Tougher, faster-shooting guards; existing guards get the extra health at once.</summary>
+        public void Upgrade(float healthBonus, float fireIntervalReduction)
+        {
+            UpgradeLevel++;
+            HealthMultiplier *= 1f + healthBonus;
+            FireIntervalMultiplier *= 1f - fireIntervalReduction;
+            foreach (GuardBrain g in _guards) if (g != null) g.ApplyUpgrades();
+        }
+
         public bool IsNight => stateChannel != null && stateChannel.HasValue && stateChannel.Last.Current == GameState.Night;
 
         public bool Hire()

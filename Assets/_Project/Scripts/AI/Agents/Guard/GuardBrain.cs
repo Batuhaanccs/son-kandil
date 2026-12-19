@@ -87,8 +87,17 @@ namespace SonKandil.AI.Agents.Guard
         {
             Roster = roster;
             Post = post;
-            Health.SetMax(data.maxHealth);
+            Health.SetMax(data.maxHealth * roster.HealthMultiplier);
             Machine.ChangeState(PostState);
+        }
+
+        /// <summary>Picks up a roster upgrade: the extra max health is added (and healed) at once.</summary>
+        public void ApplyUpgrades()
+        {
+            float max = data.maxHealth * Roster.HealthMultiplier;
+            float gained = max - Health.Max;
+            Health.SetMax(max, refill: false);
+            if (gained > 0f) Health.Heal(gained);
         }
 
         private void Update()

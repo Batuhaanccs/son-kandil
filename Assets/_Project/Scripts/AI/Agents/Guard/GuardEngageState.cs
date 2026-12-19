@@ -36,7 +36,7 @@ namespace SonKandil.AI.Agents.Guard
 
             if (target != null && _boltAt < 0f && Time.time >= _nextShot)
             {
-                _nextShot = Time.time + Data.fireInterval;
+                _nextShot = Time.time + Data.fireInterval * Brain.Roster.FireIntervalMultiplier;
                 _boltAt = Time.time + Data.shotDelay;
                 Brain.PlayShoot();
             }
