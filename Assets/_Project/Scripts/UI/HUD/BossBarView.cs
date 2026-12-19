@@ -28,12 +28,17 @@ namespace SonKandil.UI
             if (group != null) group.alpha = 0f;
         }
 
-        private void OnEnable() { if (bossAnnounced != null) bossAnnounced.Raised += Show; }
+        private void OnEnable()
+        {
+            if (bossAnnounced != null) bossAnnounced.Raised += Show;
+            // Re-attach to a boss announced before the HUD was hidden.
+            if (_boss != null) { _boss.Died -= OnDied; if (_boss.IsAlive) _boss.Died += OnDied; else _boss = null; }
+        }
 
         private void OnDisable()
         {
             if (bossAnnounced != null) bossAnnounced.Raised -= Show;
-            Release();
+            if (_boss != null) _boss.Died -= OnDied; // keep the reference; OnEnable re-subscribes
         }
 
         private void Show(Health boss)
@@ -48,6 +53,8 @@ namespace SonKandil.UI
         }
 
         private void OnDied(DamageInfo _) => Release();
+
+        private void OnDestroy() => Release();
 
         private void Release()
         {

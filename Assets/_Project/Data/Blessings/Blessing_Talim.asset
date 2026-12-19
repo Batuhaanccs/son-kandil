@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9241b2026b4c0044a13c5091f37ba63, type: 3}
+  m_Name: Blessing_Talim
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.ItemBlessing
+  displayName: Ocak Talimi
+  description: "B\xFCt\xFCn muhaf\u0131zlar bir kademe g\xFC\xE7lenir."
+  flavour: "Talimde d\xF6k\xFClen ter, sava\u015Fta kan d\xF6kt\xFCrmez."
+  weight: 0.8
+  maxTakes: 2
+  items:
+  - {fileID: 11400000, guid: fbf95a2fc61a0a04999ebda3756dc8e4, type: 2}

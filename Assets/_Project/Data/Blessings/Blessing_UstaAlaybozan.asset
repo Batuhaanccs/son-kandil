@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9241b2026b4c0044a13c5091f37ba63, type: 3}
+  m_Name: Blessing_UstaAlaybozan
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.ItemBlessing
+  displayName: "Alaybozan Ustas\u0131"
+  description: "Alaybozan bir kademe g\xFC\xE7lenir."
+  flavour: "Sa\xE7man\u0131n da\u011F\u0131lan\u0131, alay\u0131 bozar."
+  weight: 0.9
+  maxTakes: 3
+  items:
+  - {fileID: 11400000, guid: e650fead9c014434bb90492864725b9f, type: 2}

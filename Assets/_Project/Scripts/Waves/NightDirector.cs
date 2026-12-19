@@ -171,7 +171,7 @@ namespace SonKandil.Waves
             _killGold += kandil != null && kandil.IsSnuffed ? gold * snuffedGoldFactor : gold; // rounded only in the total
         }
 
-        private int KillGoldNow => Mathf.RoundToInt(_killGold * _level.rewardMultiplier);
+        private int KillGoldNow => Mathf.RoundToInt(_killGold * _level.rewardMultiplier * (wallet != null ? wallet.KillGoldMultiplier : 1f));
 
         private int AliveElites()
         {

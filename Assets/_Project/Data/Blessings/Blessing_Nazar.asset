@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9241b2026b4c0044a13c5091f37ba63, type: 3}
+  m_Name: Blessing_Nazar
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.ItemBlessing
+  displayName: "Nazar De\u011Fmesin"
+  description: "En y\xFCksek can\u0131n artar, can tazelenir."
+  flavour: "Mavi boncuk, kara g\xF6z\xFC geri \xE7evirir."
+  weight: 1
+  maxTakes: 2
+  items:
+  - {fileID: 11400000, guid: 5539dc596ec8361408f05082d03b14b3, type: 2}

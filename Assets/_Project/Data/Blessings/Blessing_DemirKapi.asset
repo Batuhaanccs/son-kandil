@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9241b2026b4c0044a13c5091f37ba63, type: 3}
+  m_Name: Blessing_DemirKapi
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.ItemBlessing
+  displayName: "Demirci Duas\u0131"
+  description: "Kap\u0131ya bedava demir ku\u015Fak: en y\xFCksek can\u0131 artar."
+  flavour: "Usta, son \xE7iviyi besmeleyle \xE7akar."
+  weight: 1
+  maxTakes: 2
+  items:
+  - {fileID: 11400000, guid: 4ef5ac7e6df077e419b9aac26e7c8fca, type: 2}

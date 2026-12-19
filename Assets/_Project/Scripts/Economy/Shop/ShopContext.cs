@@ -8,6 +8,7 @@ namespace SonKandil.Economy
     /// <summary>What shop items may act on. Filled by the <see cref="Shop"/> from its scene references.</summary>
     public sealed class ShopContext
     {
+        public GoldWallet Wallet;
         public PlayerWeaponController Weapons;
         public Health PlayerHealth;
         public PlayerDash Dash;

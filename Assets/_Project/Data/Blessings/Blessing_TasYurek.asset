@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4ed4c591aefbbe4c8ec6a852cf44730, type: 3}
+  m_Name: Blessing_TasYurek
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.ResilienceBlessing
+  displayName: "Ta\u015F Y\xFCrek"
+  description: "Ald\u0131\u011F\u0131n b\xFCt\xFCn hasar %15 azal\u0131r (bu ko\u015Fu
+    boyunca)."
+  flavour: "Korkuyu bilen, ac\u0131y\u0131 da ta\u015F\u0131r."
+  weight: 1.2
+  maxTakes: 2
+  damageTakenFactor: 0.85

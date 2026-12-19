@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9241b2026b4c0044a13c5091f37ba63, type: 3}
+  m_Name: Blessing_YelAyak
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.ItemBlessing
+  displayName: Yel Ayak
+  description: "At\u0131lman\u0131n bekleme s\xFCresi k\u0131sal\u0131r."
+  flavour: "R\xFCzg\xE2rla yar\u0131\u015Fan, g\xF6lgesini geride b\u0131rak\u0131r."
+  weight: 0.9
+  maxTakes: 2
+  items:
+  - {fileID: 11400000, guid: 8f9ee31faf097ea49b992ff1ba1431bf, type: 2}

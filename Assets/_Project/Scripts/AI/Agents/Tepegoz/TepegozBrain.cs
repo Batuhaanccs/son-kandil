@@ -52,7 +52,7 @@ namespace SonKandil.AI.Agents.Tepegoz
         {
             get
             {
-                if (!GateStanding) return false;
+                if (!GateStanding || Context.gateFront == null) return false;
                 Vector3 d = GateFront - transform.position; d.y = 0f;
                 return d.sqrMagnitude <= gateArriveDistance * gateArriveDistance;
             }
@@ -63,7 +63,7 @@ namespace SonKandil.AI.Agents.Tepegoz
         private float _nextThrow;
         private float _stepTimer;
         private float _eyeDamage;
-        private float _eyeWindowStart;
+        private float _eyeLastTime;
         private float _nextStaggerAllowed;
         private CharacterController _playerBody;
 
@@ -188,9 +188,12 @@ namespace SonKandil.AI.Agents.Tepegoz
         private void OnDamaged(DamageInfo info)
         {
             spriteAnimator.Flash();
-            if (!info.IsCritical || _dying || Machine.IsIn(Stagger)) return;
-            if (Time.time - _eyeWindowStart > data.staggerWindow) { _eyeWindowStart = Time.time; _eyeDamage = 0f; }
-            _eyeDamage += info.Amount;
+            if (!info.IsCritical || _dying || !Health.IsAlive || Machine.IsIn(Stagger)) return;
+            // Leaky bucket: eye damage drains at threshold/window per second, so any burst of
+            // `staggerDamage` within roughly `staggerWindow` seconds counts, wherever it starts.
+            float drain = (Time.time - _eyeLastTime) * data.staggerDamage / data.staggerWindow;
+            _eyeDamage = Mathf.Max(0f, _eyeDamage - drain) + info.Amount;
+            _eyeLastTime = Time.time;
             if (_eyeDamage >= data.staggerDamage && Time.time >= _nextStaggerAllowed)
             {
                 _eyeDamage = 0f;

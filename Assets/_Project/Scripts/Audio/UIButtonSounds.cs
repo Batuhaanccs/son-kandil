@@ -1,6 +1,5 @@
 using SonKandil.Core.Audio;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SonKandil.Audio
@@ -20,15 +19,10 @@ namespace SonKandil.Audio
         public void Refresh()
         {
             foreach (var b in GetComponentsInChildren<Button>(true))
-            {
-                if (b.GetComponent<ButtonSoundHook>() != null) continue;
-                var hook = b.gameObject.AddComponent<ButtonSoundHook>();
-                hook.Init(this);
-                b.onClick.AddListener(PlayClick);
-            }
+                if (b.GetComponent<ButtonSoundHook>() == null) b.gameObject.AddComponent<ButtonSoundHook>();
         }
 
         internal void PlayHover() => channel.Play(hoverCue, Vector3.zero);
-        private void PlayClick() => channel.Play(clickCue, Vector3.zero);
+        internal void PlayClick() => channel.Play(clickCue, Vector3.zero);
     }
 }
