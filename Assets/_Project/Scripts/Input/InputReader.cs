@@ -41,17 +41,23 @@ namespace SonKandil.Input
         public bool InteractHeld { get; private set; }
 
         private SonKandilControls _controls;
+        private InputAction _volley;
+        public event Action VolleyPressed;
 
         private void OnEnable()
         {
             if (_controls != null) return;
             _controls = new SonKandilControls();
             _controls.Player.SetCallbacks(this);
+            _volley = new InputAction("Volley", InputActionType.Button, "<Keyboard>/q");
+            _volley.AddBinding("<Gamepad>/rightStickPress");
+            _volley.performed += _ => VolleyPressed?.Invoke();
         }
 
         private void OnDisable()
         {
             _controls?.Disable();
+            _volley?.Disable();
         }
 
         /// <summary>Gameplay: every player action is live.</summary>
@@ -59,6 +65,7 @@ namespace SonKandil.Input
         {
             OnEnable();
             _controls.Player.Enable();
+            _volley.Enable();
         }
 
         /// <summary>Menus: gameplay actions are off, only Pause stays live so Escape can close the menu.</summary>
@@ -66,6 +73,7 @@ namespace SonKandil.Input
         {
             OnEnable();
             _controls.Player.Disable();
+            _volley.Disable();
             ResetHeldState();
             _controls.Player.Pause.Enable();
         }
@@ -73,8 +81,11 @@ namespace SonKandil.Input
         public void DisableAll()
         {
             _controls?.Disable();
+            _volley?.Disable();
             ResetHeldState();
         }
+
+        private void OnDestroy() => _volley?.Dispose();
 
         private void ResetHeldState()
         {

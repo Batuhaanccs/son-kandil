@@ -27,6 +27,9 @@ namespace SonKandil.Player
             public int UpgradeLevel;
             public float DamageMultiplier = 1f;
             public float ReloadMultiplier = 1f;
+            public int ExtraPenetration;
+            public float IntervalMultiplier = 1f;
+            public float SpreadMultiplier = 1f;
         }
 
         [SerializeField] private InputReader input;
@@ -149,7 +152,7 @@ namespace SonKandil.Player
             if (_reloading || Time.time < _equipEndTime || Time.time < _nextFireTime) return;
 
             _firedThisPress = true;
-            _nextFireTime = Time.time + slot.Data.FireInterval;
+            _nextFireTime = Time.time + slot.Data.FireInterval * slot.IntervalMultiplier;
 
             if (slot.Magazine <= 0)
             {
@@ -168,13 +171,14 @@ namespace SonKandil.Player
 
             Vector3 origin = aimOrigin.position;
             Vector3 forward = aimOrigin.forward;
-            float spread = CurrentSpread(data);
+            float spread = CurrentSpread(data) * slot.SpreadMultiplier;
             Vector3 muzzle = viewmodel != null ? viewmodel.MuzzlePosition : origin;
 
             for (int i = 0; i < data.pellets; i++)
             {
                 Vector3 direction = ApplySpread(forward, spread);
-                ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject, slot.DamageMultiplier);
+                ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject,
+                    slot.DamageMultiplier, slot.ExtraPenetration);
                 SpawnShotEffects(data, shot, muzzle);
             }
 
@@ -311,7 +315,6 @@ namespace SonKandil.Player
             return false;
         }
 
-        /// <summary>Shop: the weapon becomes usable (it was always in the loadout, just locked) and is equipped.</summary>
         /// <summary>Upgrade tier of a carried weapon (0 = stock, -1 = not carried).</summary>
         public int UpgradeLevel(WeaponData weapon)
         {
@@ -333,6 +336,22 @@ namespace SonKandil.Player
             return false;
         }
 
+        /// <summary>Engraving adds base damage linearly. Handling bonuses are absolute, per carried weapon.</summary>
+        public void EngraveWeapon(WeaponData weapon, float damageBonus, int penetration, float interval, float spread)
+        {
+            foreach (Slot slot in _slots)
+            {
+                if (slot.Data != weapon) continue;
+                slot.UpgradeLevel++;
+                slot.DamageMultiplier += damageBonus;
+                slot.ExtraPenetration = penetration;
+                slot.IntervalMultiplier = interval;
+                slot.SpreadMultiplier = spread;
+                return;
+            }
+        }
+
+        /// <summary>Shop: the weapon becomes usable (it was always in the loadout, just locked) and is equipped.</summary>
         public bool UnlockWeapon(WeaponData weapon)
         {
             for (int i = 0; i < _slots.Length; i++)

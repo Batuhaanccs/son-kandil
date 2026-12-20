@@ -45,9 +45,11 @@ namespace SonKandil.Economy
 
         internal int Granted(ShopItem item) => _granted.TryGetValue(item, out int n) ? n : 0;
 
-        internal bool CanGrant(ShopItem item, out string reason, int quantity = 1)
+        internal bool CanGrant(ShopItem item, out string reason, int quantity = 1, bool purchase = false)
         {
-            if (item == null || (item.maxPurchases > 0 && Granted(item) + quantity > item.maxPurchases))
+            // Dawn gifts cover standard tiers only. Engraving always costs gold.
+            if (item == null || (item.maxPurchases > 0 && Granted(item) + quantity > item.maxPurchases
+                && !(purchase && item.HasMastery)))
             {
                 reason = "Tükendi";
                 return false;

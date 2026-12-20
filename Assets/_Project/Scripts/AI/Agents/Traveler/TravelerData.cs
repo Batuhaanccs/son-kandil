@@ -11,6 +11,10 @@ namespace SonKandil.AI.Agents.Traveler
         [Min(0.1f)] public float followDistance = 1.8f;
         [Tooltip("While escorted and the player is within this range, fear never breaks the escort.")]
         [Min(0)] public float escortLeash = 25f;
+        [Tooltip("Escorted or parked travelers within this distance of the wicket run through when it opens.")]
+        [Min(0.1f)] public float wicketEntryRange = 6f;
+        [Tooltip("Seconds to reach a shelter before a traveler already in the courtyard takes refuge in place.")]
+        [Min(1f)] public float shelterTimeout = 15f;
         [Min(0.1f)] public float shelterReachDistance = 0.6f;
         [Min(0.05f)] public float scanInterval = 0.2f;
         [Min(0.1f)] public float sampleRadius = 1f;

@@ -13,7 +13,7 @@ Keep the last *kandil* (oil lamp) burning for five nights at an Anatolian carava
 
 ## Keyboard and mouse
 
-Bindings come from [SonKandilControls.inputactions](Assets/_Project/Settings/Input/SonKandilControls.inputactions).
+The wall guns use a dedicated Input System action in `InputReader`. The other bindings come from [SonKandilControls.inputactions](Assets/_Project/Settings/Input/SonKandilControls.inputactions).
 
 | Input | Action |
 |---|---|
@@ -25,6 +25,7 @@ Bindings come from [SonKandilControls.inputactions](Assets/_Project/Settings/Inp
 | 1–3 / wheel up or down | Select a weapon slot / cycle forward or back |
 | E | Interact with the object in focus. Hold for a circular progress prompt. Use on a traveler to ask them to follow. |
 | E at a dark wall torch | Hold to relight a torch the gale blew out |
+| Q or right stick press | Order a cannon shot at the densest group outside the south wall. An empty field costs no charge. |
 | G | Throw a carried powder barrel |
 | E at a rope | Grab the rope. W climbs, S slides, Left Shift speeds up movement, E or Space lets go. |
 | E at the kandil | W/S adjusts the wick during preparation. Strike three times with left click. E releases the lamp. |
@@ -32,12 +33,18 @@ Bindings come from [SonKandilControls.inputactions](Assets/_Project/Settings/Inp
 | Mouse or WASD / arrows | Navigate menus. Click or press Enter to confirm. |
 | F1 | Toggle the NPC debug overlay |
 
+## The powder crew and the gunsmith
+
+The two wall guns share a powder crew. One gun fires per order. Allow for the flight of the shot. Enemies can leave the six-metre blast radius before impact. Every rescued traveler helps carry powder, including those without a stall. Each adds six damage and speeds loading until the crew reaches a 16-second reload.
+
+After three standard upgrades, the gunsmith offers **Nakış** for gold. Each engraving adds 20% of base damage. The first three also add penetration, shorten the firing interval and tighten the spread, respectively. Further engravings keep raising damage in both campaign and endless play.
+
 ## Five nights on watch
 
 1. **Main menu** — Choose *Sefer* for the five-night campaign or *Sonsuz* for endless play.
 2. **Prepare** — Spend gold in the bazaar on supplies, weapons and guards. Repair the gate and position powder barrels.
 3. **Light the kandil** — Choose the wick setting, then strike flint against steel. The third spark lights the lamp and starts the night.
-4. **Defend** — Watch the road for lanterns. Open the small wicket for travelers waiting outside and escort them to shelter. If Al Karısı snuffs the lamp, repeat the three strikes at the current setting.
+4. **Defend** — Follow the turquoise traveler markers. Open the small wicket for travelers waiting outside and escort them to shelter. If Al Karısı snuffs the lamp, repeat the three strikes at the current setting.
 5. **Dawn** — Collect gold, choose a blessing and visit the stalls of rescued vendors. Tepegöz joins the siege on night five. Survive to the fifth dawn to win *Sefer*. Death or destruction of the main gate ends the run. Restart or return to the menu from the result screen.
 6. **Epilogue** — After the fifth dawn the camera visits every named traveler's stall: open if you brought them in, covered if the steppe kept them. The ending (*Sessiz avlu*, *Eksik sofra* or *Dolu çarşı*) depends on how many you saved.
 
