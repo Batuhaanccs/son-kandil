@@ -16,9 +16,9 @@ namespace SonKandil.Interaction
         [Tooltip("Flicker driver on the light (disabled while the torch is dark).")]
         [SerializeField] private Behaviour flicker;
         [Tooltip("Flame and ember particles, stopped while dark.")]
-        [SerializeField] private ParticleSystem[] flames;
+        [SerializeField] private ParticleSystem[] flames = System.Array.Empty<ParticleSystem>();
         [Tooltip("Flame meshes or sprites hidden while dark.")]
-        [SerializeField] private Renderer[] flameRenderers;
+        [SerializeField] private Renderer[] flameRenderers = System.Array.Empty<Renderer>();
         [Tooltip("One-shot smoke puff played when the torch goes out.")]
         [SerializeField] private ParticleSystem smokePuff;
 
@@ -99,7 +99,8 @@ namespace SonKandil.Interaction
             // Hand the light back to the flicker once fully lit; drive it ourselves while fading.
             bool full = IsLit && _level >= 1f;
             if (flicker != null) flicker.enabled = full;
-            if (!full) fireLight.intensity = _baseIntensity * _level;
+            // Without a flicker driver the torch sets its own full brightness too.
+            if (!full || flicker == null) fireLight.intensity = _baseIntensity * _level;
             fireLight.enabled = _level > 0.001f;
         }
     }

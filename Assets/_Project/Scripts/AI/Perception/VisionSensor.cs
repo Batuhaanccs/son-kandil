@@ -62,10 +62,10 @@ namespace SonKandil.AI.Perception
             Vector3 f = e.forward; f.y = 0f; f.Normalize();
             Vector3 l = Quaternion.Euler(0f, -FieldOfView * 0.5f, 0f) * f;
             Vector3 r = Quaternion.Euler(0f, FieldOfView * 0.5f, 0f) * f;
-            Gizmos.DrawLine(e.position, e.position + l * Range);
-            Gizmos.DrawLine(e.position, e.position + r * Range);
-            Gizmos.DrawLine(e.position + l * Range, e.position + f * Range);
-            Gizmos.DrawLine(e.position + r * Range, e.position + f * Range);
+            Gizmos.DrawLine(e.position, e.position + l * EffectiveRange);
+            Gizmos.DrawLine(e.position, e.position + r * EffectiveRange);
+            Gizmos.DrawLine(e.position + l * EffectiveRange, e.position + f * EffectiveRange);
+            Gizmos.DrawLine(e.position + r * EffectiveRange, e.position + f * EffectiveRange);
         }
     }
 }

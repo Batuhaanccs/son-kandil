@@ -62,6 +62,7 @@ namespace SonKandil.Rendering
         private float _blendSeconds;
         private bool _receivedState;
         private GameState _state;
+        private bool _paused;
 
         private void OnEnable()
         {
@@ -113,7 +114,9 @@ namespace SonKandil.Rendering
                 case GameState.Night: return NightPreset();
                 case GameState.Dawn:
                 case GameState.Win: return dawn;
-                case GameState.Lose: return NightPreset();
+                // The base night, not the omen's: the omen is cleared on the same state change and
+                // listeners run in no fixed order.
+                case GameState.Lose: return night;
                 default: return menu != null ? menu : night;
             }
         }
@@ -159,6 +162,7 @@ namespace SonKandil.Rendering
         private void OnStateChanged(GameStateChange change)
         {
             _state = change.Current;
+            _paused = change.Paused;
             var target = PresetFor(change.Current);
             if (target == null) return;
             // The first state of a session (boot -> menu, or a scene reload on restart) appears
@@ -192,6 +196,8 @@ namespace SonKandil.Rendering
         private void Update()
         {
             if (_to == null || _t >= 1f) return;
+            // The pause menu freezes the night's sky (an eclipse must not finish behind it).
+            if (_paused && _state == GameState.Night) return;
             // Unscaled: the sky keeps turning while the dawn summary pauses gameplay.
             _t = _blendSeconds <= 0f ? 1f : Mathf.Min(1f, _t + Time.unscaledDeltaTime / _blendSeconds);
             Apply(_from, _to, Mathf.SmoothStep(0f, 1f, _t));

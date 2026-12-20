@@ -44,7 +44,8 @@ namespace SonKandil.Rendering
         {
             if (omenChannel == null) return;
             omenChannel.Raised += OnOmen;
-            if (omenChannel.Current != null) Activate(IndexOf(omenChannel.Current));
+            // Sync to the channel either way: an End may have been missed while disabled.
+            Activate(IndexOf(omenChannel.Current));
         }
 
         private void OnDisable()
@@ -82,13 +83,16 @@ namespace SonKandil.Rendering
             if (_active >= 0)
             {
                 Entry e = entries[_active];
+                if (e.loops != null)
                 foreach (AudioSource a in e.loops)
                     if (a != null) a.volume = Mathf.MoveTowards(a.volume, e.loopVolume, e.loopVolume * dt / fadeInSeconds);
             }
             if (_fading < 0) return;
             _fadeLeft -= dt;
             float k = Mathf.Clamp01(_fadeLeft / fadeOutSeconds);
-            foreach (AudioSource a in entries[_fading].loops) if (a != null) a.volume = entries[_fading].loopVolume * k;
+            // Fade down from wherever the bed had got to (a night can end before its fade-in did).
+            if (entries[_fading].loops != null)
+            foreach (AudioSource a in entries[_fading].loops) if (a != null) a.volume = Mathf.Min(a.volume, entries[_fading].loopVolume * k);
             if (_fadeLeft > 0f) return;
             SetObjects(_fading, false);
             SetLoops(_fading, 0f, false);
@@ -97,11 +101,13 @@ namespace SonKandil.Rendering
 
         private void SetObjects(int i, bool on)
         {
+            if (entries[i].objects == null) return;
             foreach (GameObject go in entries[i].objects) if (go != null) go.SetActive(on);
         }
 
         private void StopParticles(int i)
         {
+            if (entries[i].objects == null) return;
             foreach (GameObject go in entries[i].objects)
             {
                 if (go == null) continue;
@@ -112,6 +118,7 @@ namespace SonKandil.Rendering
 
         private void SetLoops(int i, float volume, bool playing)
         {
+            if (entries[i].loops == null) return;
             foreach (AudioSource a in entries[i].loops)
             {
                 if (a == null) continue;

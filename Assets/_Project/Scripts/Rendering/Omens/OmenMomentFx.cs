@@ -16,10 +16,10 @@ namespace SonKandil.Rendering
         [Tooltip("Only for this omen (empty = any omen).")]
         [SerializeField] private NightOmen onlyFor;
 
-        [SerializeField] private ParticleSystem[] bursts;
+        [SerializeField] private ParticleSystem[] bursts = System.Array.Empty<ParticleSystem>();
         [SerializeField] private SoundEventChannel soundChannel;
         [Tooltip("One is picked at random each time.")]
-        [SerializeField] private SoundCue[] cues;
+        [SerializeField] private SoundCue[] cues = System.Array.Empty<SoundCue>();
         [Tooltip("Where the sound plays (empty = this transform). Use the player for weather heard everywhere.")]
         [SerializeField] private Transform soundAt;
         [Tooltip("Random delay before the sound, in seconds (thunder after lightning).")]
@@ -39,7 +39,7 @@ namespace SonKandil.Rendering
         {
             if (signal.Type == OmenSignalType.End) { _soundAt = -1f; return; }
             if (signal.Type != moment || (onlyFor != null && signal.Omen != onlyFor)) return;
-            foreach (ParticleSystem p in bursts) if (p != null) p.Play(true);
+            if (bursts != null) foreach (ParticleSystem p in bursts) if (p != null) p.Play(true);
             if (cues == null || cues.Length == 0) return;
             float delay = Random.Range(Mathf.Min(soundDelay.x, soundDelay.y), Mathf.Max(soundDelay.x, soundDelay.y));
             if (delay <= 0f) PlaySound();
