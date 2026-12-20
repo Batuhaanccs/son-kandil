@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SonKandil.Waves::SonKandil.Waves.NightData
   displayName: "D\xF6rd\xFCnc\xFC Gece"
   duration: 120
+  omen: {fileID: 11400000, guid: 9ec38956d0a3bc042bf27e1584f19c91, type: 2}
   baseGold: 35
   earlyFinishGoldPerSecond: 2
   groups:

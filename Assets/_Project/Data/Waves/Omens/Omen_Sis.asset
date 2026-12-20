@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc2518d594f9f7469184ce199759a9a, type: 3}
+  m_Name: Omen_Sis
+  m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Omens.NightOmen
+  displayName: Sis
+  cardLine: "G\xF6z \xFC\xE7 ad\u0131m \xF6teyi se\xE7mez. Fenere bak, sese kulak
+    ver."
+  visionMultiplier: 0.55
+  hearingMultiplier: 1.15
+  gustInterval: 0
+  gustJitter: 4
+  firstGust: 12
+  torchesPerGust: 2
+  lightningInterval: 0
+  lightningJitter: 5
+  firstLightning: 6
+  hasPeak: 0
+  peakStart: 50
+  peakDuration: 35
+  peakVisionMultiplier: 0.7
+  peakLine: Ay tutuldu
+  peakSubline: 

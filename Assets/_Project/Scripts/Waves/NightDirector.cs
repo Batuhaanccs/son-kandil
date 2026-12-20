@@ -7,6 +7,8 @@ using SonKandil.Core.GameFlow;
 using SonKandil.Economy;
 using UnityEngine;
 
+using SonKandil.Core.Omens;
+
 namespace SonKandil.Waves
 {
     /// <summary>
@@ -36,6 +38,8 @@ namespace SonKandil.Waves
         [SerializeField] private VoidEventChannel runWon;
         [SerializeField] private NightResultEventChannel nightResult;
         [SerializeField] private NightProgressEventChannel nightProgress;
+        [Tooltip("Announces the night's omen at nightfall and clears it when the night ends.")]
+        [SerializeField] private OmenEventChannel omenChannel;
 
         private struct ScheduledSpawn
         {
@@ -79,7 +83,11 @@ namespace SonKandil.Waves
         {
             if (change.Paused || change.Previous == change.Current) return;
             if (change.Current == GameState.Night) BeginNight(change.NightIndex, change.Endless);
-            else _running = false; // Lose, Win, etc.: stop spawning, leave the swarm as it is
+            else
+            {
+                _running = false; // Lose, Win, etc.: stop spawning, leave the swarm as it is
+                if (omenChannel != null && omenChannel.Current != null) omenChannel.Send(omenChannel.Current, OmenSignalType.End);
+            }
         }
 
         private void BeginNight(int index, bool endless)
@@ -103,6 +111,7 @@ namespace SonKandil.Waves
             _running = true;
             _lastProgress = default;
             PublishProgress();
+            if (omenChannel != null) omenChannel.Send(_night.omen, OmenSignalType.Begin);
         }
 
         /// <summary>Every enemy gets a spawn time up front; Update just walks the sorted list.</summary>

@@ -1,3 +1,4 @@
+using SonKandil.Core.Omens;
 using UnityEngine;
 
 namespace SonKandil.AI.Perception
@@ -13,8 +14,14 @@ namespace SonKandil.AI.Perception
         [Tooltip("Aim the LOS ray at this height above the target's pivot (chest).")]
         [SerializeField] private float targetHeight = 1.2f;
 
+        [Tooltip("The night's omen shortens or lengthens sight (fog, eclipse). Optional.")]
+        [SerializeField] private OmenEventChannel omenChannel;
+
+        /// <summary>Base range from the agent's data; the omen scales it (see <see cref="EffectiveRange"/>).</summary>
         public float Range { get; set; } = 18f;
         public float FieldOfView { get; set; } = 110f;
+
+        public float EffectiveRange => omenChannel != null ? Range * omenChannel.VisionMultiplier : Range;
 
         /// <summary>Result of the last check, for the debug overlay.</summary>
         public bool LastSeen { get; private set; }
@@ -32,7 +39,8 @@ namespace SonKandil.AI.Perception
             Vector3 delta = to - from;
 
             // 1) Range (no square root)
-            if (delta.sqrMagnitude > Range * Range) return false;
+            float range = EffectiveRange;
+            if (delta.sqrMagnitude > range * range) return false;
 
             // 2) Cone (horizontal facing is enough for upright billboard agents)
             Vector3 flat = new Vector3(delta.x, 0f, delta.z);

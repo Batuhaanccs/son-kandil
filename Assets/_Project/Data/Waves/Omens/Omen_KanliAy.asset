@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc2518d594f9f7469184ce199759a9a, type: 3}
+  m_Name: Omen_KanliAy
+  m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Omens.NightOmen
+  displayName: "Kanl\u0131 Ay"
+  cardLine: "Ay k\u0131z\u0131la d\xF6n\xFCyor. Tutulmada s\xFCr\xFC azar, \u0131\u015F\u0131ktan
+    ayr\u0131lma."
+  visionMultiplier: 1
+  hearingMultiplier: 1.2
+  gustInterval: 0
+  gustJitter: 4
+  firstGust: 12
+  torchesPerGust: 2
+  lightningInterval: 0
+  lightningJitter: 5
+  firstLightning: 6
+  hasPeak: 1
+  peakStart: 48
+  peakDuration: 40
+  peakVisionMultiplier: 0.6
+  peakLine: Ay tutuldu
+  peakSubline: "Bozk\u0131r kapkara. S\xFCr\xFC azd\u0131, kandilin dibinden ayr\u0131lma."

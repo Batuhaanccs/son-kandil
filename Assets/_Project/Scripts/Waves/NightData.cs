@@ -1,5 +1,6 @@
 using System;
 using SonKandil.AI.Horde;
+using SonKandil.Core.Omens;
 using UnityEngine;
 
 namespace SonKandil.Waves
@@ -12,6 +13,9 @@ namespace SonKandil.Waves
 
         [Tooltip("Seconds from lighting the kandil until dawn.")]
         [Min(10)] public float duration = 120f;
+
+        [Tooltip("The sign this night comes under (weather, senses, gusts, lightning, eclipse). Empty = a calm night.")]
+        public NightOmen omen;
 
         [Header("Reward (gold, before the kandil multiplier)")]
         [Tooltip("Paid at dawn for surviving. Each kill adds its enemy's gold on top.")]
