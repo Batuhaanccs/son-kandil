@@ -26,9 +26,9 @@ namespace SonKandil.UI
         [SerializeField] private Entry[] nights =
         {
             new Entry { title = "Birinci Gece", subtitle = "Kervanın peşinde Karakoncoloslar var." },
-            new Entry { title = "İkinci Gece", subtitle = "Külkurtlar izini aldı. Açıkta kalma." },
-            new Entry { title = "Üçüncü Gece", subtitle = "Boynuzlu koçbaşları kapıya yürüyor." },
-            new Entry { title = "Dördüncü Gece", subtitle = "Köz küplerini kapıya varmadan vur." },
+            new Entry { title = "İkinci Gece", subtitle = "Demir Tırnak kılık değiştirir. Yaklaşınca hızlanır." },
+            new Entry { title = "Üçüncü Gece", subtitle = "Kıl Barak zırhlı. Başını hedef al." },
+            new Entry { title = "Dördüncü Gece", subtitle = "Evren ateş saçar. Kapıya varmadan vur." },
             new Entry { title = "Beşinci Gece", subtitle = "Son kervan yolda. Dağın ardında tek bir göz açıldı." }
         };
 
