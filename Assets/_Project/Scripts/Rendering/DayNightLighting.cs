@@ -1,3 +1,4 @@
+using SonKandil.Core.Omens;
 using SonKandil.Core.GameFlow;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -27,6 +28,22 @@ namespace SonKandil.Rendering
         [Tooltip("Seconds to blend from one preset to the next.")]
         [SerializeField, Min(0f)] private float transitionSeconds = 4f;
 
+        [System.Serializable]
+        private struct OmenLook
+        {
+            public NightOmen omen;
+            [Tooltip("Replaces the night preset under this omen.")]
+            public LightingPreset night;
+            [Tooltip("Optional: the look during the omen's peak (eclipse).")]
+            public LightingPreset peak;
+            [Tooltip("Seconds to blend into and out of the peak.")]
+            [Min(0f)] public float peakBlendSeconds;
+        }
+
+        [Header("Omens")]
+        [SerializeField] private OmenEventChannel omenChannel;
+        [SerializeField] private OmenLook[] omenLooks = System.Array.Empty<OmenLook>();
+
         private static readonly int ZenithId = Shader.PropertyToID("_ZenithColor");
         private static readonly int HorizonId = Shader.PropertyToID("_HorizonColor");
         private static readonly int GroundId = Shader.PropertyToID("_GroundColor");
@@ -42,10 +59,15 @@ namespace SonKandil.Rendering
         private LightingPreset _from;
         private LightingPreset _to;
         private float _t = 1f;
+        private float _blendSeconds;
         private bool _receivedState;
+        private GameState _state;
+        private bool _paused;
 
         private void OnEnable()
         {
+            _blendSeconds = transitionSeconds;
+            if (omenChannel != null) omenChannel.Raised += OnOmen;
             if (skyMaterial != null)
             {
                 _skyOriginal = RenderSettings.skybox;
@@ -60,7 +82,8 @@ namespace SonKandil.Rendering
                 stateChannel.Raised += OnStateChanged;
                 if (stateChannel.HasValue)
                 {
-                    var current = PresetFor(stateChannel.Last.Current);
+                    _state = stateChannel.Last.Current;
+                    var current = PresetFor(_state);
                     if (current != null) start = current;
                     _receivedState = true;
                 }
@@ -71,6 +94,7 @@ namespace SonKandil.Rendering
         private void OnDisable()
         {
             if (stateChannel != null) stateChannel.Raised -= OnStateChanged;
+            if (omenChannel != null) omenChannel.Raised -= OnOmen;
             if (_from != null && _from.hideFlags == HideFlags.DontSave) Destroy(_from);
             _from = null;
             _to = null;
@@ -87,16 +111,58 @@ namespace SonKandil.Rendering
             switch (state)
             {
                 case GameState.Prep: return day;
-                case GameState.Night: return night;
+                case GameState.Night: return NightPreset();
                 case GameState.Dawn:
                 case GameState.Win: return dawn;
+                // The base night, not the omen's: the omen is cleared on the same state change and
+                // listeners run in no fixed order.
                 case GameState.Lose: return night;
                 default: return menu != null ? menu : night;
             }
         }
 
+        /// <summary>The night look under the current omen (its peak look while the peak lasts).</summary>
+        private LightingPreset NightPreset()
+        {
+            if (omenChannel == null || omenChannel.Current == null) return night;
+            foreach (OmenLook look in omenLooks)
+            {
+                if (look.omen != omenChannel.Current) continue;
+                if (omenChannel.InPeak && look.peak != null) return look.peak;
+                return look.night != null ? look.night : night;
+            }
+            return night;
+        }
+
+        private void OnOmen(OmenSignal signal)
+        {
+            if (_state != GameState.Night) return;
+            float seconds = transitionSeconds;
+            if (signal.Type == OmenSignalType.PeakBegin || signal.Type == OmenSignalType.PeakEnd)
+            {
+                foreach (OmenLook look in omenLooks)
+                    if (look.omen == signal.Omen && look.peakBlendSeconds > 0f) seconds = look.peakBlendSeconds;
+            }
+            else if (signal.Type != OmenSignalType.Begin) return;
+            BlendTo(NightPreset(), seconds);
+        }
+
+        private void BlendTo(LightingPreset target, float seconds)
+        {
+            if (target == null || target == _to) return;
+            // Start from wherever the current blend has got to, so quick changes never pop.
+            var captured = Capture();
+            if (_from != null && _from.hideFlags == HideFlags.DontSave) Destroy(_from);
+            _from = captured;
+            _to = target;
+            _t = 0f;
+            _blendSeconds = seconds;
+        }
+
         private void OnStateChanged(GameStateChange change)
         {
+            _state = change.Current;
+            _paused = change.Paused;
             var target = PresetFor(change.Current);
             if (target == null) return;
             // The first state of a session (boot -> menu, or a scene reload on restart) appears
@@ -115,6 +181,7 @@ namespace SonKandil.Rendering
             _from = captured;
             _to = target;
             _t = 0f;
+            _blendSeconds = transitionSeconds;
         }
 
         private void Snap(LightingPreset preset)
@@ -129,8 +196,10 @@ namespace SonKandil.Rendering
         private void Update()
         {
             if (_to == null || _t >= 1f) return;
+            // The pause menu freezes the night's sky (an eclipse must not finish behind it).
+            if (_paused && _state == GameState.Night) return;
             // Unscaled: the sky keeps turning while the dawn summary pauses gameplay.
-            _t = transitionSeconds <= 0f ? 1f : Mathf.Min(1f, _t + Time.unscaledDeltaTime / transitionSeconds);
+            _t = _blendSeconds <= 0f ? 1f : Mathf.Min(1f, _t + Time.unscaledDeltaTime / _blendSeconds);
             Apply(_from, _to, Mathf.SmoothStep(0f, 1f, _t));
         }
 

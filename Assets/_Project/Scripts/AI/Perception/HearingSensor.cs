@@ -1,5 +1,6 @@
 using System;
 using SonKandil.Core.Noise;
+using SonKandil.Core.Omens;
 using UnityEngine;
 
 namespace SonKandil.AI.Perception
@@ -11,6 +12,8 @@ namespace SonKandil.AI.Perception
     public sealed class HearingSensor : MonoBehaviour
     {
         [SerializeField] private NoiseEventChannel noiseChannel;
+        [Tooltip("The night's omen can dull hearing (a howling wind swallows gunshots). Optional.")]
+        [SerializeField] private OmenEventChannel omenChannel;
 
         public float Sensitivity { get; set; } = 1f;
 
@@ -29,7 +32,7 @@ namespace SonKandil.AI.Perception
         private void OnNoise(NoiseEvent noise)
         {
             if (noise.Source == gameObject) return;
-            float reach = noise.Radius * Sensitivity;
+            float reach = noise.Radius * Sensitivity * (omenChannel != null ? omenChannel.HearingMultiplier : 1f);
             if ((noise.Position - transform.position).sqrMagnitude > reach * reach) return;
             Heard?.Invoke(noise);
         }

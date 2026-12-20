@@ -2,6 +2,7 @@ using SonKandil.Combat;
 using SonKandil.Waves;
 using SonKandil.Core.Events;
 using SonKandil.Core.GameFlow;
+using SonKandil.Core.Omens;
 using TMPro;
 using UnityEngine;
 
@@ -36,8 +37,20 @@ namespace SonKandil.UI
         [SerializeField] private Kandil kandil;
         [SerializeField] private BoolEventChannel cutsceneChannel, overlayOpenChannel;
 
+        [Header("Omen")]
+        [SerializeField] private OmenEventChannel omenChannel;
+        [Tooltip("Third line: the omen's name and what it means. Hidden on a calm night.")]
+        [SerializeField] private TMP_Text omenLabel;
+        [Tooltip("Shown and hidden with the omen line (its backing tab). Empty = the label itself.")]
+        [SerializeField] private GameObject omenRoot;
+        [Tooltip("Extra seconds the card stays up when the night has an omen to read.")]
+        [SerializeField, Min(0f)] private float omenExtraSeconds = 1.8f;
+
         private CanvasGroup _group;
         private float _remaining;
+        private float _total;
+        private bool _omenShown;
+        private bool _peakCard;
         private bool _overlay;
 
         private void Awake()
@@ -51,24 +64,28 @@ namespace SonKandil.UI
         {
             stateChannel.Raised += OnState;
             if (player != null) player.Damaged += OnDamage;
-            if (gate != null) gate.Damaged += OnDamage;
+            if (gate != null) gate.Damaged += OnGateDamage;
             if (kandil != null) kandil.SnuffedChanged += Interrupt;
             if (cutsceneChannel != null) cutsceneChannel.Raised += Interrupt;
             if (overlayOpenChannel != null) overlayOpenChannel.Raised += OnOverlay;
+            if (omenChannel != null) omenChannel.Raised += OnOmen;
         }
 
         private void OnDisable()
         {
             stateChannel.Raised -= OnState;
             if (player != null) player.Damaged -= OnDamage;
-            if (gate != null) gate.Damaged -= OnDamage;
+            if (gate != null) gate.Damaged -= OnGateDamage;
             if (kandil != null) kandil.SnuffedChanged -= Interrupt;
             if (cutsceneChannel != null) cutsceneChannel.Raised -= Interrupt;
             if (overlayOpenChannel != null) overlayOpenChannel.Raised -= OnOverlay;
+            if (omenChannel != null) omenChannel.Raised -= OnOmen;
             StopCard();
         }
 
         private void OnDamage(DamageInfo _) => StopCard();
+        // The darkest-hour card arrives mid-fight; only the player's own wounds cut it short.
+        private void OnGateDamage(DamageInfo _) { if (!_peakCard) StopCard(); }
         private void OnOverlay(bool open) { _overlay = open; Interrupt(open); }
         private void Interrupt(bool active) { if (active) StopCard(); }
 
@@ -87,10 +104,50 @@ namespace SonKandil.UI
             if (change.Current != GameState.Night || change.Paused || change.Endless ||
                 change.Previous == change.Current || _overlay || CutsceneState.IsPlaying(cutsceneChannel) ||
                 (kandil != null && kandil.IsSnuffed) || i < 0 || i >= nights.Length) return;
-            title.text = nights[i].title;
-            subtitle.text = nights[i].subtitle;
+            Show(nights[i].title, nights[i].subtitle);
+            _peakCard = false;
+            // The director may announce the omen before or after this handler runs.
+            if (omenChannel != null) ShowOmen(omenChannel.Current);
+        }
+
+        private void Show(string titleText, string subtitleText)
+        {
+            title.text = titleText;
+            subtitle.text = subtitleText;
+            _omenShown = false;
+            SetOmenVisible(false);
             if (normalGroup != null) normalGroup.alpha = 0;
-            _remaining = fadeInSeconds + duration + fadeSeconds;
+            _total = _remaining = fadeInSeconds + duration + fadeSeconds;
+        }
+
+        private void OnOmen(OmenSignal signal)
+        {
+            if (signal.Type == OmenSignalType.Begin)
+            {
+                if (_remaining > 0) ShowOmen(signal.Omen);
+                return;
+            }
+            if (signal.Type != OmenSignalType.PeakBegin || signal.Omen == null || _overlay ||
+                CutsceneState.IsPlaying(cutsceneChannel) || (kandil != null && kandil.IsSnuffed)) return;
+            // The darkest hour gets its own card.
+            Show(signal.Omen.peakLine, signal.Omen.peakSubline);
+            _peakCard = true;
+        }
+
+        private void SetOmenVisible(bool on)
+        {
+            if (omenRoot != null) omenRoot.SetActive(on);
+            else if (omenLabel != null) omenLabel.gameObject.SetActive(on);
+        }
+
+        private void ShowOmen(NightOmen omen)
+        {
+            if (omen == null || _omenShown || omenLabel == null || string.IsNullOrEmpty(omen.cardLine)) return;
+            _omenShown = true;
+            omenLabel.text = $"<b>{omen.displayName}</b>   ·   {omen.cardLine}";
+            SetOmenVisible(true);
+            _total += omenExtraSeconds;
+            _remaining += omenExtraSeconds;
         }
 
         private void Update()
@@ -98,7 +155,7 @@ namespace SonKandil.UI
             if (_remaining <= 0) return;
             _remaining -= Time.deltaTime;
             if (_remaining <= 0) { StopCard(); return; }
-            float elapsed = fadeInSeconds + duration + fadeSeconds - _remaining;
+            float elapsed = _total - _remaining;
             float outgoing = _remaining < fadeSeconds ? _remaining / fadeSeconds : 1;
             _group.alpha = elapsed < fadeInSeconds ? Mathf.Clamp01(elapsed / fadeInSeconds) : outgoing;
             if (normalGroup != null) normalGroup.alpha = 1 - outgoing;

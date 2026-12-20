@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc2518d594f9f7469184ce199759a9a, type: 3}
+  m_Name: Omen_KaraFirtina
+  m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Omens.NightOmen
+  displayName: "Kara F\u0131rt\u0131na"
+  cardLine: "\u015Eim\u015Fek \xE7akt\u0131k\xE7a bozk\u0131r g\xF6r\xFCn\xFCr, gerisi
+    ya\u011Fmur ve karanl\u0131k."
+  visionMultiplier: 0.75
+  hearingMultiplier: 0.75
+  gustInterval: 24
+  gustJitter: 6
+  firstGust: 18
+  torchesPerGust: 2
+  lightningInterval: 9
+  lightningJitter: 4
+  firstLightning: 5
+  hasPeak: 0
+  peakStart: 50
+  peakDuration: 35
+  peakVisionMultiplier: 0.7
+  peakLine: Ay tutuldu
+  peakSubline: 

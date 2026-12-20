@@ -517,6 +517,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4160
   targetHeight: 1
+  omenChannel: {fileID: 11400000, guid: edca650d84d28784a92ef86ddaaaddf9, type: 2}
 --- !u!114 &8615283153416576295
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -530,6 +531,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Perception.HearingSensor
   noiseChannel: {fileID: 11400000, guid: 0b89ab9f8c34e8b4db92d4e079d868c0, type: 2}
+  omenChannel: {fileID: 11400000, guid: edca650d84d28784a92ef86ddaaaddf9, type: 2}
 --- !u!114 &6743140057507858625
 MonoBehaviour:
   m_ObjectHideFlags: 0
