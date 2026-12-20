@@ -91,7 +91,7 @@ namespace SonKandil.AI.Horde
             _lastEyeBoost = -1f;
             SetVisuals(0f, 0f, 0f, 1f);
             SetCollidersEnabled(true);
-            transform.localScale = Vector3.one;
+            transform.localScale = Vector3.one * Mathf.Max(0.2f, data.scale);
         }
 
         private void OnDamaged(DamageInfo info) => FlashTimer = 0.08f;
@@ -109,8 +109,10 @@ namespace SonKandil.AI.Horde
         public void Shove(Vector3 direction, float speed, float stunSeconds)
         {
             if (State == AgentState.Dying) return;
-            Velocity = direction * speed;
-            StunTimer = Mathf.Max(StunTimer, stunSeconds);
+            float factor = Data != null ? 1f - Mathf.Clamp01(Data.shoveResistance) : 1f;
+            if (factor <= 0.01f) return;
+            Velocity = direction * (speed * factor);
+            StunTimer = Mathf.Max(StunTimer, stunSeconds * factor);
             if (State == AgentState.Attacking) State = AgentState.Moving; // interrupted
             HasAttackSlot = false;
         }

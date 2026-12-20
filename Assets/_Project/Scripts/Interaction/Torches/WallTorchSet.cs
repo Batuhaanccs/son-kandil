@@ -12,7 +12,11 @@ namespace SonKandil.Interaction
     {
         private readonly List<WallTorch> _items = new();
 
+        public event System.Action<WallTorch> AnyRelitByPlayer;
+
         public IReadOnlyList<WallTorch> Items => _items;
+
+        internal void NotifyRelitByPlayer(WallTorch torch) => AnyRelitByPlayer?.Invoke(torch);
 
         public int LitCount
         {

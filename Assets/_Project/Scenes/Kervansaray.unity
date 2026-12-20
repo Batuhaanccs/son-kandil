@@ -2393,6 +2393,10 @@ MonoBehaviour:
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   snuffCue: {fileID: 11400000, guid: 8682eaa127aefcb4a8827839218a8547, type: 2}
   relightCue: {fileID: 11400000, guid: 983d1747c7e16fa4fa77fa5f0d869854, type: 2}
+  relightFlareBonus: 3.5
+  relightFlareFade: 4.5
+  relightRepelRadius: 4.5
+  relightRepelSpeed: 7.5
 --- !u!1 &23184230
 GameObject:
   m_ObjectHideFlags: 0
@@ -26632,6 +26636,10 @@ MonoBehaviour:
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   snuffCue: {fileID: 11400000, guid: 8682eaa127aefcb4a8827839218a8547, type: 2}
   relightCue: {fileID: 11400000, guid: 983d1747c7e16fa4fa77fa5f0d869854, type: 2}
+  relightFlareBonus: 3.5
+  relightFlareFade: 4.5
+  relightRepelRadius: 4.5
+  relightRepelSpeed: 7.5
 --- !u!1 &155344138
 GameObject:
   m_ObjectHideFlags: 0
@@ -53979,6 +53987,10 @@ MonoBehaviour:
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   snuffCue: {fileID: 11400000, guid: 8682eaa127aefcb4a8827839218a8547, type: 2}
   relightCue: {fileID: 11400000, guid: 983d1747c7e16fa4fa77fa5f0d869854, type: 2}
+  relightFlareBonus: 3.5
+  relightFlareFade: 4.5
+  relightRepelRadius: 4.5
+  relightRepelSpeed: 7.5
 --- !u!1 &334043787
 GameObject:
   m_ObjectHideFlags: 0
@@ -54664,6 +54676,10 @@ MonoBehaviour:
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   snuffCue: {fileID: 11400000, guid: 8682eaa127aefcb4a8827839218a8547, type: 2}
   relightCue: {fileID: 11400000, guid: 983d1747c7e16fa4fa77fa5f0d869854, type: 2}
+  relightFlareBonus: 3.5
+  relightFlareFade: 4.5
+  relightRepelRadius: 4.5
+  relightRepelSpeed: 7.5
 --- !u!1 &344442445
 GameObject:
   m_ObjectHideFlags: 0
@@ -83590,6 +83606,10 @@ MonoBehaviour:
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   snuffCue: {fileID: 11400000, guid: 8682eaa127aefcb4a8827839218a8547, type: 2}
   relightCue: {fileID: 11400000, guid: 983d1747c7e16fa4fa77fa5f0d869854, type: 2}
+  relightFlareBonus: 3.5
+  relightFlareFade: 4.5
+  relightRepelRadius: 4.5
+  relightRepelSpeed: 7.5
 --- !u!1 &523134241
 GameObject:
   m_ObjectHideFlags: 0
@@ -113197,6 +113217,14 @@ MonoBehaviour:
   kandilSnuffed: {fileID: 11400000, guid: 0736081e643750b4580ccebd258009bf, type: 2}
   snuffedSpeedMultiplier: 1.25
   snuffedDamageMultiplier: 1.25
+  omenChannel: {fileID: 11400000, guid: edca650d84d28784a92ef86ddaaaddf9, type: 2}
+  eclipseSpeedMultiplier: 1.25
+  eclipseDamageMultiplier: 1.25
+  deathBlastEffect: {fileID: 4932868606006895042, guid: 5253003878492d84fa4d2c774d26ea15, type: 3}
+  screenShakeChannel: {fileID: 11400000, guid: 24588ef76ca01e04584ab2d326d5f76a, type: 2}
+  blastBarrelMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &674613045
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -138622,6 +138650,10 @@ MonoBehaviour:
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   snuffCue: {fileID: 11400000, guid: 8682eaa127aefcb4a8827839218a8547, type: 2}
   relightCue: {fileID: 11400000, guid: 983d1747c7e16fa4fa77fa5f0d869854, type: 2}
+  relightFlareBonus: 3.5
+  relightFlareFade: 4.5
+  relightRepelRadius: 4.5
+  relightRepelSpeed: 7.5
 --- !u!1 &874691755
 GameObject:
   m_ObjectHideFlags: 0
@@ -155627,6 +155659,7 @@ GameObject:
   - component: {fileID: 1034787245}
   - component: {fileID: 1034787246}
   - component: {fileID: 1034787247}
+  - component: {fileID: 1034787248}
   m_Layer: 5
   m_Name: HUD
   m_TagString: Untagged
@@ -155888,6 +155921,24 @@ MonoBehaviour:
   dashColor: {r: 0.95, g: 0.85, b: 0.65, a: 1}
   dashMaxAlpha: 0.34
   dashDuration: 0.24
+--- !u!114 &1034787248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1034787236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d81793208b6c0ff49b383070ab3c630b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.KandilHarView
+  harChannel: {fileID: 11400000, guid: d176285439a93e04ca227243b79f9877, type: 2}
+  fontAsset: {fileID: 11400000, guid: c75481580f2965846ba7f88c63447f8b, type: 2}
+  backingColor: {r: 0.08, g: 0.06, b: 0.05, a: 0.72}
+  warmFillColor: {r: 0.93333334, g: 0.63529414, b: 0.26666668, a: 1}
+  blazeFillColor: {r: 1, g: 0.42352942, b: 0.1882353, a: 1}
+  labelColor: {r: 1, g: 0.8784314, b: 0.61960787, a: 1}
 --- !u!1001 &1035094502
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -155964,6 +156015,7 @@ GameObject:
   - component: {fileID: 1035458684}
   - component: {fileID: 1035458685}
   - component: {fileID: 1035458686}
+  - component: {fileID: 1035458687}
   m_Layer: 6
   m_Name: Kandil_Platform
   m_TagString: Untagged
@@ -156027,6 +156079,8 @@ MonoBehaviour:
   lightFadeSpeed: 4
   snuffedIntensity: 0.05
   snuffedRange: 2
+  harIntensityBoost: 0.45
+  harRangeBoost: 0.35
   promptHeight: 0.45
   maxPromptRise: 0.6
 --- !u!114 &1035458686
@@ -156059,6 +156113,31 @@ MonoBehaviour:
   - 0.22
   - 0.45
   murmurFade: 1.5
+--- !u!114 &1035458687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1035458683}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 407cd4851ecebb942b43cdcdb520c2df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Waves::SonKandil.Waves.KandilHar
+  damageChannel: {fileID: 11400000, guid: c29cd79dd7cdd3444aa558d634a00de3, type: 2}
+  trackedPlayer: {fileID: 679450718}
+  kandil: {fileID: 1035458685}
+  wallTorches: {fileID: 11400000, guid: 96c25f67ef2bf4144a8769a9ff3fc5e3, type: 2}
+  wallet: {fileID: 11400000, guid: b0309302128156c4e8c5f494c2f13758, type: 2}
+  stateChannel: {fileID: 11400000, guid: 68bf35865b87be641b98989288064af8, type: 2}
+  harChannel: {fileID: 11400000, guid: d176285439a93e04ca227243b79f9877, type: 2}
+  killGain: 0.14
+  criticalGain: 0.05
+  torchRelightGain: 0.24
+  torchRelightGold: 5
+  holdSeconds: 4.5
+  decayPerSecond: 0.14
 --- !u!1001 &1036714852
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -182834,6 +182913,10 @@ MonoBehaviour:
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   snuffCue: {fileID: 11400000, guid: 8682eaa127aefcb4a8827839218a8547, type: 2}
   relightCue: {fileID: 11400000, guid: 983d1747c7e16fa4fa77fa5f0d869854, type: 2}
+  relightFlareBonus: 3.5
+  relightFlareFade: 4.5
+  relightRepelRadius: 4.5
+  relightRepelSpeed: 7.5
 --- !u!1001 &1234155858
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -184089,6 +184172,10 @@ MonoBehaviour:
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   snuffCue: {fileID: 11400000, guid: 8682eaa127aefcb4a8827839218a8547, type: 2}
   relightCue: {fileID: 11400000, guid: 983d1747c7e16fa4fa77fa5f0d869854, type: 2}
+  relightFlareBonus: 3.5
+  relightFlareFade: 4.5
+  relightRepelRadius: 4.5
+  relightRepelSpeed: 7.5
 --- !u!1 &1240871519
 GameObject:
   m_ObjectHideFlags: 0
@@ -219933,6 +220020,10 @@ MonoBehaviour:
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   snuffCue: {fileID: 11400000, guid: 8682eaa127aefcb4a8827839218a8547, type: 2}
   relightCue: {fileID: 11400000, guid: 983d1747c7e16fa4fa77fa5f0d869854, type: 2}
+  relightFlareBonus: 3.5
+  relightFlareFade: 4.5
+  relightRepelRadius: 4.5
+  relightRepelSpeed: 7.5
 --- !u!1 &1474151355
 GameObject:
   m_ObjectHideFlags: 0
@@ -290107,6 +290198,10 @@ MonoBehaviour:
   soundChannel: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
   snuffCue: {fileID: 11400000, guid: 8682eaa127aefcb4a8827839218a8547, type: 2}
   relightCue: {fileID: 11400000, guid: 983d1747c7e16fa4fa77fa5f0d869854, type: 2}
+  relightFlareBonus: 3.5
+  relightFlareFade: 4.5
+  relightRepelRadius: 4.5
+  relightRepelSpeed: 7.5
 --- !u!1001 &1950262202
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -316394,6 +316489,10 @@ PrefabInstance:
       propertyPath: cameraEffects
       value: 
       objectReference: {fileID: 1794540205}
+    - target: {fileID: 8595711007208988064, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
+      propertyPath: kandilHarChannel
+      value: 
+      objectReference: {fileID: 11400000, guid: d176285439a93e04ca227243b79f9877, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
