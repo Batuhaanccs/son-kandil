@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Collections.Generic;
 using SonKandil.AI.Agents.Traveler;
 using SonKandil.Core.Events;
 using SonKandil.Core.GameFlow;
@@ -32,7 +32,7 @@ namespace SonKandil.UI
 
         [Header("Travelers at dawn")]
         [SerializeField] private TravelerEventChannel travelerRescued, travelerLost;
-        [Tooltip("Dawn panel text: the night's closing lines, the counts, then the named travelers.")]
+        [Tooltip("Headline for the rescued traveler count.")]
         [SerializeField] private TMP_Text dawnTravelers;
         [Tooltip("Closing lines per night (0-based); a night without an entry shows none.")]
         [SerializeField, TextArea(2, 4)] private string[] dawnLines =
@@ -44,7 +44,7 @@ namespace SonKandil.UI
         };
         [Tooltip("Rescued count: none, one, many ({n} = count).")]
         [SerializeField] private string[] rescuedLines =
-            { "Bu gece kimse ışığa ulaşamadı.", "Bir can bu gece ışığa ulaştı.", "{n} can bu gece ışığa ulaştı." };
+            { "Bu gece kimse hana ulaşamadı", "Bir kişi hana ulaştı", "{n} kişi hana ulaştı" };
         [Tooltip("Lost count: none, one, many ({n} = count).")]
         [SerializeField] private string[] lostLines =
             { "Yolda kimse kalmadı.", "Biri yolda kaldı.", "{n} kişi yolda kaldı." };
@@ -52,7 +52,12 @@ namespace SonKandil.UI
         [SerializeField] private Color rescuedNameColor = new Color32(255, 209, 92, 255);
         [SerializeField] private Color lostNameColor = new Color32(171, 162, 152, 200);
 
-        private readonly StringBuilder _names = new();
+        [SerializeField] private TMP_Text lostCount, killsLabel, earlyLabel, watchGold, killGold, earlyGold, totalGold;
+        [SerializeField] private ScrollRect register;
+        [SerializeField] private DawnEntry entryTemplate;
+        private readonly List<DawnEntry> _entries = new();
+        private int _used;
+        private float _height;
         private int _rescued, _lost;
         private int _dawnNight = -1;
 
@@ -84,6 +89,14 @@ namespace SonKandil.UI
             if (mainMenuButtons != null) foreach (Button b in mainMenuButtons) Bind(b, mainMenuRequested);
         }
 
+        private void Start()
+        {
+            // The pause panel can remain inactive for the entire run.
+            if (pausePanel)
+                foreach (var volume in pausePanel.GetComponentsInChildren<VolumeSlider>(true))
+                    volume.RestoreVolume();
+        }
+
         private void OnEnable()
         {
             stateChannel.Raised += OnState;
@@ -107,7 +120,10 @@ namespace SonKandil.UI
             // A new night starts a new tally (late arrivals during the day belong to no dawn panel).
             if (c.Current == GameState.Night && c.Previous != GameState.Night)
             {
-                _names.Clear();
+                foreach (var entry in _entries) entry.gameObject.SetActive(false);
+                _used = 0;
+                _height = 0;
+                if (register) register.content.anchoredPosition = Vector2.zero;
                 _rescued = _lost = 0;
                 _dawnNight = -1;
             }
@@ -146,19 +162,11 @@ namespace SonKandil.UI
             if (traveler == null) return;
             if (rescued) _rescued++;
             else _lost++;
-            if (!traveler.IsAnonymous && traveler.Profile != null)
+            if (entryTemplate && register)
             {
-                _names.Append('\n');
-                if (rescued)
-                {
-                    _names.Append("<color=#").Append(ColorUtility.ToHtmlStringRGBA(rescuedNameColor)).Append('>')
-                        .Append(traveler.DisplayName).Append("</color>");
-                    if (!string.IsNullOrWhiteSpace(traveler.Profile.rescueLine))
-                        _names.Append("  ·  <i>").Append(traveler.Profile.rescueLine.Trim()).Append("</i>");
-                }
-                else
-                    _names.Append("<color=#").Append(ColorUtility.ToHtmlStringRGBA(lostNameColor)).Append('>')
-                        .Append(traveler.DisplayName).Append("</color>");
+                bool named = !traveler.IsAnonymous && traveler.Profile != null;
+                string line = rescued ? (named ? traveler.Profile.rescueLine : "") : "Yolda kaldı";
+                Append(named ? traveler.DisplayName : "", line, rescued, false);
             }
             // Sunrise rescues may arrive after the panel has already opened.
             RefreshTravelers();
@@ -167,9 +175,30 @@ namespace SonKandil.UI
         private void RefreshTravelers()
         {
             if (dawnTravelers == null || _dawnNight < 0) return;
-            string intro = dawnLines != null && _dawnNight < dawnLines.Length && !string.IsNullOrEmpty(dawnLines[_dawnNight])
-                ? dawnLines[_dawnNight] + "\n\n" : "";
-            dawnTravelers.text = $"{intro}{CountLine(_rescued, rescuedLines)} {CountLine(_lost, lostLines)}{_names}";
+            dawnTravelers.text = CountLine(_rescued, rescuedLines);
+            if (lostCount) lostCount.text = CountLine(_lost, lostLines);
+            if (!register || !entryTemplate) return;
+
+            // The closing line occupies the next free slot until another arrival replaces it.
+            float height = _height;
+            if (dawnLines != null && _dawnNight < dawnLines.Length && !string.IsNullOrEmpty(dawnLines[_dawnNight]))
+                height += Append("", dawnLines[_dawnNight], false, true);
+            register.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            register.GetComponent<DawnRegister>().interactable = height > register.viewport.rect.height;
+        }
+
+        private float Append(string title, string line, bool rescued, bool closing)
+        {
+            if (_used == _entries.Count) _entries.Add(Instantiate(entryTemplate, register.content));
+            var entry = _entries[_used];
+            entry.gameObject.SetActive(true);
+            float size = entry.Show(_height, title, line, rescued, closing, rescued ? rescuedNameColor : lostNameColor);
+            if (!closing)
+            {
+                _height += size;
+                ++_used;
+            }
+            return size;
         }
 
         private static string CountLine(int count, string[] lines)
@@ -183,12 +212,14 @@ namespace SonKandil.UI
             _totalGold += r.TotalGold;
             _totalKills += r.Kills;
             if (dawnSummary == null) return;
-            string how = r.FinishedEarly
-                ? $"{Mathf.CeilToInt(r.SecondsLeft)} sn erken bitirdin    +{r.EarlyBonusGold} altın"
-                : "Gün ışığı kalan yaratıkları yaktı.";
-            dawnSummary.text = $"{r.NightIndex + 1}. gecenin sonu    ·    {r.KandilLevel} kandil\n" +
-                               $"Nöbet  +{r.BaseGold}     /     {r.Kills} yaratık  +{r.KillGold}\n{how}\n" +
-                               $"<color=#FFB550><size=135%>+{r.TotalGold} altın</size></color>";
+            dawnSummary.text = $"{r.NightIndex + 1}. gece · {r.KandilLevel} fitil";
+            if (!totalGold) return;
+            killsLabel.text = $"{r.Kills} yaratık";
+            earlyLabel.text = r.FinishedEarly ? $"{Mathf.CeilToInt(r.SecondsLeft)} sn erken bitirdin" : "Erken bitirme";
+            watchGold.text = $"+{r.BaseGold}";
+            killGold.text = $"+{r.KillGold}";
+            earlyGold.text = $"+{r.EarlyBonusGold}";
+            totalGold.text = $"+{r.TotalGold} altın";
         }
 
         private void ShowOnly(GameObject panel)
@@ -211,3 +242,4 @@ namespace SonKandil.UI
         }
     }
 }
+

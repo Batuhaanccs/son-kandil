@@ -20,13 +20,17 @@ namespace SonKandil.UI
         [SerializeField] private Button rerollButton;
         [SerializeField] private TMP_Text rerollLabel;
 
-        private readonly List<Button> _cards = new();
+        [SerializeField] private TMP_Text purse;
+        [SerializeField] private FocusPanel focus;
+        private readonly List<BlessingCard> _cards = new();
+        private bool _wasChoosing;
 
         private void Awake() => cardTemplate.gameObject.SetActive(false);
 
         private void OnEnable()
         {
             if (offer == null) return;
+            _wasChoosing = false;
             if (rerollButton != null) rerollButton.onClick.AddListener(Reroll);
             offer.Offered += Rebuild;
             Rebuild();
@@ -42,26 +46,21 @@ namespace SonKandil.UI
 
         private void Rebuild()
         {
-            foreach (var c in _cards)
-            {
-                if (c == null) continue;
-                c.gameObject.SetActive(false);
-                Destroy(c.gameObject);
-            }
-            _cards.Clear();
             var list = offer.Current;
-            for (int i = 0; i < list.Count; i++)
+            while (_cards.Count < list.Count)
             {
-                int index = i;
-                Button card = Instantiate(cardTemplate, cardRoot);
-                card.gameObject.SetActive(true);
-                var texts = card.GetComponentsInChildren<TMP_Text>(true);
-                if (texts.Length > 0) texts[0].text = list[i].displayName;
-                if (texts.Length > 1) texts[1].text = list[i].description;
-                if (texts.Length > 2) texts[2].text = list[i].flavour;
+                int index = _cards.Count;
+                var card = Instantiate(cardTemplate, cardRoot);
                 card.onClick.AddListener(() => offer.Choose(index));
-                _cards.Add(card);
+                _cards.Add(card.GetComponent<BlessingCard>());
             }
+            for (int i = 0; i < _cards.Count; i++)
+            {
+                var card = _cards[i];
+                card.gameObject.SetActive(i < list.Count);
+                if (i < list.Count) card.Show(list[i]);
+            }
+            if (purse) purse.text = $"{offer.Gold} altın";
             bool choosing = list.Count > 0;
             if (continueButton != null) continueButton.SetActive(!choosing);
             if (heading != null) heading.SetActive(choosing);
@@ -70,8 +69,21 @@ namespace SonKandil.UI
                 rerollButton.gameObject.SetActive(choosing && offer.HasAlternatives);
                 rerollButton.interactable = offer.CanReroll;
                 if (rerollLabel != null)
-                    rerollLabel.text = $"Yenile  ·  {offer.RerollCost} altın     Kese {offer.Gold}";
+                    rerollLabel.text = $"Yenile · {offer.RerollCost} altın";
             }
+            // After a reroll keep the keyboard focus where it was (usually the reroll button) if it is still usable.
+            var selected = UnityEngine.EventSystems.EventSystem.current != null ? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
+            bool keep = choosing && _wasChoosing && selected != null && selected.activeInHierarchy &&
+                        selected.TryGetComponent(out Selectable current) && current.IsInteractable();
+            if (focus && !keep)
+            {
+                Selectable target = null;
+                if (choosing) target = _cards[0].GetComponent<Button>();
+                else if (continueButton != null) continueButton.TryGetComponent(out target);
+                if (target != null) focus.Prefer(target);
+            }
+            _wasChoosing = choosing;
         }
     }
 }
+

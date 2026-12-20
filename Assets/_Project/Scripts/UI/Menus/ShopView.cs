@@ -3,6 +3,7 @@ using SonKandil.Economy;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace SonKandil.UI
 {
@@ -24,17 +25,37 @@ namespace SonKandil.UI
         [SerializeField] private TMP_Text greetingText;
         [SerializeField] private Button closeButton;
 
+        [SerializeField] private ScrollRect scroll;
+        [SerializeField] private FocusPanel focus;
+        [SerializeField] private float greetingSpace = 90f;
+        [SerializeField, Min(0)] private float flashDuration = 0.15f;
+        [SerializeField] private Color goldFlash = new Color32(255, 240, 207, 255);
+
+        private Color _goldColor;
+        private Vector2 _listPosition, _listSize;
+        private GameObject _lastSelected;
+        private ShopRowView _highlighted;
+        private float _remaining;
+        private bool _buying;
+
         private readonly List<ShopRowView> _rows = new();
 
         private void Awake()
         {
+            _goldColor = goldText.color;
+            if (scroll != null)
+            {
+                var rect = (RectTransform)scroll.transform;
+                _listPosition = rect.anchoredPosition;
+                _listSize = rect.sizeDelta;
+            }
             rowTemplate.gameObject.SetActive(false);
             for (int i = 0; i < shop.Count; i++)
             {
                 ShopRowView row = Instantiate(rowTemplate, listRoot);
                 row.gameObject.SetActive(true);
                 int index = i; // captured per row
-                row.BuyButton.onClick.AddListener(() => shop.TryBuy(index));
+                row.BuyButton.onClick.AddListener(() => Buy(index));
                 _rows.Add(row);
             }
             if (closeButton != null) closeButton.onClick.AddListener(shop.Close);
@@ -48,31 +69,134 @@ namespace SonKandil.UI
 
         private void OnDisable() => shop.Changed -= Refresh;
 
+        private void Buy(int index)
+        {
+            // Spending and granting both notify the view. Present the final state once.
+            _buying = true;
+            bool bought;
+            try { bought = shop.TryBuy(index); }
+            finally { _buying = false; }
+            Refresh();
+            if (!bought || !shop.IsOpen) return;
+            ClearFlash();
+            _highlighted = _rows[index];
+            _remaining = flashDuration;
+            if (focus != null && _highlighted.BuyButton.interactable)
+                focus.Prefer(_highlighted.BuyButton);
+        }
+
+        private void ClearFlash()
+        {
+            if (_highlighted != null) _highlighted.Highlight(0f);
+            _highlighted = null;
+            goldText.color = _goldColor;
+        }
+
+        private void LateUpdate()
+        {
+            if (!shop.IsOpen) return;
+            if (_highlighted != null)
+            {
+                if (_remaining <= 0f) ClearFlash();
+                else
+                {
+                    float t = _remaining / flashDuration;
+                    goldText.color = Color.Lerp(_goldColor, goldFlash, t);
+                    _highlighted.Highlight(t);
+                    _remaining -= Time.unscaledDeltaTime;
+                }
+            }
+
+            // React only to a new selection, so manual wheel scrolling remains possible.
+            if (scroll == null || EventSystem.current == null) return;
+            GameObject selected = EventSystem.current.currentSelectedGameObject;
+            if (selected == _lastSelected) return;
+            _lastSelected = selected;
+            if (selected == null || !selected.transform.IsChildOf(listRoot)) return;
+            var row = selected.GetComponentInParent<ShopRowView>();
+            if (row == null) return;
+            RectTransform rect = (RectTransform)row.transform;
+            RectTransform content = scroll.content;
+            float top = -rect.anchoredPosition.y - (1f - rect.pivot.y) * rect.rect.height;
+            float bottom = top + rect.rect.height;
+            float height = scroll.viewport.rect.height;
+            var pos = content.anchoredPosition;
+            if (top < pos.y || rect.rect.height > height) pos.y = top;
+            else if (bottom > pos.y + height) pos.y = bottom - height;
+            else return;
+            scroll.StopMovement();
+            content.anchoredPosition = pos;
+        }
+
         private void Refresh()
         {
+            if (_buying) return;
+            bool opening = !panel.activeSelf && shop.IsOpen;
             panel.SetActive(shop.IsOpen);
-            if (!shop.IsOpen) return;
-            goldText.text = $"Altın: {shop.Gold}";
+            if (!shop.IsOpen)
+            {
+                ClearFlash();
+                return;
+            }
+            goldText.text = $"{shop.Gold} altın";
             if (titleText != null) titleText.text = shop.Title;
+            bool greeted = greetingText != null && !string.IsNullOrWhiteSpace(shop.Greeting);
             if (greetingText != null)
             {
-                greetingText.text = string.IsNullOrEmpty(shop.Greeting) ? "" : $"“{shop.Greeting}”";
-                greetingText.gameObject.SetActive(!string.IsNullOrEmpty(shop.Greeting));
+                greetingText.text = greeted ? $"“{shop.Greeting}”" : "";
+                greetingText.gameObject.SetActive(greeted);
             }
+            if (scroll != null)
+            {
+                var rect = (RectTransform)scroll.transform;
+                Vector2 extra = greeted ? Vector2.zero : Vector2.up * greetingSpace;
+                rect.anchoredPosition = _listPosition + extra;
+                rect.sizeDelta = _listSize + extra;
+                if (opening)
+                {
+                    scroll.StopMovement();
+                    scroll.content.anchoredPosition = Vector2.zero;
+                }
+            }
+
+            Button first = null, previous = null;
             for (int i = 0; i < _rows.Count; i++)
             {
+                ShopRowView row = _rows[i];
                 bool listed = shop.IsListed(i);
-                if (_rows[i].gameObject.activeSelf != listed) _rows[i].gameObject.SetActive(listed);
+                if (row.gameObject.activeSelf != listed) row.gameObject.SetActive(listed);
                 if (!listed) continue;
                 ShopItem item = shop.Item(i);
                 string blocked = shop.BlockReason(i);
-                string limit = item.maxPurchases > 0 ? $"  <size=70%>({shop.Bought(i)}/{item.maxPurchases})</size>" : "";
-                bool tooPoor = blocked != null && !shop.CanAfford(i) && shop.OnlyGoldMissing(i);
-                string button = blocked == null ? $"{shop.Price(i)} altın"
-                    : tooPoor ? $"<color=#ff7766>{shop.Price(i)} altın</color>"
-                    : $"<color=#BDD2E4>{blocked}</color>";
-                _rows[i].Show(item.displayName + limit, item.description, button, blocked == null);
+                string tier = item.maxPurchases > 0 ? $"{shop.Bought(i)}/{item.maxPurchases}" : "";
+                bool poor = blocked != null && !shop.CanAfford(i) && shop.OnlyGoldMissing(i);
+                string label = blocked == null || poor ? $"{shop.Price(i)} altın" : blocked;
+                row.Show(item.displayName, tier, item.description, label, blocked == null, poor);
+                if (blocked != null) continue;
+                if (first == null) first = row.BuyButton;
+                Link(previous, row.BuyButton);
+                previous = row.BuyButton;
             }
+            Link(previous, closeButton);
+            if (scroll != null) LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+            _lastSelected = null;
+            var events = EventSystem.current;
+            var selected = events == null ? null : events.currentSelectedGameObject;
+            if (focus != null && (opening || selected == null || !selected.transform.IsChildOf(panel.transform)
+                || !selected.TryGetComponent<Selectable>(out var control) || !control.IsInteractable()))
+                focus.Prefer(first != null ? first : closeButton);
+        }
+
+        private static void Link(Button above, Button below)
+        {
+            if (above != null)
+            {
+                var navigation = above.navigation;
+                navigation.selectOnDown = below;
+                above.navigation = navigation;
+            }
+            if (below != null)
+                below.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = above };
         }
     }
 }
