@@ -38,7 +38,19 @@ namespace SonKandil.AI.Horde
         [Min(0)] public int goldReward = 1;
 
         [Header("Visuals")]
+        [Tooltip("Uniform transform scale for this archetype.")]
+        [Min(0.2f)] public float scale = 1f;
+        [Tooltip("Resistance to shove/knockback (0 = full shove, 1 = immovable).")]
+        [Range(0f, 1f)] public float shoveResistance;
         [Min(0.05f)] public float deathDuration = 0.6f;
+
+        [Header("Death Blast (optional)")]
+        [Tooltip("If > 0, explodes on non-sunlight death, damaging nearby enemies and triggering barrels.")]
+        [Min(0f)] public float deathBlastRadius;
+        [Min(0f)] public float deathBlastDamage;
+        [Min(0f)] public float deathBlastKnockback = 8f;
+        [Tooltip("Fraction of death blast damage applied to the player or gate when right next to it.")]
+        [Range(0f, 1f)] public float deathBlastPlayerScale = 0.35f;
         [Tooltip("Flipbook frames per second while walking.")]
         [Min(0)] public float walkFps = 8f;
         public int[] walkFrames = { 0, 1, 2, 3 };

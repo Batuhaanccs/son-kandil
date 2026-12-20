@@ -52,6 +52,10 @@ namespace SonKandil.Waves
         [SerializeField, Min(0)] private float snuffedIntensity = 0.05f;
         [SerializeField, Min(0)] private float snuffedRange = 2f;
 
+        [Header("Kandil Har (momentum flame surge)")]
+        [SerializeField, Min(0f)] private float harIntensityBoost = 0.45f;
+        [SerializeField, Min(0f)] private float harRangeBoost = 0.35f;
+
         [Header("Prompt")]
         [Tooltip("Height above the flame where the prompt marker sits.")]
         [SerializeField] private float promptHeight = 0.45f;
@@ -68,6 +72,7 @@ namespace SonKandil.Waves
         private float _nightAt = -1f;
         private int _strikes;
         private float _flare;
+        private float _harLevel;
         private float _baseIntensity;
         private float _targetIntensity, _targetRange;
         private string _prompt;
@@ -82,6 +87,7 @@ namespace SonKandil.Waves
 
         public int SelectedLevel => _selected;
         public bool IsSnuffed => _snuffed;
+        public float HarLevel { get => _harLevel; set => _harLevel = Mathf.Clamp01(value); }
 
         public bool IsLit => _lit && !_snuffed;
         public Vector3 Position => transform.position;
@@ -271,8 +277,9 @@ namespace SonKandil.Waves
             _flare *= Mathf.Exp(-flareFadeSpeed * Time.deltaTime);
             if (_flare < 0.01f) _flare = 0f;
             _baseIntensity = Mathf.Lerp(_baseIntensity, _targetIntensity, k);
-            flameLight.intensity = _baseIntensity + _flare;
-            flameLight.range = Mathf.Lerp(flameLight.range, _targetRange, k);
+            float harBoost = IsLit ? _harLevel : 0f;
+            flameLight.intensity = _baseIntensity * (1f + harBoost * harIntensityBoost) + _flare;
+            flameLight.range = Mathf.Lerp(flameLight.range, _targetRange * (1f + harBoost * harRangeBoost), k);
         }
     }
 }

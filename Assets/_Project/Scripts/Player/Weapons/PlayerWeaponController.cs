@@ -53,6 +53,9 @@ namespace SonKandil.Player
         [SerializeField] private WeaponEventChannel weaponChannel;
         [Tooltip("Used to refill limited ammo when a new day begins.")]
         [SerializeField] private GameStateEventChannel stateChannel;
+        [Tooltip("Optional: Kandil Har (0..1) speeds up weapon reload.")]
+        [SerializeField] private FloatEventChannel kandilHarChannel;
+        [SerializeField, Range(0f, 0.5f)] private float maxHarReloadReduction = 0.25f;
 
         [Header("Audio")]
         [SerializeField] private Vector2 pitchVariation = new Vector2(0.94f, 1.06f);
@@ -67,6 +70,7 @@ namespace SonKandil.Player
         private bool _altFiredThisPress;
         private bool _fireBlocked;
         private int _fanShotIndex;
+        private float _harLevel;
         private readonly List<Vector3> _damagePoints = new(8);
         private static readonly Collider[] ShockHits = new Collider[48];
         private readonly HashSet<IShovable> _shockedBodies = new();
@@ -107,6 +111,7 @@ namespace SonKandil.Player
             input.WeaponSlotPressed += Equip;
             input.WeaponCyclePressed += Cycle;
             if (stateChannel != null) stateChannel.Raised += OnStateChanged;
+            if (kandilHarChannel != null) kandilHarChannel.Raised += OnHarChanged;
         }
 
         private void OnDisable()
@@ -119,7 +124,10 @@ namespace SonKandil.Player
             input.WeaponSlotPressed -= Equip;
             input.WeaponCyclePressed -= Cycle;
             if (stateChannel != null) stateChannel.Raised -= OnStateChanged;
+            if (kandilHarChannel != null) kandilHarChannel.Raised -= OnHarChanged;
         }
+
+        private void OnHarChanged(float har) => _harLevel = Mathf.Clamp01(har);
 
         private void OnStateChanged(GameStateChange change)
         {
@@ -437,7 +445,8 @@ namespace SonKandil.Player
             if (slot.Magazine >= slot.Data.magazineSize || slot.Reserve == 0) return;
 
             _reloading = true;
-            float reloadTime = slot.Data.reloadTime * slot.ReloadMultiplier;
+            float harFactor = 1f - _harLevel * maxHarReloadReduction;
+            float reloadTime = slot.Data.reloadTime * slot.ReloadMultiplier * harFactor;
             _reloadEndTime = Time.time + reloadTime;
             if (viewmodel != null) viewmodel.PlayReload(reloadTime);
             PlayClip(slot.Data.reloadSound);

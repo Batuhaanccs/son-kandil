@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c04f15691ff91584bb84b69a76aacbb6, type: 3}
+  m_Name: YelKarakoncolos
+  m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Horde.EnemyData
+  displayName: Yel-Karakoncolos
+  maxHealth: 24
+  moveSpeed: 5.1
+  speedVariance: 0.14
+  acceleration: 18
+  radius: 0.3
+  separationStrength: 2.2
+  aggroRadius: 13
+  loseAggroRadius: 18
+  attackDamage: 5
+  attackRange: 1.05
+  attackCooldown: 0.8
+  attackWindup: 0.18
+  goldReward: 2
+  scale: 0.88
+  shoveResistance: 0
+  deathDuration: 0.55
+  deathBlastRadius: 0
+  deathBlastDamage: 0
+  deathBlastKnockback: 8
+  deathBlastPlayerScale: 0.35
+  walkFps: 11
+  walkFrames: 00000000010000000200000003000000
+  attackFrames: 0400000005000000
+  deathFrames: 0600000007000000

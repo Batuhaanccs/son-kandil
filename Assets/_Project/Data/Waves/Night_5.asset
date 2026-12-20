@@ -20,15 +20,51 @@ MonoBehaviour:
   groups:
   - enemy: {fileID: 11400000, guid: d25ba58f33a07954196d52930db1fa70, type: 2}
     prefab: {fileID: 7746421075195785666, guid: c887eb662b349c845b612f6dae4e7599, type: 3}
-    count: 50
+    count: 32
     startTime: 5
-    spreadDuration: 40
+    spreadDuration: 36
+    spawnPoints: 
+  - enemy: {fileID: 11400000, guid: df23f792ed1768044b6590dcf34e38a0, type: 2}
+    prefab: {fileID: 7746421075195785666, guid: 1b26a9a92a885cd4285f5c63ff20a5e8, type: 3}
+    count: 14
+    startTime: 12
+    spreadDuration: 32
+    spawnPoints: 
+  - enemy: {fileID: 11400000, guid: 2d34318acb77e18439cad20781f93d3e, type: 2}
+    prefab: {fileID: 7746421075195785666, guid: d9c7ac679ddbe0e409b567b1a350ad83, type: 3}
+    count: 10
+    startTime: 20
+    spreadDuration: 30
+    spawnPoints: 
+  - enemy: {fileID: 11400000, guid: 5a60abdbf6c60e641bb934f0e1bcafed, type: 2}
+    prefab: {fileID: 7746421075195785666, guid: 22055c136aa84f845ad0bb263cad5c1f, type: 3}
+    count: 6
+    startTime: 28
+    spreadDuration: 28
     spawnPoints: 
   - enemy: {fileID: 11400000, guid: d25ba58f33a07954196d52930db1fa70, type: 2}
     prefab: {fileID: 7746421075195785666, guid: c887eb662b349c845b612f6dae4e7599, type: 3}
-    count: 100
+    count: 52
     startTime: 55
-    spreadDuration: 70
+    spreadDuration: 65
+    spawnPoints: 
+  - enemy: {fileID: 11400000, guid: df23f792ed1768044b6590dcf34e38a0, type: 2}
+    prefab: {fileID: 7746421075195785666, guid: 1b26a9a92a885cd4285f5c63ff20a5e8, type: 3}
+    count: 20
+    startTime: 60
+    spreadDuration: 60
+    spawnPoints: 
+  - enemy: {fileID: 11400000, guid: 2d34318acb77e18439cad20781f93d3e, type: 2}
+    prefab: {fileID: 7746421075195785666, guid: d9c7ac679ddbe0e409b567b1a350ad83, type: 3}
+    count: 14
+    startTime: 65
+    spreadDuration: 55
+    spawnPoints: 
+  - enemy: {fileID: 11400000, guid: 5a60abdbf6c60e641bb934f0e1bcafed, type: 2}
+    prefab: {fileID: 7746421075195785666, guid: 22055c136aa84f845ad0bb263cad5c1f, type: 3}
+    count: 10
+    startTime: 70
+    spreadDuration: 52
     spawnPoints: 
   elites:
   - prefab: {fileID: 4572299119928288091, guid: 62f9e1a2689ebd043949b678ae09e022, type: 3}

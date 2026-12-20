@@ -1,3 +1,4 @@
+using SonKandil.Combat;
 using SonKandil.Core.Audio;
 using UnityEngine;
 
@@ -35,9 +36,19 @@ namespace SonKandil.Interaction
         [SerializeField] private SoundCue snuffCue;
         [SerializeField] private SoundCue relightCue;
 
+        [Header("Relight Burst")]
+        [SerializeField, Min(0f)] private float relightFlareBonus = 3.5f;
+        [SerializeField, Min(0.1f)] private float relightFlareFade = 4.5f;
+        [SerializeField, Min(0f)] private float relightRepelRadius = 4.5f;
+        [SerializeField, Min(0f)] private float relightRepelSpeed = 7.5f;
+
         private float _baseIntensity;
         private float _level = 1f;
         private float _target = 1f;
+        private float _relightFlare;
+        private static readonly Collider[] RepelHits = new Collider[24];
+
+        public event System.Action<WallTorch> RelitByPlayer;
 
         public bool IsLit { get; private set; } = true;
 
@@ -81,27 +92,61 @@ namespace SonKandil.Interaction
             if (instant) _level = 1f;
             foreach (ParticleSystem p in flames) if (p != null) p.Play(true);
             foreach (Renderer r in flameRenderers) if (r != null) r.enabled = true;
-            if (!instant && soundChannel != null) soundChannel.Play(relightCue, transform.position);
+            if (!instant)
+            {
+                _relightFlare = relightFlareBonus;
+                if (soundChannel != null) soundChannel.Play(relightCue, transform.position);
+                RepelNearbyEnemies();
+                RelitByPlayer?.Invoke(this);
+                if (set != null) set.NotifyRelitByPlayer(this);
+            }
             if (instant) ApplyLevel();
+        }
+
+        private void RepelNearbyEnemies()
+        {
+            if (relightRepelRadius <= 0f || relightRepelSpeed <= 0f) return;
+            Vector3 origin = transform.position;
+            int n = Physics.OverlapSphereNonAlloc(origin, relightRepelRadius, RepelHits, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                Collider c = RepelHits[i];
+                if (c == null) continue;
+                IShovable body = c.GetComponentInParent<IShovable>();
+                if (body == null) continue;
+                Vector3 away = ((Component)body).transform.position - origin;
+                away.y = 0f;
+                if (away.sqrMagnitude < 0.001f) away = transform.forward;
+                body.Shove(away.normalized, relightRepelSpeed, 0.55f);
+            }
         }
 
         private void Update()
         {
-            if (Mathf.Approximately(_level, _target)) return;
-            float seconds = _target > _level ? fadeInSeconds : fadeOutSeconds;
-            _level = Mathf.MoveTowards(_level, _target, Time.deltaTime / seconds);
-            ApplyLevel();
+            bool changed = false;
+            if (!Mathf.Approximately(_level, _target))
+            {
+                float seconds = _target > _level ? fadeInSeconds : fadeOutSeconds;
+                _level = Mathf.MoveTowards(_level, _target, Time.deltaTime / seconds);
+                changed = true;
+            }
+            if (_relightFlare > 0.01f)
+            {
+                _relightFlare *= Mathf.Exp(-relightFlareFade * Time.deltaTime);
+                if (_relightFlare < 0.01f) _relightFlare = 0f;
+                changed = true;
+            }
+            if (changed) ApplyLevel();
         }
 
         private void ApplyLevel()
         {
             if (fireLight == null) return;
-            // Hand the light back to the flicker once fully lit; drive it ourselves while fading.
-            bool full = IsLit && _level >= 1f;
+            // Hand the light back to the flicker once fully lit and flare has settled.
+            bool full = IsLit && _level >= 1f && _relightFlare <= 0.01f;
             if (flicker != null) flicker.enabled = full;
-            // Without a flicker driver the torch sets its own full brightness too.
-            if (!full || flicker == null) fireLight.intensity = _baseIntensity * _level;
-            fireLight.enabled = _level > 0.001f;
+            if (!full || flicker == null) fireLight.intensity = _baseIntensity * _level + _relightFlare;
+            fireLight.enabled = (_level > 0.001f) || (_relightFlare > 0.01f);
         }
     }
 }

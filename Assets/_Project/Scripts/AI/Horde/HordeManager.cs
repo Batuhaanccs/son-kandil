@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using SonKandil.Combat;
+using SonKandil.Core.Events;
+using SonKandil.Core.Omens;
 using SonKandil.Core.Pooling;
+using SonKandil.Interaction;
 using UnityEngine;
 
 namespace SonKandil.AI.Horde
@@ -38,17 +41,31 @@ namespace SonKandil.AI.Horde
         [Tooltip("Max agents engaging the player at once.")]
         [SerializeField, Min(1)] private int playerAttackSlots = 4;
 
-        [Header("Snuffed kandil")]
+        [Header("Snuffed kandil & Blood Moon eclipse")]
         [Tooltip("Raised by the kandil when it is blown out (true) or relit (false).")]
-        [SerializeField] private SonKandil.Core.Events.BoolEventChannel kandilSnuffed;
+        [SerializeField] private BoolEventChannel kandilSnuffed;
         [Tooltip("While the kandil is out the swarm runs this much faster...")]
         [SerializeField, Min(1)] private float snuffedSpeedMultiplier = 1.25f;
         [Tooltip("...and hits this much harder.")]
         [SerializeField, Min(1)] private float snuffedDamageMultiplier = 1.25f;
+        [Tooltip("Listens to eclipse peak signals (Omen_KanliAy) to enrage the swarm.")]
+        [SerializeField] private OmenEventChannel omenChannel;
+        [SerializeField, Min(1)] private float eclipseSpeedMultiplier = 1.25f;
+        [SerializeField, Min(1)] private float eclipseDamageMultiplier = 1.25f;
 
+        [Header("Archetype Death Blast")]
+        [SerializeField] private PooledObject deathBlastEffect;
+        [SerializeField] private ScreenShakeEventChannel screenShakeChannel;
+        [SerializeField] private LayerMask blastBarrelMask = ~0;
+
+        private bool _kandilSnuffed;
+        private bool _eclipseFrenzy;
         private float _speedMultiplier = 1f;
         private float _damageMultiplier = 1f;
+        private readonly Collider[] _blastHits = new Collider[24];
+        private readonly HashSet<ExplosiveBarrel> _blastBarrels = new();
         public bool Emboldened => _speedMultiplier > 1f;
+        public bool EclipseFrenzy => _eclipseFrenzy;
 
         public event Action<HordeAgent, DamageInfo> AgentKilled;
 
@@ -65,14 +82,44 @@ namespace SonKandil.AI.Horde
             _siegeCollider = flowFields.SiegeTarget;
         }
 
-        private void OnEnable() { if (kandilSnuffed != null) kandilSnuffed.Raised += OnKandilSnuffed; }
-        private void OnDisable() { if (kandilSnuffed != null) kandilSnuffed.Raised -= OnKandilSnuffed; }
+        private void OnEnable()
+        {
+            if (kandilSnuffed != null) kandilSnuffed.Raised += OnKandilSnuffed;
+            if (omenChannel != null) omenChannel.Raised += OnOmenSignal;
+        }
+
+        private void OnDisable()
+        {
+            if (kandilSnuffed != null) kandilSnuffed.Raised -= OnKandilSnuffed;
+            if (omenChannel != null) omenChannel.Raised -= OnOmenSignal;
+            _eclipseFrenzy = false;
+            _kandilSnuffed = false;
+            RecomputeFrenzy();
+        }
 
         // The last light is out: the swarm grows bold until it is relit.
         private void OnKandilSnuffed(bool snuffed)
         {
-            _speedMultiplier = snuffed ? snuffedSpeedMultiplier : 1f;
-            _damageMultiplier = snuffed ? snuffedDamageMultiplier : 1f;
+            _kandilSnuffed = snuffed;
+            RecomputeFrenzy();
+        }
+
+        private void OnOmenSignal(OmenSignal signal)
+        {
+            if (signal.Type == OmenSignalType.PeakBegin) _eclipseFrenzy = true;
+            else if (signal.Type == OmenSignalType.PeakEnd || signal.Type == OmenSignalType.End || signal.Type == OmenSignalType.Begin)
+                _eclipseFrenzy = false;
+            RecomputeFrenzy();
+        }
+
+        private void RecomputeFrenzy()
+        {
+            float spd = 1f;
+            float dmg = 1f;
+            if (_kandilSnuffed) { spd *= snuffedSpeedMultiplier; dmg *= snuffedDamageMultiplier; }
+            if (_eclipseFrenzy) { spd *= eclipseSpeedMultiplier; dmg *= eclipseDamageMultiplier; }
+            _speedMultiplier = Mathf.Min(1.5f, spd);
+            _damageMultiplier = Mathf.Min(1.5f, dmg);
         }
 
         public HordeAgent Spawn(HordeAgent prefab, EnemyData data, Vector3 position)
@@ -111,6 +158,74 @@ namespace SonKandil.AI.Horde
         {
             AliveCount--;
             AgentKilled?.Invoke(agent, info);
+            if (agent != null && agent.Data != null && agent.Data.deathBlastRadius > 0f && info.Type != DamageType.Sunlight)
+                DetonateDeathBlast(agent, info);
+        }
+
+        private void DetonateDeathBlast(HordeAgent dead, DamageInfo lethalHit)
+        {
+            EnemyData data = dead.Data;
+            float r = data.deathBlastRadius;
+            float rSq = r * r;
+            Vector3 center = dead.transform.position + Vector3.up * 0.6f;
+            GameObject source = lethalHit.Source != null ? lethalHit.Source : dead.gameObject;
+
+            if (pool != null && deathBlastEffect != null)
+                pool.Spawn(deathBlastEffect, center, Quaternion.identity);
+            if (screenShakeChannel != null)
+                screenShakeChannel.Raise(new ScreenShakeRequest(center, 0.48f, global: false));
+
+            // Blast neighboring swarm agents (chain-kills credit the player who popped the ember fiend).
+            for (int i = _agents.Count - 1; i >= 0; i--)
+            {
+                HordeAgent other = _agents[i];
+                if (other == null || other == dead || other.State == HordeAgent.AgentState.Dying) continue;
+                Vector3 to = other.transform.position - dead.transform.position;
+                to.y = 0f;
+                float dSq = to.sqrMagnitude;
+                if (dSq > rSq) continue;
+                float k = 1f - Mathf.Sqrt(dSq) / r;
+                Vector3 dir = dSq > 0.0001f ? to.normalized : Vector3.forward;
+                if (data.deathBlastKnockback > 0f)
+                    other.Shove(dir, data.deathBlastKnockback * Mathf.Lerp(0.45f, 1f, k), 0.65f);
+                if (data.deathBlastDamage > 0f && other.Health.CanTakeDamage)
+                    other.Health.TakeDamage(new DamageInfo(data.deathBlastDamage * Mathf.Lerp(0.4f, 1f, k),
+                        DamageType.Explosion, other.transform.position + Vector3.up * 0.7f, dir, source));
+            }
+
+            // Light splash on player or gate if standing right beside the blast.
+            if (data.deathBlastDamage > 0f && data.deathBlastPlayerScale > 0f)
+            {
+                float splashDmg = data.deathBlastDamage * data.deathBlastPlayerScale;
+                if (player != null && playerHealth != null && playerHealth.CanTakeDamage)
+                {
+                    Vector3 toP = player.position - dead.transform.position;
+                    if (toP.sqrMagnitude <= rSq)
+                        playerHealth.TakeDamage(new DamageInfo(splashDmg * (1f - toP.magnitude / r),
+                            DamageType.Explosion, player.position + Vector3.up, toP.normalized, dead.gameObject));
+                }
+                if (_siegeCollider != null && siegeHealth != null && siegeHealth.CanTakeDamage)
+                {
+                    Vector3 pt = _siegeCollider.ClosestPointOnBounds(dead.transform.position);
+                    Vector3 toG = pt - dead.transform.position;
+                    toG.y = 0f;
+                    if (toG.sqrMagnitude <= rSq)
+                        siegeHealth.TakeDamage(new DamageInfo(splashDmg * 0.8f, DamageType.Explosion, pt, toG.normalized, dead.gameObject));
+                }
+            }
+
+            // Trigger any powder kegs within the ember blast.
+            _blastBarrels.Clear();
+            int n = Physics.OverlapSphereNonAlloc(center, r, _blastHits, blastBarrelMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                Collider c = _blastHits[i];
+                if (c == null) continue;
+                ExplosiveBarrel keg = c.GetComponentInParent<ExplosiveBarrel>();
+                if (keg != null) _blastBarrels.Add(keg);
+            }
+            foreach (var keg in _blastBarrels)
+                if (keg != null) keg.Explode(source);
         }
 
         private void Update()
