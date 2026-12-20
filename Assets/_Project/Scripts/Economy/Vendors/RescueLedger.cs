@@ -28,6 +28,8 @@ namespace SonKandil.Economy.Vendors
         public int ProfileCount => _profiles.Count;
         /// <summary>Every traveler that reached shelter, named or not.</summary>
         public int TravelersRescued { get; private set; }
+        /// <summary>Only those brought through the wicket before sunrise can serve the guns.</summary>
+        public int PowderCrew { get; private set; }
         public IReadOnlyList<TravelerProfile> Profiles => _profiles;
 
         public bool Has(TravelerProfile profile) => profile != null && _profiles.Contains(profile);
@@ -46,7 +48,11 @@ namespace SonKandil.Economy.Vendors
             if (travelerRescued != null) travelerRescued.Raised -= OnTravelerRescued;
         }
 
-        private void OnTravelerRescued(TravelerBrain traveler) => TravelersRescued++;
+        private void OnTravelerRescued(TravelerBrain traveler)
+        {
+            TravelersRescued++;
+            if (traveler && traveler.IsInside) PowderCrew++;
+        }
 
         private void OnProfileLost(TravelerProfile profile)
         {

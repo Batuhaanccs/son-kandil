@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -41,7 +41,10 @@ namespace SonKandil.Input
         public bool InteractHeld { get; private set; }
 
         private SonKandilControls _controls;
-        private InputAction _volley;
+        private InputAction _volley, _autoFire, _survey;
+        public event Action AutoFirePressed;
+        public bool SurveyHeld => _survey != null && _survey.IsPressed();
+        public bool Surveying { get; set; }
         public event Action VolleyPressed;
 
         private void OnEnable()
@@ -52,12 +55,17 @@ namespace SonKandil.Input
             _volley = new InputAction("Volley", InputActionType.Button, "<Keyboard>/q");
             _volley.AddBinding("<Gamepad>/rightStickPress");
             _volley.performed += _ => VolleyPressed?.Invoke();
+            _autoFire = new InputAction("Gunners", InputActionType.Button, "<Keyboard>/t");
+            _autoFire.AddBinding("<Gamepad>/dpad/up");
+            _autoFire.performed += _ => AutoFirePressed?.Invoke();
+            _survey = new InputAction("Survey", InputActionType.Button, "<Keyboard>/tab");
+            _survey.AddBinding("<Gamepad>/select");
         }
 
         private void OnDisable()
         {
             _controls?.Disable();
-            _volley?.Disable();
+            DisableOrders();
         }
 
         /// <summary>Gameplay: every player action is live.</summary>
@@ -66,6 +74,8 @@ namespace SonKandil.Input
             OnEnable();
             _controls.Player.Enable();
             _volley.Enable();
+            _autoFire.Enable();
+            _survey.Enable();
         }
 
         /// <summary>Menus: gameplay actions are off, only Pause stays live so Escape can close the menu.</summary>
@@ -73,7 +83,7 @@ namespace SonKandil.Input
         {
             OnEnable();
             _controls.Player.Disable();
-            _volley.Disable();
+            DisableOrders();
             ResetHeldState();
             _controls.Player.Pause.Enable();
         }
@@ -81,11 +91,24 @@ namespace SonKandil.Input
         public void DisableAll()
         {
             _controls?.Disable();
-            _volley?.Disable();
+            DisableOrders();
             ResetHeldState();
         }
 
-        private void OnDestroy() => _volley?.Dispose();
+        private void DisableOrders()
+        {
+            Surveying = false;
+            _volley?.Disable();
+            _autoFire?.Disable();
+            _survey?.Disable();
+        }
+
+        private void OnDestroy()
+        {
+            _volley?.Dispose();
+            _autoFire?.Dispose();
+            _survey?.Dispose();
+        }
 
         private void ResetHeldState()
         {

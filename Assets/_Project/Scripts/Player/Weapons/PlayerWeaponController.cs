@@ -1,4 +1,4 @@
-using SonKandil.Combat;
+﻿using SonKandil.Combat;
 using SonKandil.Core.Events;
 using SonKandil.Core.GameFlow;
 using SonKandil.Core.Noise;
@@ -146,6 +146,7 @@ namespace SonKandil.Player
 
             if (_reloading && Time.time >= _reloadEndTime) FinishReload(slot);
 
+            if (input.Surveying) { _fireBlocked = true; return; }
             if (!input.AttackHeld) { _fireBlocked = false; return; }
             if (_fireBlocked) return;
             if (!slot.Data.automatic && _firedThisPress) return;

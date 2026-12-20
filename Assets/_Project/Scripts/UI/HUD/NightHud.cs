@@ -89,7 +89,8 @@ namespace SonKandil.UI
             if (!change.Endless || count == 0) return;
             int cycle = run.RepeatCycle(index, true);
             bool boss = run.TemplateIndex(index, true) == count - 1;
-            if (boss) prepTitle.text += " · Tepegöz";
+            if (run.HasTwinGiants(index, true)) prepTitle.text += " · 2 Tepegöz";
+            else if (boss) prepTitle.text += " · Tepegöz";
             endlessStats.text = $"Sürü ×{run.SwarmMultiplier(cycle):0.##} · Düşman canı ×{run.HealthMultiplier(cycle):0.##} · Rekor {GameStateManager.EndlessRecord}";
         }
 

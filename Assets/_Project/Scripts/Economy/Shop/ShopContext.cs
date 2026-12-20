@@ -54,6 +54,7 @@ namespace SonKandil.Economy
                 reason = "Tükendi";
                 return false;
             }
+            if (item is BarrelItem barrel) return barrel.CanDeliver(this, quantity, out reason);
             if (item.CanApply(this, out reason)) return true;
             if (string.IsNullOrEmpty(reason)) reason = "Kullanılamıyor";
             return false;

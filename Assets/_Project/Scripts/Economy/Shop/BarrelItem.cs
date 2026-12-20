@@ -6,9 +6,11 @@ namespace SonKandil.Economy
     [CreateAssetMenu(menuName = "Son Kandil/Shop/Powder Keg", fileName = "Shop_Barrel")]
     public sealed class BarrelItem : ShopItem
     {
-        public override bool CanApply(ShopContext c, out string reason)
+        public override bool CanApply(ShopContext c, out string reason) => CanDeliver(c, 1, out reason);
+
+        internal bool CanDeliver(ShopContext c, int quantity, out string reason)
         {
-            reason = c.Barrels == null ? "-" : null;
+            reason = c.Barrels != null && c.Barrels.CanDeliver(quantity) ? null : "Yer yok";
             return reason == null;
         }
 

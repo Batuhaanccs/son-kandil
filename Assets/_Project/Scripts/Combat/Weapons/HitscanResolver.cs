@@ -1,17 +1,31 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace SonKandil.Combat
 {
+    /// <summary>A moving shot target that must not obstruct the player or navigation.</summary>
+    public interface IShotInterceptor
+    {
+        bool TryGetSphere(Transform shooter, out Vector3 center, out float radius);
+        void Intercept();
+    }
+
     /// <summary>
     /// Instant-hit ray logic shared by every hitscan weapon user. Sorts all hits along the ray,
     /// damages up to 1 + penetration distinct targets, and stops at the first solid surface.
-    /// Allocation-free per shot (static buffers; this path only runs on the main thread).
+    /// The shared ray buffer grows only when saturated by a dense crowd.
     /// </summary>
     public static class HitscanResolver
     {
-        private static readonly RaycastHit[] HitBuffer = new RaycastHit[32];
+        private static RaycastHit[] HitBuffer = new RaycastHit[32];
         private static readonly HashSet<int> DamagedOwners = new();
+        private static readonly HashSet<IShotInterceptor> Interceptors = new();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetInterceptors() => Interceptors.Clear();
+
+        public static void Register(IShotInterceptor target) => Interceptors.Add(target);
+        public static void Unregister(IShotInterceptor target) => Interceptors.Remove(target);
 
         public static ShotResult Fire(Vector3 origin, Vector3 direction, WeaponData data, GameObject source,
             float damageMultiplier = 1f, int extraPenetration = 0)
@@ -19,15 +33,39 @@ namespace SonKandil.Combat
             var result = new ShotResult { EndPoint = origin + direction * data.range, Normal = -direction };
 
             int count = Physics.RaycastNonAlloc(origin, direction, HitBuffer, data.range, data.hitMask, QueryTriggerInteraction.Ignore);
+            while (count == HitBuffer.Length)
+            {
+                System.Array.Resize(ref HitBuffer, HitBuffer.Length * 2);
+                count = Physics.RaycastNonAlloc(origin, direction, HitBuffer, data.range, data.hitMask, QueryTriggerInteraction.Ignore);
+            }
             SortByDistance(count);
             DamagedOwners.Clear();
 
             Transform sourceRoot = source != null ? source.transform.root : null;
+            float interceptDistance = data.range;
+            IShotInterceptor first = null;
+            Vector3 center = default;
+            // Use the visible transform directly. Physics may still have last frame's position.
+            foreach (var target in Interceptors)
+            {
+                if (!target.TryGetSphere(sourceRoot, out Vector3 p, out float radius)) continue;
+                Vector3 offset = p - origin;
+                float along = Vector3.Dot(direction, offset);
+                if (along <= 0f) continue;
+                float chordSq = radius * radius - (offset.sqrMagnitude - along * along);
+                if (chordSq < 0f) continue;
+                float distance = Mathf.Max(0f, along - Mathf.Sqrt(chordSq));
+                if (distance >= interceptDistance) continue;
+                first = target;
+                center = p;
+                interceptDistance = distance;
+            }
             int targetsHit = 0;
 
             for (int i = 0; i < count; i++)
             {
                 RaycastHit hit = HitBuffer[i];
+                if (first != null && hit.distance > interceptDistance) break;
                 if (sourceRoot != null && hit.collider.transform.root == sourceRoot) continue;
 
                 if (TryGetDamageable(hit.collider, out IDamageable target))
@@ -58,6 +96,13 @@ namespace SonKandil.Combat
                 return result;
             }
 
+            if (first != null)
+            {
+                first.Intercept();
+                result.HitSurface = true;
+                result.EndPoint = origin + direction * interceptDistance;
+                result.Normal = (result.EndPoint - center).normalized;
+            }
             return result;
         }
 

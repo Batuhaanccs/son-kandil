@@ -1,6 +1,7 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using SonKandil.AI.Agents;
 using SonKandil.AI.Horde;
+using SonKandil.AI.Agents.Tepegoz;
 using SonKandil.Combat;
 using SonKandil.Core.Events;
 using SonKandil.Core.GameFlow;
@@ -52,7 +53,9 @@ namespace SonKandil.Waves
         private readonly List<ScheduledSpawn> _schedule = new();
         private readonly List<IEliteAgent> _elites = new();
         private readonly HashSet<IEliteAgent> _countedElites = new();
-        private int _nextElite;
+        private readonly List<NightData.EliteSpawn> _eliteSchedule = new();
+        private int _nextElite, _giants;
+        private bool _twins;
         private NightData _night;
         private RunData.KandilLevel _level;
         private int _nightIndex;
@@ -126,6 +129,24 @@ namespace SonKandil.Waves
         /// <summary>Every enemy gets a spawn time up front; Update just walks the sorted list.</summary>
         private void BuildSchedule()
         {
+            _eliteSchedule.Clear();
+            _eliteSchedule.AddRange(_night.elites);
+            _giants = 0;
+            _twins = run.HasTwinGiants(_nightIndex, _endless);
+            if (_twins)
+            {
+                foreach (var entry in _night.elites)
+                {
+                    if (!entry.prefab || !entry.prefab.TryGetComponent<TepegozBrain>(out _)) continue;
+                    _eliteSchedule.Add(new NightData.EliteSpawn
+                    {
+                        prefab = entry.prefab,
+                        time = Mathf.Max(entry.time, run.secondArrival * _night.duration)
+                    });
+                    _eliteSchedule.Sort((a, b) => a.time.CompareTo(b.time));
+                    break;
+                }
+            }
             _schedule.Clear();
             for (int g = 0; g < _night.groups.Length; g++)
             {
@@ -142,7 +163,7 @@ namespace SonKandil.Waves
 
         private void Update()
         {
-            if (!_running) return;
+            if (!_running || Time.deltaTime <= 0) return;
             _elapsed += Time.deltaTime;
 
             while (_nextSpawn < _schedule.Count && _schedule[_nextSpawn].Time <= _elapsed)
@@ -151,10 +172,10 @@ namespace SonKandil.Waves
                 _nextSpawn++;
             }
 
-            while (_nextElite < _night.elites.Length && _night.elites[_nextElite].time <= _elapsed)
-                SpawnElite(_night.elites[_nextElite++]);
+            while (_nextElite < _eliteSchedule.Count && _eliteSchedule[_nextElite].time <= _elapsed)
+                SpawnElite(_eliteSchedule[_nextElite++]);
 
-            bool allSpawned = _nextSpawn >= _schedule.Count && _nextElite >= _night.elites.Length;
+            bool allSpawned = _nextSpawn >= _schedule.Count && _nextElite >= _eliteSchedule.Count;
             if (_elapsed >= _night.duration) EndNight(early: false);
             else if (allSpawned && horde.AliveCount == 0 && AliveElites() == 0) EndNight(early: true);
             else PublishProgress();
@@ -180,6 +201,13 @@ namespace SonKandil.Waves
             elite.Health.Died += OnEliteDied;
             elite.Initialise(eliteContext);
             if (_healthMultiplier > 1f) elite.Health.SetMax(elite.Health.Max * _healthMultiplier);
+            if (_twins && elite is TepegozBrain giant)
+            {
+                Vector3 side = _giants++ == 0 ? Vector3.left : Vector3.right;
+                giant.SetGateOffset(side * (.5f * run.gateSeparation));
+                // The original warp remains valid if the lateral point is off the mesh.
+                giant.Motor.Warp(giant.transform.position + side * (.5f * run.approachSeparation), 2f);
+            }
             _elites.Add(elite);
         }
 
@@ -236,7 +264,7 @@ namespace SonKandil.Waves
         private void PublishProgress()
         {
             var p = new NightProgress(_nightIndex, _endless ? 0 : run.nights.Length, Mathf.CeilToInt(SecondsLeft), horde.AliveCount + AliveElites(),
-                _schedule.Count - _nextSpawn + _night.elites.Length - _nextElite, KillGoldNow,
+                _schedule.Count - _nextSpawn + _eliteSchedule.Count - _nextElite, KillGoldNow,
                 kandil != null && kandil.IsSnuffed);
             if (p.SameAs(_lastProgress)) return;
             _lastProgress = p;

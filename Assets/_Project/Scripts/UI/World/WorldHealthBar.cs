@@ -23,7 +23,12 @@ namespace SonKandil.UI
         [Tooltip("Enemies: seconds the bar stays after the last hit.")]
         [SerializeField, Min(0)] private float showAfterHit = 3f;
 
+        [Tooltip("Reduce the bar at close range so it cannot fill the player view.")]
+        [SerializeField, Min(.1f)] private float fullSizeDistance = 6f;
+        private Vector3 _baseScale;
         private float _hideAt;
+
+        private void Awake() => _baseScale = transform.localScale;
 
         private void OnEnable()
         {
@@ -65,6 +70,7 @@ namespace SonKandil.UI
             if (!alwaysVisible && Time.time >= _hideAt) { SetVisible(false); return; }
             if (viewer == null || viewer.Value == null) return;
             Vector3 away = transform.position - viewer.Value.position;
+            transform.localScale = _baseScale * Mathf.Min(1, away.magnitude / fullSizeDistance);
             away.y = 0f;
             if (away.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(away);
         }

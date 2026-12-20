@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using SonKandil.AI.Agents.Traveler;
 using SonKandil.Combat;
 using TMPro;
@@ -28,7 +28,6 @@ namespace SonKandil.UI
         [SerializeField] private Color ink = new Color32(17, 15, 22, 255);
         [SerializeField] private Vector2 lanternSize = new(24, 36);
         [SerializeField, Min(1f)] private float rescueRadius = 248f;
-        [HideInInspector, SerializeField] private float ringSpacing = 30f;
         [SerializeField, Range(0f, 180f)] private float clusterAngle = 15f;
         [SerializeField, Range(0f, 180f)] private float splitAngle = 20f;
         [SerializeField, Range(0f, 180f)] private float nameAngle = 20f;

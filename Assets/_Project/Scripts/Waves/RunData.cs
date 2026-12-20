@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace SonKandil.Waves
@@ -20,6 +20,16 @@ namespace SonKandil.Waves
         [Tooltip("Extra health per repeat for all enemies, including elites.")]
         [Min(0f)] public float healthGrowthPerCycle = 0.15f;
         [Min(1f)] public float maxHealthMultiplier = 2.5f;
+
+        [Header("Twin giants")]
+        [Min(1)] public int twinStartCycle = 1;
+        [Range(.25f, .85f)] public float secondArrival = .49f;
+        [Min(0)] public float approachSeparation = 14f;
+        [Min(0)] public float gateSeparation = 3f;
+
+        public bool HasTwinGiants(int nightIndex, bool endless) =>
+            endless && RepeatCycle(nightIndex, true) >= twinStartCycle &&
+            TemplateIndex(nightIndex, true) == nights.Length - 1;
 
         private int CycleLength => Mathf.Clamp(repeatLastNights, 1, Mathf.Max(1, nights.Length));
 
