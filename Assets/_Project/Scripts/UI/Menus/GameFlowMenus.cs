@@ -189,7 +189,8 @@ namespace SonKandil.UI
             if (entryTemplate && register)
             {
                 bool named = !traveler.IsAnonymous && traveler.Profile != null;
-                string line = rescued ? (named ? traveler.Profile.rescueLine : "Topçulara barut taşıyor") : "Yolda kaldı";
+                string arrival = traveler.IsInside ? "Topçulara barut taşıyor" : "Şafakta yolunu buldu";
+                string line = rescued ? (named ? traveler.Profile.rescueLine : arrival) : "Yolda kaldı";
                 Append(named ? traveler.DisplayName : anonymousName, line, rescued, false);
             }
             // Sunrise rescues may arrive after the panel has already opened.

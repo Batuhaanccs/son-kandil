@@ -1,4 +1,4 @@
-using SonKandil.Input;
+﻿using SonKandil.Input;
 using UnityEngine;
 
 namespace SonKandil.Player
@@ -29,7 +29,7 @@ namespace SonKandil.Player
 
         private void Update()
         {
-            Vector2 look = input.Look * AimSensitivity;
+            Vector2 look = input.Surveying ? Vector2.zero : input.Look * AimSensitivity;
             Vector2 delta = input.LookIsDelta
                 ? look * settings.mouseSensitivity
                 : look * (settings.gamepadSensitivity * Time.deltaTime);

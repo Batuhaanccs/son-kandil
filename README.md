@@ -13,7 +13,7 @@ Keep the last *kandil* (oil lamp) burning for five nights at an Anatolian carava
 
 ## Keyboard and mouse
 
-The wall guns use a dedicated Input System action in `InputReader`. The other bindings come from [SonKandilControls.inputactions](Assets/_Project/Settings/Input/SonKandilControls.inputactions).
+The wall guns use dedicated Input System actions in `InputReader`. The other bindings come from [SonKandilControls.inputactions](Assets/_Project/Settings/Input/SonKandilControls.inputactions).
 
 | Input | Action |
 |---|---|
@@ -25,7 +25,9 @@ The wall guns use a dedicated Input System action in `InputReader`. The other bi
 | 1–3 / wheel up or down | Select a weapon slot / cycle forward or back |
 | E | Interact with the object in focus. Hold for a circular progress prompt. Use on a traveler to ask them to follow. |
 | E at a dark wall torch | Hold to relight a torch the gale blew out |
-| Q or right stick press | Order a cannon shot at the densest group outside the south wall. An empty field costs no charge. |
+| Q or right stick press | Order a shot. The gunners choose a clear target and lead moving groups. |
+| T or D-pad up | Toggle automatic fire. The crew waits for three enemies together or a giant. |
+| Hold Tab or gamepad Select | Track the southern approach. Move the reticle with the mouse or right stick and press Q or right stick to fire at that point. The battle continues. |
 | G | Throw a carried powder barrel |
 | E at a rope | Grab the rope. W climbs, S slides, Left Shift speeds up movement, E or Space lets go. |
 | E at the kandil | W/S adjusts the wick during preparation. Strike three times with left click. E releases the lamp. |
@@ -35,9 +37,15 @@ The wall guns use a dedicated Input System action in `InputReader`. The other bi
 
 ## The powder crew and the gunsmith
 
-The two wall guns share a powder crew. One gun fires per order. Allow for the flight of the shot. Enemies can leave the six-metre blast radius before impact. Every rescued traveler helps carry powder, including those without a stall. Each adds six damage and speeds loading until the crew reaches a 16-second reload.
+The two wall guns share a powder crew. One gun fires per order. Allow for the flight of the shot. Enemies can leave the six-metre blast radius before impact. Each traveler admitted before sunrise helps carry powder. The first fifteen add six damage each. Additional carriers give smaller gains. The shortest reload is 16 seconds. A new arrival during a reload also saves five seconds. Travelers who only reach safety at dawn still count toward the ending and can open stalls.
+
+The red strip at the foot of the wall is a blind spot. Each gun checks its firing angle and the path of the shell before committing. A blocked shot costs no powder. The **Nöbet defteri** in the pause menu lists orders, rescue controls and close defence. The market delivers up to eight live powder kegs at a time.
 
 After three standard upgrades, the gunsmith offers **Nakış** for gold. Each engraving adds 20% of base damage. The first three also add penetration, shorten the firing interval and tighten the spread, respectively. Further engravings keep raising damage in both campaign and endless play.
+
+## Giants on the road
+
+Shoot a thrown rock before it lands to break it in midair. A wall between the muzzle and the rock blocks the shot. Repeated eye hits stagger the giant. In *Sonsuz*, two giants approach on nights 8, 11 and every third night thereafter. They arrive at different times and attack opposite sides of the gate. Each has a separate health bar.
 
 ## Five nights on watch
 
