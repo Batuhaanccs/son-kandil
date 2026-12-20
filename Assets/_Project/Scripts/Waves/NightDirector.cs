@@ -40,6 +40,8 @@ namespace SonKandil.Waves
         [SerializeField] private NightProgressEventChannel nightProgress;
         [Tooltip("Announces the night's omen at nightfall and clears it when the night ends.")]
         [SerializeField] private OmenEventChannel omenChannel;
+        [Tooltip("Optional test hook: runs the clock out so dawn arrives the normal way.")]
+        [SerializeField] private VoidEventChannel skipToDawn;
 
         private struct ScheduledSpawn
         {
@@ -71,12 +73,19 @@ namespace SonKandil.Waves
         {
             stateChannel.Raised += OnStateChanged;
             horde.AgentKilled += OnAgentKilled;
+            if (skipToDawn != null) skipToDawn.Raised += OnSkipToDawn;
         }
 
         private void OnDisable()
         {
             stateChannel.Raised -= OnStateChanged;
             horde.AgentKilled -= OnAgentKilled;
+            if (skipToDawn != null) skipToDawn.Raised -= OnSkipToDawn;
+        }
+
+        private void OnSkipToDawn()
+        {
+            if (_running && _night != null) _elapsed = Mathf.Max(_elapsed, _night.duration);
         }
 
         private void OnStateChanged(GameStateChange change)
