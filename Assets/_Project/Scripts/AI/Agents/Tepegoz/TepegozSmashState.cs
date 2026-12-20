@@ -30,7 +30,7 @@ namespace SonKandil.AI.Agents.Tepegoz
 
         public override void Tick(float dt)
         {
-            _timer += dt;
+            _timer += dt * Brain.AttackSpeedMultiplier;
             Motor.FaceTowards(Brain.GateCentre, 120f);
             if (!_slammed && _timer >= Data.smashWindup)
             {

@@ -44,7 +44,13 @@ namespace SonKandil.AI.Agents.Tepegoz
         public TepegozSmashState Smash { get; private set; }
         public TepegozStaggerState Stagger { get; private set; }
 
+        public static event System.Action<TepegozBrain> AnyEnraged;
+        public static event System.Action<TepegozBrain> AnyRockIntercepted;
+
         public string StateName => _dying ? "Dying" : Machine.Current != null ? Machine.Current.Name : "-";
+        public bool IsEnraged => _enraged;
+        public float MoveSpeedMultiplier => _enraged ? data.enrageSpeedMultiplier : 1f;
+        public float AttackSpeedMultiplier => _enraged ? data.enrageSmashSpeedMultiplier : 1f;
         public Transform Player => Context != null && Context.player != null ? Context.player.Value : null;
         private Vector3 _gateOffset;
         public void SetGateOffset(Vector3 offset) => _gateOffset = offset;
@@ -62,6 +68,7 @@ namespace SonKandil.AI.Agents.Tepegoz
         }
 
         private bool _dying;
+        private bool _enraged;
         private float _dyingTime;
         private float _nextThrow;
         private float _stepTimer;
@@ -137,7 +144,8 @@ namespace SonKandil.AI.Agents.Tepegoz
 
         public void ThrowRock()
         {
-            _nextThrow = Time.time + data.throwCooldown;
+            float cdMult = _enraged ? data.enrageThrowCooldownMultiplier : 1f;
+            _nextThrow = Time.time + data.throwCooldown * cdMult;
             if (Player == null) return;
             Vector3 target = Player.position;
             if (_playerBody != null)
@@ -149,8 +157,16 @@ namespace SonKandil.AI.Agents.Tepegoz
             Vector3 from = hand != null ? hand.position : transform.position + Vector3.up * 5f;
             TepegozRock rock = Instantiate(rockPrefab, from, Random.rotation);
             _airborne = rock;
-            rock.Launch(from, target, data.rockFlightTime, data.rockDamage, data.rockRadius, Player, gameObject, soundChannel, rockImpactCue, data.rockHitRadius);
+            rock.Launch(from, target, data.rockFlightTime, data.rockDamage, data.rockRadius, Player, gameObject, soundChannel, rockImpactCue, data.rockHitRadius, OnRockIntercepted);
             PlaySound(data.throwCue, 1f);
+        }
+
+        private void OnRockIntercepted(TepegozRock rock)
+        {
+            if (_dying || !Health.IsAlive) return;
+            spriteAnimator.Flash(0.18f);
+            AnyRockIntercepted?.Invoke(this);
+            AddStaggerBuildup(data.rockInterceptStagger);
         }
 
         public void Slam()
@@ -193,11 +209,37 @@ namespace SonKandil.AI.Agents.Tepegoz
         private void OnDamaged(DamageInfo info)
         {
             spriteAnimator.Flash();
-            if (!info.IsCritical || _dying || !Health.IsAlive || Machine.IsIn(Stagger)) return;
+            if (_dying || !Health.IsAlive) return;
+            if (!_enraged && Health.Normalized <= data.enrageThreshold) EnterEnrage();
+            if (!info.IsCritical || Machine.IsIn(Stagger)) return;
+            AddStaggerBuildup(info.Amount);
+        }
+
+        private void EnterEnrage()
+        {
+            _enraged = true;
+            if (spriteAnimator != null) spriteAnimator.SetEyeBoost(data.enrageEyeBoost);
+            PlaySound(data.roarCue, 1.25f);
+            if (screenShakeChannel != null) screenShakeChannel.Raise(new ScreenShakeRequest(transform.position, 1.15f, global: true));
+            // Immediate roar shockwave on ground-level player if very close.
+            Transform p = Player;
+            if (p != null)
+            {
+                Vector3 d = p.position - transform.position;
+                if (Mathf.Abs(d.y) <= 2.5f && d.sqrMagnitude <= data.shockRadius * data.shockRadius &&
+                    p.TryGetComponent(out IDamageable target) && target.CanTakeDamage)
+                    target.TakeDamage(new DamageInfo(data.shockDamage * 0.6f, DamageType.Melee, p.position + Vector3.up, d.normalized, gameObject));
+            }
+            AnyEnraged?.Invoke(this);
+        }
+
+        private void AddStaggerBuildup(float amount)
+        {
+            if (amount <= 0f || Machine.IsIn(Stagger)) return;
             // Leaky bucket: eye damage drains at threshold/window per second, so any burst of
             // `staggerDamage` within roughly `staggerWindow` seconds counts, wherever it starts.
             float drain = (Time.time - _eyeLastTime) * data.staggerDamage / data.staggerWindow;
-            _eyeDamage = Mathf.Max(0f, _eyeDamage - drain) + info.Amount;
+            _eyeDamage = Mathf.Max(0f, _eyeDamage - drain) + amount;
             _eyeLastTime = Time.time;
             if (_eyeDamage >= data.staggerDamage && Time.time >= _nextStaggerAllowed)
             {

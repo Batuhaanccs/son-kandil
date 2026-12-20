@@ -21,10 +21,10 @@ The wall guns use dedicated Input System actions in `InputReader`. The other bin
 | Left Shift / Space / C or Left Ctrl | Sprint / jump / crouch |
 | F | Dash and knock enemies aside |
 | Left click or Enter / R | Fire / reload |
-| Hold right click | Use the Şeşhane rifle scope |
+| Hold right click | Weapon alternate fire: **Şeşhane** 3× scope, **Kubur** rapid hammer-fan, **Alaybozan** double-barrel shock blast |
 | 1–3 / wheel up or down | Select a weapon slot / cycle forward or back |
 | E | Interact with the object in focus. Hold for a circular progress prompt. Use on a traveler to ask them to follow. |
-| E at a dark wall torch | Hold to relight a torch the gale blew out |
+| E at a dark wall torch | Hold to relight a torch the gale blew out (repels nearby enemies, awards +5 gold and stokes Kandil Har) |
 | Q or right stick press | Order a shot. The gunners choose a clear target and lead moving groups. |
 | T or D-pad up | Toggle automatic fire. The crew waits for three enemies together or a giant. |
 | Hold Tab or gamepad Select | Track the southern approach. Move the reticle with the mouse or right stick and press Q or right stick to fire at that point. The battle continues. |
@@ -45,7 +45,13 @@ After three standard upgrades, the gunsmith offers **Nakış** for gold. Each en
 
 ## Giants on the road
 
-Shoot a thrown rock before it lands to break it in midair. A wall between the muzzle and the rock blocks the shot. Repeated eye hits stagger the giant. In *Sonsuz*, two giants approach on nights 8, 11 and every third night thereafter. They arrive at different times and attack opposite sides of the gate. Each has a separate health bar.
+Shoot a thrown rock before it lands to break it in midair, staggering Tepegöz and earning bonus gold and Kandil Har. A brass HUD reticle tracks airborne boulders alongside an incoming whistle. Repeated eye hits drop the giant to its knees. At 50% health, Tepegöz enters an enraged phase with a glowing eye, faster stride and throws, a shockwave roar and a reinforcement surge. Allied guards also engage Tepegöz from the courtyard. In *Sonsuz*, two giants approach on nights 8, 11 and every third night thereafter. They arrive at different times and attack opposite sides of the gate, each with its own health bar.
+
+## Swarm archetypes and Kandil Har
+
+Across the five nights and *Sonsuz*, the horde escalates across four 2D Karakoncolos archetypes: the standard **Karakoncolos**, the fast frost-furred **Yel-Karakoncolos**, the heavy stone-plated **Kaya-Karakoncolos** (high health, gate damage and shove resistance) and the volatile **Köz-Karakoncolos** (explodes on death, damaging neighboring enemies and triggering nearby powder barrels).
+
+Consecutive kills, critical hits, midair rock intercepts and relighting Karayel torches build **Kandil Har** momentum, widening the courtyard kandil's light radius and speeding up weapon reloads while the flame stays lit. During wall gun volleys, an impact beacon ring marks the shell's landing zone and detonates powder barrels within the blast.
 
 ## Five nights on watch
 
@@ -63,7 +69,7 @@ Each night comes under an omen that changes its weather, lighting and what every
 | 1 | Durgun Ay | Full moon, clear sight. |
 | 2 | Sis | Fog banks; sight range ×0.55 for guards, travelers and hunters. Follow the lanterns. |
 | 3 | Karayel | Gusts blow out wall torches (hold E to relight); gunshots carry less (hearing ×0.6). |
-| 4 | Kanlı Ay | The moon turns red, then an eclipse plunges the steppe into darkness as the second swarm arrives. |
+| 4 | Kanlı Ay | The moon turns red, then an eclipse plunges the steppe into darkness as the second swarm arrives and grows emboldened (+25% speed and damage). |
 | 5 | Kara Fırtına | Rain and lightning; each strike lights the whole steppe for a moment, thunder follows. |
 
 ## 3D rubric

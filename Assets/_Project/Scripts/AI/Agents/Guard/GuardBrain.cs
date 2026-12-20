@@ -1,5 +1,6 @@
 using SonKandil.AI.Agents.AlKarisi;
 using SonKandil.AI.Agents.Gulyabani;
+using SonKandil.AI.Agents.Tepegoz;
 using SonKandil.AI.Core;
 using SonKandil.AI.Horde;
 using SonKandil.Combat;
@@ -62,6 +63,7 @@ namespace SonKandil.AI.Agents.Guard
         public GuardRetreatState Retreat { get; private set; }
 
         private Health _targetHealth;
+        private float _targetAimHeight = 1f;
         private float _nextScan;
         private bool _dying;
         private float _lastDanger = float.NegativeInfinity;
@@ -163,23 +165,25 @@ namespace SonKandil.AI.Agents.Guard
             foreach (IEliteAgent e in EliteRegistry.All)
             {
                 if (e.Health == null || !e.Health.IsAlive || e.StateName == "Away") continue;
-                if (e is GulyabaniBrain || e is AlKarisiBrain) Consider(e.transform, e.Health, ref best);
+                if (e is TepegozBrain) Consider(e.transform, e.Health, ref best, 3.2f);
+                else if (e is GulyabaniBrain || e is AlKarisiBrain) Consider(e.transform, e.Health, ref best, 1.2f);
             }
         }
 
-        private void Consider(Transform t, Health h, ref float best)
+        private void Consider(Transform t, Health h, ref float best, float aimHeight = 1f)
         {
             float d2 = (t.position - transform.position).sqrMagnitude;
-            if (d2 >= best || !CanSee(t)) return;
+            if (d2 >= best || !CanSee(t, aimHeight)) return;
             best = d2;
             Target = t;
             _targetHealth = h;
+            _targetAimHeight = aimHeight;
         }
 
-        private bool CanSee(Transform t)
+        private bool CanSee(Transform t, float aimHeight = 1f)
         {
             Vector3 from = EyePosition;
-            Vector3 to = t.position + Vector3.up * 1f;
+            Vector3 to = t.position + Vector3.up * aimHeight;
             Vector3 d = to - from;
             return !Physics.Raycast(from, d.normalized, d.magnitude - 0.3f, occluders, QueryTriggerInteraction.Ignore);
         }
@@ -191,7 +195,7 @@ namespace SonKandil.AI.Agents.Guard
         {
             if (Target == null || data.weapon == null) return;
             Vector3 from = EyePosition;
-            Vector3 dir = (Target.position + Vector3.up * 1f - from).normalized;
+            Vector3 dir = (Target.position + Vector3.up * _targetAimHeight - from).normalized;
             dir = Quaternion.Euler(Random.Range(-data.aimError, data.aimError), Random.Range(-data.aimError, data.aimError), 0f) * dir;
             ShotResult shot = HitscanResolver.Fire(from, dir, data.weapon, gameObject);
             Roster.ShowTracer(data.weapon, from, shot.EndPoint);

@@ -50411,6 +50411,8 @@ MonoBehaviour:
   trail: {fileID: 113397714}
   title: {fileID: 699903939}
   bossName: "Tepeg\xF6z"
+  enragedSuffix: " \xB7 \xD6FKEL\u0130"
+  enragedFillColor: {r: 0.92156863, g: 0.22745098, b: 0.14901961, a: 1}
   trailSpeed: 0.35
   fadeSeconds: 0.6
   splitGap: 24
@@ -155660,6 +155662,7 @@ GameObject:
   - component: {fileID: 1034787246}
   - component: {fileID: 1034787247}
   - component: {fileID: 1034787248}
+  - component: {fileID: 1034787249}
   m_Layer: 5
   m_Name: HUD
   m_TagString: Untagged
@@ -155939,6 +155942,24 @@ MonoBehaviour:
   warmFillColor: {r: 0.93333334, g: 0.63529414, b: 0.26666668, a: 1}
   blazeFillColor: {r: 1, g: 0.42352942, b: 0.1882353, a: 1}
   labelColor: {r: 1, g: 0.8784314, b: 0.61960787, a: 1}
+--- !u!114 &1034787249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1034787236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 560f21e06258f5a4abde524e8370ddec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.RockReticleView
+  worldCamera: {fileID: 1876339464}
+  fontAsset: {fileID: 11400000, guid: c75481580f2965846ba7f88c63447f8b, type: 2}
+  brassColor: {r: 1, g: 0.7764706, b: 0.36078432, a: 1}
+  urgentColor: {r: 1, g: 0.4, b: 0.24313726, a: 1}
+  labelBackColor: {r: 0.08, g: 0.04, b: 0.02, a: 0.86}
+  promptText: KAYAYI VUR
 --- !u!1001 &1035094502
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -156136,6 +156157,8 @@ MonoBehaviour:
   criticalGain: 0.05
   torchRelightGain: 0.24
   torchRelightGold: 5
+  rockInterceptGain: 0.3
+  rockInterceptGold: 15
   holdSeconds: 4.5
   decayPerSecond: 0.14
 --- !u!1001 &1036714852

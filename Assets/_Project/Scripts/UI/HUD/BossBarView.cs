@@ -19,6 +19,8 @@ namespace SonKandil.UI
         [SerializeField] private Image trail;
         [SerializeField] private TMP_Text title;
         [SerializeField] private string bossName = "TEPEGÖZ";
+        [SerializeField] private string enragedSuffix = " · ÖFKELİ";
+        [SerializeField] private Color enragedFillColor = new Color32(235, 58, 38, 255);
         [SerializeField, Min(0.1f)] private float trailSpeed = 0.35f;
         [SerializeField, Min(0.1f)] private float fadeSeconds = 0.6f;
 
@@ -30,20 +32,33 @@ namespace SonKandil.UI
             public Image Fill, Trail;
             public TMP_Text Title;
             public Health Target;
+            public TepegozBrain Giant;
+            public Color BaseFillColor;
+            public bool WasEnraged;
 
             public bool Alive => Target != null && Target.isActiveAndEnabled && Target.IsAlive;
 
             public void Bind(Health target)
             {
                 Target = target;
+                Giant = target != null ? target.GetComponent<TepegozBrain>() : null;
+                WasEnraged = false;
+                if (Fill != null) Fill.color = BaseFillColor;
                 Fill.fillAmount = Trail.fillAmount = target.Normalized;
             }
 
-            public void Refresh(float step)
+            public void Refresh(float step, Color enragedColor, string baseTitle, string suffix)
             {
                 float fraction = Alive ? Target.Normalized : 0;
                 Fill.fillAmount = fraction;
                 Trail.fillAmount = Mathf.Max(fraction, Mathf.MoveTowards(Trail.fillAmount, fraction, step));
+                bool enraged = Alive && Giant != null && Giant.IsEnraged;
+                if (enraged != WasEnraged)
+                {
+                    WasEnraged = enraged;
+                    if (Fill != null) Fill.color = enraged ? enragedColor : BaseFillColor;
+                    if (Title != null) Title.text = enraged ? baseTitle + suffix : baseTitle;
+                }
             }
         }
 
@@ -55,7 +70,7 @@ namespace SonKandil.UI
         private void Awake()
         {
             group.alpha = 0;
-            _first = new Bar { Root = (RectTransform)transform, Fill = fill, Trail = trail, Title = title };
+            _first = new Bar { Root = (RectTransform)transform, Fill = fill, Trail = trail, Title = title, BaseFillColor = fill != null ? fill.color : Color.white };
             _center = _first.Root.anchoredPosition;
             title.text = bossName;
         }
@@ -86,7 +101,7 @@ namespace SonKandil.UI
             root.anchorMin = Vector2.zero;
             root.anchorMax = Vector2.one;
             root.sizeDelta = Vector2.zero;
-            var bar = new Bar { Root = root };
+            var bar = new Bar { Root = root, BaseFillColor = fill != null ? fill.color : Color.white };
             for (int i = 0; i < root.GetSiblingIndex(); ++i)
             {
                 Transform original = transform.GetChild(i);
@@ -133,8 +148,9 @@ namespace SonKandil.UI
             }
             SetSplit(_second is { Alive: true });
             float step = Time.deltaTime * trailSpeed;
-            _first.Refresh(step);
-            if (_split) _second.Refresh(step);
+            string firstTitle = _split ? $"{bossName} I" : bossName;
+            _first.Refresh(step, enragedFillColor, firstTitle, enragedSuffix);
+            if (_split) _second.Refresh(step, enragedFillColor, $"{bossName} II", enragedSuffix);
         }
 
         private void LateUpdate()

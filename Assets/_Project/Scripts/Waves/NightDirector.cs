@@ -76,6 +76,7 @@ namespace SonKandil.Waves
         {
             stateChannel.Raised += OnStateChanged;
             horde.AgentKilled += OnAgentKilled;
+            TepegozBrain.AnyEnraged += OnGiantEnraged;
             if (skipToDawn != null) skipToDawn.Raised += OnSkipToDawn;
         }
 
@@ -83,7 +84,22 @@ namespace SonKandil.Waves
         {
             stateChannel.Raised -= OnStateChanged;
             horde.AgentKilled -= OnAgentKilled;
+            TepegozBrain.AnyEnraged -= OnGiantEnraged;
             if (skipToDawn != null) skipToDawn.Raised -= OnSkipToDawn;
+        }
+
+        private void OnGiantEnraged(TepegozBrain giant)
+        {
+            if (!_running || _night == null || _night.groups == null || _night.groups.Length == 0 || giant == null) return;
+            int count = giant.Data != null ? giant.Data.enrageReinforcements : 0;
+            if (count <= 0) return;
+            // Call a swift reinforcement burst from the night's active archetype groups.
+            for (int i = 0; i < count; i++)
+            {
+                NightData.SpawnGroup group = _night.groups[i % _night.groups.Length];
+                SpawnOne(group);
+            }
+            PublishProgress();
         }
 
         private void OnSkipToDawn()
