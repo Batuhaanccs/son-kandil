@@ -24,6 +24,7 @@ Bindings come from [SonKandilControls.inputactions](Assets/_Project/Settings/Inp
 | Hold right click | Use the Şeşhane rifle scope |
 | 1–3 / wheel up or down | Select a weapon slot / cycle forward or back |
 | E | Interact with the object in focus. Hold for a circular progress prompt. Use on a traveler to ask them to follow. |
+| E at a dark wall torch | Hold to relight a torch the gale blew out |
 | G | Throw a carried powder barrel |
 | E at a rope | Grab the rope. W climbs, S slides, Left Shift speeds up movement, E or Space lets go. |
 | E at the kandil | W/S adjusts the wick during preparation. Strike three times with left click. E releases the lamp. |
@@ -38,6 +39,17 @@ Bindings come from [SonKandilControls.inputactions](Assets/_Project/Settings/Inp
 3. **Light the kandil** — Choose the wick setting, then strike flint against steel. The third spark lights the lamp and starts the night.
 4. **Defend** — Watch the road for lanterns. Open the small wicket for travelers waiting outside and escort them to shelter. If Al Karısı snuffs the lamp, repeat the three strikes at the current setting.
 5. **Dawn** — Collect gold, choose a blessing and visit the stalls of rescued vendors. Tepegöz joins the siege on night five. Survive to the fifth dawn to win *Sefer*. Death or destruction of the main gate ends the run. Restart or return to the menu from the result screen.
+6. **Epilogue** — After the fifth dawn the camera visits every named traveler's stall: open if you brought them in, covered if the steppe kept them. The ending (*Sessiz avlu*, *Eksik sofra* or *Dolu çarşı*) depends on how many you saved.
+
+Each night comes under an omen that changes its weather, lighting and what every creature can see or hear:
+
+| Night | Omen | Effect |
+|---|---|---|
+| 1 | Durgun Ay | Full moon, clear sight. |
+| 2 | Sis | Fog banks; sight range ×0.55 for guards, travelers and hunters. Follow the lanterns. |
+| 3 | Karayel | Gusts blow out wall torches (hold E to relight); gunshots carry less (hearing ×0.6). |
+| 4 | Kanlı Ay | The moon turns red, then an eclipse plunges the steppe into darkness as the second swarm arrives. |
+| 5 | Kara Fırtına | Rain and lightning; each strike lights the whole steppe for a moment, thunder follows. |
 
 ## 3D rubric
 
@@ -45,14 +57,14 @@ Points are the rubric weights, out of 100. Script names refer to [Assets/_Projec
 
 | Criterion | Points | What the game does | Main scripts |
 |---|---:|---|---|
-| NPC and enemy behavior | 25 | NavMesh hunters patrol, investigate sounds, chase and attack. Guards hold posts, engage, retreat and repair. Travelers can follow, flee, cower or seek shelter. Perception combines a sight cone, line-of-sight raycasts and hearing. Movement speed drives walk animation. Karakoncolos use a shared flow field. | `GulyabaniBrain`, `GuardBrain`, `TravelerBrain`, `VisionSensor`, `HearingSensor`, `NavAgentMotor`, `HordeManager` |
+| NPC and enemy behavior | 25 | NavMesh hunters patrol, investigate sounds, chase and attack. Guards hold posts, engage, retreat and repair. Travelers can follow, flee, cower or seek shelter. Perception combines a sight cone, line-of-sight raycasts and hearing; each night's omen scales sight and hearing range. Movement speed drives walk animation. Karakoncolos use a shared flow field. | `GulyabaniBrain`, `GuardBrain`, `TravelerBrain`, `VisionSensor`, `HearingSensor`, `OmenEventChannel`, `NavAgentMotor`, `HordeManager` |
 | Player control and camera | 15 | Input System drives a CharacterController with acceleration, buffered jumps and slope handling. The Cinemachine viewpoint sits inside the collision capsule. Landing and recoil move the camera. | `InputReader`, `PlayerMotor`, `PlayerLook`, `PlayerCameraEffects` |
-| Core loop and game state | 10 | A central state machine controls menu, preparation, night, dawn and results. Pause freezes play. Restart begins a fresh run. | `GameStateManager`, `NightDirector`, `GameFlowMenus` |
-| Level and environment | 10 | One ProBuilder level connects the bazaar, courtyard, ramparts and outer approaches. Lanterns mark the stable and graves. A wave of light spreads from the kandil. Baked NavMesh links connect ground and walls. | `DayNightLighting`, `IgnitionWave`, `NavAgentMotor` |
-| 3D physics and interaction | 8 | Layer-filtered raycasts select targets. Players operate the wicket and throw Rigidbody barrels that can trigger chain explosions. Collider ownership prevents duplicate blast damage. | `PlayerInteractor`, `WicketGate`, `PlayerCarry`, `ExplosiveBarrel`, `Hitbox` |
+| Core loop and game state | 10 | A central state machine controls menu, preparation, night, dawn and results. Pause freezes play. Restart begins a fresh run. The run closes with an epilogue chosen by the travelers rescued. | `GameStateManager`, `NightDirector`, `GameFlowMenus`, `EpilogueCinematic`, `EndingData` |
+| Level and environment | 10 | One ProBuilder level connects the bazaar, courtyard, ramparts and outer approaches. Lanterns mark the stable and graves. A wave of light spreads from the kandil. Five night omens (fog, gale, blood-moon eclipse, storm with lightning) change the lighting and weather. Baked NavMesh links connect ground and walls. | `DayNightLighting`, `IgnitionWave`, `NightOmen`, `OmenDirector`, `LightningFlash`, `OmenSceneSet` |
+| 3D physics and interaction | 8 | Layer-filtered raycasts select targets. Players operate the wicket, relight wall torches the wind blows out and throw Rigidbody barrels that can trigger chain explosions. Collider ownership prevents duplicate blast damage. | `PlayerInteractor`, `WicketGate`, `WallTorch`, `PlayerCarry`, `ExplosiveBarrel`, `Hitbox` |
 | UI and HUD | 7 | Events update health, ammunition and gold. World-space health bars identify wounded NPCs. Focus prompts show how to climb and light the wick. | `HealthBarView`, `AmmoDisplay`, `GoldDisplay`, `WorldHealthBar`, `FocusPanel` |
 | Animation and visual feedback | 8 | Rigged first-person arms use a speed-driven idle/walk/run Animator blend tree and action clips for weapons, climbing and flint strikes. Hit sparks, muzzle flashes and bloom accent impacts and firelight. | `ViewmodelArms`, `ArmsRitual`, `HitEmbers`, `MuzzleFlash` |
-| Audio | 5 | Music changes with the watch and boss encounter. Spatial sound locates creatures and crackling fires. Menu sliders control mixer levels. | `AudioService`, `StateAudioLoops`, `HordeAudio`, `KandilAudio`, `VolumeSlider` |
+| Audio | 5 | Music changes with the watch and boss encounter. Spatial sound locates creatures and crackling fires. Each omen brings its own weather bed, gusts, thunder and torch sounds. Menu sliders control mixer levels. | `AudioService`, `StateAudioLoops`, `HordeAudio`, `KandilAudio`, `VolumeSlider` |
 | Code architecture | 7 | Components share data through ScriptableObjects and communicate through typed events and interfaces. | `WeaponData`, `RunData`, `GameStateEventChannel`, `IInteractable` |
 | Build, stability and performance | 5 | Windows build completed. Spawn checks relocate unreachable horde positions. A 300-creature Editor test measured 11.45 ms median and 13.28 ms p95 main-thread time at 1280×720; a regular night with travelers (36 creatures, 900 frames, ProfilerRecorder) averaged 10.25 ms (13.44 ms p95, 16.99 ms p99). | `FlowFieldManager`, `HordeManager`, `PrefabPool` |
 
@@ -93,6 +105,8 @@ All three fonts use the [SIL Open Font License 1.1](https://openfontlicense.org/
 | [Horror Sound Effects Library](https://opengameart.org/content/horror-sound-effects-library) | Little Robot Sound Factory (www.littlerobotsoundfactory.com) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Seven monster clips trimmed and faded for Gulyabani. |
 | [Phantom Scream](https://opengameart.org/content/phantom-scream) | VishwaJai | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | First 3.2 seconds faded out for Al Karısı. |
 | [Heated Lands](https://opengameart.org/content/heated-lands-rpg-orchestral-essentials-dungeon-music) | "Heated Lands" Composed by Jonathan Shaw (www.jshaw.co.uk) · InspectorJ | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Night music, file renamed. |
+| [Thunder, Very Close, Rain, 01](https://opengameart.org/content/thunder-very-close-rain-01) | "Thunder, Very Close, Rain, 01.wav" by InspectorJ (www.jshaw.co.uk) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Trimmed, filtered and layered into a close thunder clap. |
+| [Thunder / Lightning Ambience](https://opengameart.org/content/thunder-lightning-ambience-field-recording) | Gregor Quendel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Trimmed, filtered and layered into near and far thunder. |
 | [Colossal Boss Battle Theme](https://opengameart.org/content/colossal-boss-battle-theme) | Music by Matthew Pablo · [www.matthewpablo.com](https://www.matthewpablo.com/) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Tepegöz theme, file renamed. |
 
 > Rope sounds (Rope_Pull_01, Rope_Pull_02, Rope_Slide) contain material from "JC Sounds Pirate Pack Vol 1" by JC Sounds (https://opengameart.org/content/jc-sounds-pirate-pack-vol-1), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified: trimmed, filtered and layered.
@@ -123,5 +137,13 @@ These clips were trimmed, filtered, pitch-adjusted and layered for the hand acti
 - pyranostudios — [Air whoosh](https://opengameart.org/content/air-whoosh)
 - PagDev — [Fireplace Sound loop](https://opengameart.org/content/fireplace-sound-loop)
 - AntumDeluge — [Fire Crackling](https://opengameart.org/content/fire-crackling)
+- WuxiaScrub — [Rain long thunder](https://opengameart.org/content/rain-long-thunder)
+- Ylmir — [Rain (loopable)](https://opengameart.org/content/rain-loopable)
+- Kresiek The Furry — [Amb rain loop 2](https://opengameart.org/content/amb-rain-loop-2)
+- Tsorthan Grove — [Storm Arwen 2022](https://opengameart.org/content/storm-arwen-2022)
+- bart — [Heartbeat sounds](https://opengameart.org/content/heartbeat-sounds)
+- IgnasD — [Wind](https://opengameart.org/content/wind)
+- Ogrebane — [Dark Ambiences](https://opengameart.org/content/dark-ambiences)
+- qubodup — [Zippo click](https://opengameart.org/content/zippo-click-sound)
 - Wolfgang_ — [Crickets Ambient Noise](https://opengameart.org/content/crickets-ambient-noise-loopable)
 - SketchMan3 — [wind whoosh loop](https://opengameart.org/content/wind-whoosh-loop)
