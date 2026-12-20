@@ -1,16 +1,11 @@
-using SonKandil.Interaction;
+﻿using SonKandil.Interaction;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace SonKandil.UI
 {
-    /// <summary>
-    /// The interaction marker, pinned in the world on the thing under the crosshair: a small brass
-    /// diamond, the key (or a ring that fills while E is held), the action, and a line of detail.
-    /// Prompt text convention: first line = action, the rest = detail. It pops in, follows its
-    /// anchor smoothly, stays on screen at the edges and fades out.
-    /// </summary>
+    /// <summary>Projects only the target. The command stays on the fixed HUD strip.</summary>
     public sealed class InteractionPromptView : MonoBehaviour
     {
         [SerializeField] private InteractionPromptEventChannel promptChannel;
@@ -22,62 +17,82 @@ namespace SonKandil.UI
         [SerializeField] private CanvasGroup group;
         [SerializeField] private TMP_Text actionText;
         [SerializeField] private TMP_Text detailText;
-        [Tooltip("Key cap shown for a tap (hidden for hold actions).")]
+        [Tooltip("Key cap shared by tap and hold actions.")]
         [SerializeField] private GameObject keyCap;
         [Tooltip("Radial ring shown for hold actions; fills while E is held.")]
         [SerializeField] private Image holdRing;
         [SerializeField] private GameObject holdRingBack;
-        [Tooltip("The diamond: pulses gently while shown.")]
+        [Tooltip("World marker ornament.")]
         [SerializeField] private RectTransform diamond;
 
         [Header("Motion")]
         [SerializeField, Min(0f)] private float screenMargin = 60f;
         [SerializeField, Min(0.1f)] private float followSharpness = 18f;
-        [SerializeField, Min(0.1f)] private float fadeSpeed = 10f;
-        [SerializeField, Min(0.01f)] private float popDuration = 0.14f;
-        [SerializeField, Min(0f)] private float pulseScale = 0.08f;
-        [SerializeField, Min(0f)] private float pulseSpeed = 3f;
+        [SerializeField, Min(.001f)] private float openSeconds = .09f;
+        [SerializeField, Min(.001f)] private float closeSeconds = .12f;
+        [SerializeField] private CanvasGroup stripGroup;
+        [SerializeField] private FocusHudEventChannel focusChannel;
+
+        // Retain legacy scene data without applying the old looping animation.
+        [SerializeField, HideInInspector] private float fadeSpeed, popDuration, pulseScale, pulseSpeed;
 
         private InteractionPrompt _prompt = InteractionPrompt.Hidden;
-        private bool _placed;
-        private float _popT = 1f;
+        private bool _placed, _focused;
         private RectTransform _area;
 
         private void Awake()
         {
             _area = marker.parent as RectTransform;
-            group.alpha = 0f;
+            group.interactable = group.blocksRaycasts = false;
+            if (stripGroup != null) stripGroup.interactable = stripGroup.blocksRaycasts = false;
         }
 
         private void OnEnable()
         {
             promptChannel.Raised += OnPrompt;
-            OnPrompt(InteractionPrompt.Hidden);
+            if (focusChannel != null) focusChannel.Raised += OnFocus;
+            _focused = false;
+            _prompt = InteractionPrompt.Hidden;
+            SetAlpha(0);
         }
 
-        private void OnDisable() => promptChannel.Raised -= OnPrompt;
+        private void OnDisable()
+        {
+            promptChannel.Raised -= OnPrompt;
+            if (focusChannel != null) focusChannel.Raised -= OnFocus;
+            SetAlpha(0);
+        }
+
+        private void OnFocus(FocusHudState state)
+        {
+            _focused = state.Visible;
+            if (_focused) SetAlpha(0);
+        }
+
+        private void SetAlpha(float alpha)
+        {
+            group.alpha = alpha;
+            if (stripGroup != null) stripGroup.alpha = alpha;
+            if (alpha <= 0) _placed = false;
+        }
 
         private void OnPrompt(InteractionPrompt p)
         {
-            bool newContent = p.Visible && (!_prompt.Visible || p.Text != _prompt.Text || (p.Anchor - _prompt.Anchor).sqrMagnitude > 0.01f);
-            bool newTarget = p.Visible && (!_prompt.Visible || (p.Anchor - _prompt.Anchor).sqrMagnitude > 0.25f);
+            bool changed = !_prompt.Visible || p.Text != _prompt.Text;
             _prompt = p;
             if (!p.Visible) return;
-
-            if (newContent)
+            if (changed)
             {
+                _placed = false;
                 int split = p.Text.IndexOf('\n');
-                actionText.text = split < 0 ? p.Text : p.Text.Substring(0, split);
-                detailText.text = split < 0 ? string.Empty : p.Text.Substring(split + 1);
-                detailText.gameObject.SetActive(split >= 0);
+                string action = split < 0 ? p.Text : p.Text.Substring(0, split);
+                bool prepare = action == "Kandili yak";
+                actionText.text = prepare ? "Kandili kavra" : action;
+                detailText.text = prepare ? "Fitili seçip ateşle." :
+                    split < 0 ? string.Empty : p.Text.Substring(split + 1);
+                detailText.gameObject.SetActive(prepare || split >= 0);
             }
-            if (newTarget)
-            {
-                _popT = 0f;
-                if (group.alpha < 0.05f) _placed = false; // appear right where it belongs, no slide in
-            }
-
-            keyCap.SetActive(!p.IsHold);
+            keyCap.SetActive(true);
             holdRingBack.SetActive(p.IsHold);
             holdRing.gameObject.SetActive(p.IsHold);
             holdRing.fillAmount = p.HoldProgress;
@@ -85,36 +100,27 @@ namespace SonKandil.UI
 
         private void LateUpdate()
         {
+            if (_focused || (!_prompt.Visible && group.alpha == 0)) return;
             float dt = Time.unscaledDeltaTime;
-            bool show = _prompt.Visible && viewCamera != null;
-            Vector2 local = marker.anchoredPosition;
-            if (show)
+            if (_prompt.Visible && viewCamera != null)
             {
                 Vector3 screen = viewCamera.WorldToScreenPoint(_prompt.Anchor);
-                if (screen.z <= 0f) show = false;
-                else
+                if (screen.z <= 0)
                 {
-                    screen.x = Mathf.Clamp(screen.x, screenMargin, Screen.width - screenMargin);
-                    screen.y = Mathf.Clamp(screen.y, screenMargin, Screen.height - screenMargin);
-                    Camera uiCam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-                    RectTransformUtility.ScreenPointToLocalPointInRectangle(_area, screen, uiCam, out Vector2 target);
-                    local = _placed ? Vector2.Lerp(local, target, 1f - Mathf.Exp(-followSharpness * dt)) : target;
-                    _placed = true;
+                    SetAlpha(0);
+                    return;
                 }
+                screen.x = Mathf.Clamp(screen.x, screenMargin, Screen.width - screenMargin);
+                screen.y = Mathf.Clamp(screen.y, screenMargin, Screen.height - screenMargin);
+                Camera uiCam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(_area, screen, uiCam, out Vector2 target);
+                marker.anchoredPosition = _placed ? Vector2.Lerp(marker.anchoredPosition, target,
+                    1f - Mathf.Exp(-followSharpness * dt)) : target;
+                _placed = true;
+                if (group.alpha < 1) SetAlpha(Mathf.MoveTowards(group.alpha, 1, dt / openSeconds));
             }
-            marker.anchoredPosition = local;
-
-            group.alpha = Mathf.MoveTowards(group.alpha, show ? 1f : 0f, fadeSpeed * dt);
-            if (group.alpha <= 0f) _placed = false;
-
-            _popT = Mathf.Min(1f, _popT + dt / popDuration);
-            float pop = 1f + 0.25f * Mathf.Sin(_popT * Mathf.PI) * (1f - _popT);
-            marker.localScale = Vector3.one * Mathf.Lerp(0.85f, 1f, _popT) * pop;
-            if (diamond != null)
-            {
-                float pulse = 1f + pulseScale * Mathf.Sin(Time.unscaledTime * pulseSpeed * Mathf.PI * 2f);
-                diamond.localScale = Vector3.one * pulse;
-            }
+            else SetAlpha(Mathf.MoveTowards(group.alpha, 0, dt / closeSeconds));
         }
     }
 }
+

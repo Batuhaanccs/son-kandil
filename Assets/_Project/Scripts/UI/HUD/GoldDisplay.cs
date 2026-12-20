@@ -35,7 +35,9 @@ namespace SonKandil.UI
             int delta = gold - _previous;
             _previous = gold;
             label.text = string.Format(format, gold);
-            if (delta == 0 || deltaGroup == null || !isActiveAndEnabled) return;
+            // A new run resets the purse to its starting amount: that is not a purchase.
+            bool reset = delta < 0 && gold == wallet.startingGold;
+            if (delta == 0 || reset || deltaGroup == null || deltaText == null || !isActiveAndEnabled) return;
             deltaText.color = delta > 0 ? gainColor : spendColor;
             deltaText.text = delta.ToString("+0;-0;0");
             _remaining = holdSeconds + fadeSeconds;

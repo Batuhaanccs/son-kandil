@@ -81,6 +81,8 @@ namespace SonKandil.UI
         private void OnState(GameStateChange change)
         {
             StopCard();
+            // An open shop closes itself on the same state change, possibly after this handler ran.
+            if (change.Current == GameState.Night) _overlay = false;
             int i = change.NightIndex;
             if (change.Current != GameState.Night || change.Paused || change.Endless ||
                 change.Previous == change.Current || _overlay || CutsceneState.IsPlaying(cutsceneChannel) ||

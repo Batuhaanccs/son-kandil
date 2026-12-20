@@ -1,4 +1,4 @@
-using SonKandil.Interaction;
+﻿using SonKandil.Interaction;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,66 +23,104 @@ namespace SonKandil.UI
         [SerializeField] private GameObject flameLabel;
         [Tooltip("Row holding flames and marks; hidden when both are empty.")]
         [SerializeField] private GameObject row;
-        [SerializeField] private Color flameOn = new Color(1f, 0.72f, 0.3f);
-        [SerializeField] private Color flameOff = new Color(0.35f, 0.25f, 0.18f, 0.8f);
-        [SerializeField] private Color markOn = new Color(1f, 0.85f, 0.5f);
-        [SerializeField] private Color markOff = new Color(0.3f, 0.24f, 0.2f, 0.8f);
-        [SerializeField, Min(0.1f)] private float fadeSpeed = 8f;
-        [SerializeField, Min(0.01f)] private float popDuration = 0.18f;
+        [SerializeField] private Color flameOn = new Color32(255,196,101,255);
+        [SerializeField] private Color flameOff = new Color32(153,112,68,255);
+        [SerializeField] private Color markOn = new Color32(255,196,101,255);
+        [SerializeField] private Color markOff = new Color32(153,112,68,255);
+        [SerializeField, Min(.1f)] private float fadeSpeed = 1f / .15f;
+        [SerializeField, Min(.01f)] private float popDuration = .12f;
+        [SerializeField, Min(1)] private float peakScale = 1.15f;
+        [SerializeField] private RectTransform notch;
+        [SerializeField] private float ritualHeight = 246, ropeHeight = 174;
+        [SerializeField] private float ritualControlsY = 177, ropeControlsY = 108;
 
-        private FocusHudState _state = FocusHudState.Hidden;
-        private float _flamePop = 1f, _markPop = 1f;
-        private int _popFlame = -1, _popMark = -1;
-
-        private void Awake() => group.alpha = 0f;
+        private FocusHudState _state;
+        private float _elapsed;
+        private RectTransform _pulse;
 
         private void OnEnable()
         {
+            group.alpha = 0;
+            group.interactable = group.blocksRaycasts = false;
             channel.Raised += OnState;
             OnState(FocusHudState.Hidden);
         }
 
-        private void OnDisable() => channel.Raised -= OnState;
+        private void OnDisable()
+        {
+            channel.Raised -= OnState;
+            OnState(FocusHudState.Hidden);
+        }
 
         private void OnState(FocusHudState s)
         {
-            if (s.Visible && _state.Visible)
-            {
-                if (s.Level != _state.Level) { _popFlame = s.Level; _flamePop = 0f; }
-                if (s.StepsDone > _state.StepsDone) { _popMark = s.StepsDone - 1; _markPop = 0f; }
-            }
+            var previous = _state;
             _state = s;
-            if (!s.Visible) return;
+            if (_pulse != null) _pulse.localScale = Vector3.one;
+            _pulse = null;
+            bool ritual = s.LevelCount > 0 || s.Steps > 0;
+            row.SetActive(s.Visible && ritual);
+            if (!s.Visible)
+            {
+                group.alpha = 0;
+                return;
+            }
 
             titleText.text = s.Title;
             detailText.text = s.Detail;
             detailText.gameObject.SetActive(!string.IsNullOrEmpty(s.Detail));
-            controlsText.text = s.Controls;
-            if (flameLabel != null) flameLabel.SetActive(s.LevelCount > 0);
-            if (row != null) row.SetActive(s.LevelCount > 0 || s.Steps > 0);
+            // Keep the source command order and omit the wick when adjustment is unavailable.
+            string controls = s.Controls;
+            if (ritual && controls != controlsText.text && controls != null)
+            {
+                if (controls == previous.Controls && previous.Visible) controls = controlsText.text;
+                else controls = controls.Replace("    [", " · ").Replace("[", "").Replace("]", "");
+            }
+            controlsText.text = controls;
+            if (notch != null)
+            {
+                ((RectTransform)group.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                    ritual ? ritualHeight : ropeHeight);
+                var position = controlsText.rectTransform.anchoredPosition;
+                position.y = ritual ? -ritualControlsY : -ropeControlsY;
+                controlsText.rectTransform.anchoredPosition = position;
+                notch.gameObject.SetActive(s.Level >= 0 && s.Level < s.LevelCount && s.Level < flames.Length);
+                if (notch.gameObject.activeSelf)
+                    notch.anchoredPosition = new Vector2(flames[s.Level].rectTransform.anchoredPosition.x -
+                        notch.rect.width * .5f, notch.anchoredPosition.y);
+            }
+            flameLabel.SetActive(s.LevelCount > 0);
             for (int i = 0; i < flames.Length; i++)
             {
                 flames[i].gameObject.SetActive(i < s.LevelCount);
-                flames[i].color = i <= s.Level ? flameOn : flameOff;
+                flames[i].color = i == s.Level ? flameOn : flameOff;
             }
             for (int i = 0; i < marks.Length; i++)
             {
                 marks[i].gameObject.SetActive(i < s.Steps);
                 marks[i].color = i < s.StepsDone ? markOn : markOff;
+                if (previous.Visible && i < s.Steps && i == s.StepsDone - 1 && s.StepsDone > previous.StepsDone)
+                {
+                    _pulse = marks[i].rectTransform;
+                    _elapsed = 0;
+                }
             }
         }
 
         private void LateUpdate()
         {
+            if (!_state.Visible) return;
             float dt = Time.unscaledDeltaTime;
-            group.alpha = Mathf.MoveTowards(group.alpha, _state.Visible ? 1f : 0f, fadeSpeed * dt);
-
-            _flamePop = Mathf.Min(1f, _flamePop + dt / popDuration);
-            _markPop = Mathf.Min(1f, _markPop + dt / popDuration);
-            for (int i = 0; i < flames.Length; i++)
-                flames[i].rectTransform.localScale = Vector3.one * (i == _popFlame ? 1f + 0.5f * Mathf.Sin(_flamePop * Mathf.PI) : i == _state.Level ? 1.12f : 1f);
-            for (int i = 0; i < marks.Length; i++)
-                marks[i].rectTransform.localScale = Vector3.one * (i == _popMark ? 1f + 0.6f * Mathf.Sin(_markPop * Mathf.PI) : 1f);
+            if (group.alpha < 1) group.alpha = Mathf.MoveTowards(group.alpha, 1, fadeSpeed * dt);
+            if (_pulse == null) return;
+            _elapsed += dt;
+            if (_elapsed >= popDuration)
+            {
+                _pulse.localScale = Vector3.one;
+                _pulse = null;
+            }
+            else _pulse.localScale = Vector3.one * (1 + (peakScale - 1) * Mathf.Sin(Mathf.PI * _elapsed / popDuration));
         }
     }
 }
+

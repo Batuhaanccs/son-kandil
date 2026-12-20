@@ -1,36 +1,78 @@
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SonKandil.UI
 {
-    /// <summary>Restore keyboard and gamepad focus when a panel opens or the selected card disappears.</summary>
     public sealed class FocusPanel : MonoBehaviour
     {
         [SerializeField] private Selectable first;
+        [SerializeField] private CanvasGroup group, fade;
+        [SerializeField] private RectTransform sheet;
+        [SerializeField] private float duration = .12f, slide;
+        private readonly List<Button> _buttons = new();
+        private Selectable _preferred;
         private bool _opening;
+        private float _elapsed;
+        private Vector2 _rest;
 
-        private void OnEnable() => _opening = true;
+        public void Prefer(Selectable target)
+        {
+            _preferred = target;
+            _opening = true;
+        }
+
+        private void OnEnable()
+        {
+            _opening = true;
+            if (!group) return;
+            group.interactable = group.blocksRaycasts = true;
+            group.alpha = 1;
+            _rest = sheet.anchoredPosition;
+            _elapsed = 0;
+            Animate();
+        }
+
+        private void OnDisable()
+        {
+            _preferred = null;
+            if (!group) return;
+            group.interactable = group.blocksRaycasts = false;
+            group.alpha = 0;
+            sheet.anchoredPosition = _rest;
+        }
+
+        private void Animate()
+        {
+            float t = duration > 0 ? Mathf.Clamp01(_elapsed / duration) : 1;
+            fade.alpha = t;
+            if (slide != 0) sheet.anchoredPosition = _rest + Vector2.right * (slide * (1 - t));
+        }
+
+        private static bool Ready(Selectable s) => s && s.IsInteractable() && s.IsActive();
 
         private void LateUpdate()
         {
+            if (group && _elapsed < duration)
+            {
+                _elapsed += Time.unscaledDeltaTime;
+                Animate();
+            }
             var events = EventSystem.current;
             if (events == null || events.alreadySelecting) return;
             var selected = events.currentSelectedGameObject;
-            if (!_opening && selected != null && selected.transform.IsChildOf(transform) &&
-                selected.TryGetComponent<Selectable>(out var active) && active.IsInteractable() && active.IsActive()) return;
+            if (!_opening && selected && selected.transform.IsChildOf(transform) &&
+                selected.TryGetComponent<Selectable>(out var active) && Ready(active)) return;
             _opening = false;
-            if (first != null && first.IsActive() && first.IsInteractable())
+            var next = Ready(_preferred) ? _preferred : first;
+            if (!Ready(next))
             {
-                events.SetSelectedGameObject(first.gameObject);
-                return;
+                GetComponentsInChildren(false, _buttons);
+                foreach (var button in _buttons)
+                    if (Ready(button)) { next = button; break; }
             }
-            foreach (var button in GetComponentsInChildren<Button>())
-            {
-                if (!button.IsInteractable()) continue;
-                events.SetSelectedGameObject(button.gameObject);
-                return;
-            }
+            if (Ready(next)) events.SetSelectedGameObject(next.gameObject);
         }
     }
 }
