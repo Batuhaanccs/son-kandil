@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Shop_Guard
   m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.HireGuardItem
   displayName: "Muhaf\u0131z tut"
-  description: "Kap\u0131da n\xF6bet tutar, bo\u015Fta kal\u0131nca onar\u0131r.
-    En \xE7ok 3."
+  description: "Kap\u0131da n\xF6bet tutar, bo\u015Fta kal\u0131nca onar\u0131r."
   price: 45
   maxPurchases: 0
   priceStep: 0

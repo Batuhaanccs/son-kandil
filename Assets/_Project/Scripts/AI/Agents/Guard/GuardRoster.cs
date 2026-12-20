@@ -31,6 +31,14 @@ namespace SonKandil.AI.Agents.Guard
         [Tooltip("Guards only repair the gate at night; by day repairs cost gold (the player's job).")]
         [SerializeField] private GameStateEventChannel stateChannel;
 
+        [Header("Endless reinforcements")]
+        [SerializeField] private Transform[] reservePosts = System.Array.Empty<Transform>();
+        [SerializeField, Min(1)] private int firstReinforcement = 6;
+        [SerializeField, Min(1)] private int reinforcementInterval = 10;
+        [SerializeField, Min(1)] private int platingInterval = 5;
+        [SerializeField, Range(0, .1f)] private float platingStep = .02f;
+        [SerializeField, Range(0, .5f)] private float maxPlating = .4f;
+
         private readonly List<GuardBrain> _guards = new();
         private readonly Dictionary<GuardBrain, Transform> _postOf = new();
 
@@ -39,8 +47,33 @@ namespace SonKandil.AI.Agents.Guard
         public Health GateHealth => gateHealth;
         public HordeManager Horde => horde;
         public int Count => _guards.Count;
-        public int Capacity => posts.Length;
-        public bool CanHire => _guards.Count < posts.Length && guardPrefab != null;
+        public int Capacity => posts.Length + _reserves;
+        public float GatePlating { get; private set; }
+        private int _reserves;
+
+        private void OnEnable()
+        {
+            if (stateChannel == null) return;
+            stateChannel.Raised += PrepareWatch;
+            if (stateChannel.HasValue) PrepareWatch(stateChannel.Last);
+        }
+
+        private void OnDisable()
+        {
+            if (stateChannel != null) stateChannel.Raised -= PrepareWatch;
+        }
+
+        private void PrepareWatch(GameStateChange change)
+        {
+            if (change.Current != GameState.Prep || change.Paused) return;
+            int night = change.Endless ? change.NightIndex + 1 : 0;
+            int elapsed = night - firstReinforcement;
+            _reserves = elapsed < 0 ? 0 : Mathf.Min(reservePosts.Length, 1 + elapsed / reinforcementInterval);
+            GatePlating = elapsed < 0 ? 0f : Mathf.Min(maxPlating, (1 + elapsed / platingInterval) * platingStep);
+            if (gateHealth != null) gateHealth.ArmorReduction = GatePlating;
+        }
+
+        public bool CanHire => _guards.Count < Capacity && guardPrefab != null;
         public IReadOnlyList<GuardBrain> Guards => _guards;
         /// <summary>Shop upgrade tier for all guards (current and future hires).</summary>
         public int UpgradeLevel { get; private set; }
@@ -80,6 +113,8 @@ namespace SonKandil.AI.Agents.Guard
         private Transform FreePost()
         {
             foreach (Transform p in posts) if (!_postOf.ContainsValue(p)) return p;
+            for (int i = 0; i < _reserves; i++)
+                if (!_postOf.ContainsValue(reservePosts[i])) return reservePosts[i];
             return posts[0];
         }
 

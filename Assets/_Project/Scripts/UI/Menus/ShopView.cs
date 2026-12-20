@@ -171,6 +171,13 @@ namespace SonKandil.UI
                 int bought = shop.Bought(i);
                 string tier = item.maxPurchases > 0 ? $"{bought}/{item.maxPurchases}" : "";
                 string description = item.description;
+                if (item is HireGuardItem && shop.Context.Guards != null)
+                {
+                    var roster = shop.Context.Guards;
+                    tier = $"{roster.Count}/{roster.Capacity}";
+                    if (roster.GatePlating > 0f)
+                        description = $"Boşta kapıyı onarır. Kapı zırhı %{roster.GatePlating * 100f:0}.";
+                }
                 if (item is WeaponUpgradeItem upgrade && upgrade.HasMastery)
                 {
                     int rank = bought - upgrade.maxPurchases;

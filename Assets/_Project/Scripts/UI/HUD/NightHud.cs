@@ -91,6 +91,12 @@ namespace SonKandil.UI
             bool boss = run.TemplateIndex(index, true) == count - 1;
             if (run.HasTwinGiants(index, true)) prepTitle.text += " · 2 Tepegöz";
             else if (boss) prepTitle.text += " · Tepegöz";
+            int columns = run.ColumnCount(index, true);
+            if (columns > 0)
+            {
+                endlessStats.text = $"Kuşatma · {columns} ek kol · Sürü ×{run.SwarmMultiplier(cycle):0.##} · Can ×{run.HealthMultiplier(cycle):0.##}";
+                return;
+            }
             endlessStats.text = $"Sürü ×{run.SwarmMultiplier(cycle):0.##} · Düşman canı ×{run.HealthMultiplier(cycle):0.##} · Rekor {GameStateManager.EndlessRecord}";
         }
 

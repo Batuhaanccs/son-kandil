@@ -51,7 +51,9 @@ Shoot a thrown rock before it lands to break it in midair, staggering Tepegöz a
 
 ## Swarm archetypes and Kandil Har
 
-Across the five nights and *Sonsuz*, the horde escalates across four 2D Karakoncolos archetypes: the standard **Karakoncolos**, the fast frost-furred **Yel-Karakoncolos**, the heavy stone-plated **Kaya-Karakoncolos** (high health, gate damage and shove resistance) and the volatile **Köz-Karakoncolos** (explodes on death, damaging neighboring enemies and triggering nearby powder barrels).
+The first night introduces **Karakoncolos**. **Külkurt** picks up speed when chasing a player on open ground. **Koçbaşı** ignores distractions and pounds the gate. Shoot **Köz Küpü** before it gets close. Its blast fades over 3.6 metres, threatens the gate most and can set off powder barrels.
+
+Up to three rescued powder hands walk the courtyard between watches. Dawn gifts include **Seken Kurşun** for ricochets and **Sıcak Fişek** for ammunition on kills. In *Sonsuz*, higher tiers unlock over time. Gate plating starts on night six and additional guard posts open on nights 6, 16 and 26. Every tenth night brings extra siege columns from rotating approaches, up to ten columns on night 100.
 
 Consecutive kills, critical hits, midair rock intercepts and relighting Karayel torches build **Kandil Har** momentum, widening the courtyard kandil's light radius and speeding up weapon reloads while the flame stays lit. At 100% Har, pressing **V** unleashes **Kandil Parlaması**, a golden flame shockwave from the courtyard kandil that relights all wind-snuffed wall torches, sears and pushes back the swarm, illuminates lurking elites through fog and rallies panicking travelers toward the gate.
 
