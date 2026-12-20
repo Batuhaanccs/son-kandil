@@ -4,6 +4,7 @@ using SonKandil.AI.Core;
 using SonKandil.AI.Horde;
 using SonKandil.Combat;
 using SonKandil.Core.Noise;
+using SonKandil.Core.Omens;
 using UnityEngine;
 
 namespace SonKandil.AI.Agents.Guard
@@ -21,6 +22,8 @@ namespace SonKandil.AI.Agents.Guard
     {
         [SerializeField] private GuardData data;
         [SerializeField] private NoiseEventChannel noise;
+        [Tooltip("The night's omen shortens how far the guard can pick out a target (fog, eclipse). Optional.")]
+        [SerializeField] private OmenEventChannel omenChannel;
         [SerializeField] private Animator animator;
         [SerializeField] private Transform eye;
         [SerializeField] private Collider bodyCollider;
@@ -146,7 +149,8 @@ namespace SonKandil.AI.Agents.Guard
         {
             Target = null;
             _targetHealth = null;
-            float best = data.engageRange * data.engageRange;
+            float range = data.engageRange * (omenChannel != null ? omenChannel.VisionMultiplier : 1f);
+            float best = range * range;
             HordeManager horde = Roster.Horde;
             if (horde != null)
             {

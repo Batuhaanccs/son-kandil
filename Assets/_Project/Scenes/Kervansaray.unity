@@ -124145,6 +124145,7 @@ MonoBehaviour:
   nightResult: {fileID: 11400000, guid: 097fa9fdb853fdf43937d9fbf4ec42fb, type: 2}
   nightProgress: {fileID: 11400000, guid: a2c4b02d8b5719a4683b68c1c7b525fb, type: 2}
   omenChannel: {fileID: 11400000, guid: edca650d84d28784a92ef86ddaaaddf9, type: 2}
+  skipToDawn: {fileID: 11400000, guid: 6589156715806a043a4fa4c3a2bce15f, type: 2}
 --- !u!1 &758423948
 GameObject:
   m_ObjectHideFlags: 0
@@ -302549,6 +302550,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6686625729561986786, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2848464874442295779}
+    - targetCorrespondingSourceObject: {fileID: 6686625729561986786, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2848464874442295787}
     - targetCorrespondingSourceObject: {fileID: 7671932755725617035, guid: 9d0ee2507f844c044a7bf18880c2ead9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 950035850}
@@ -302765,6 +302769,19 @@ MonoBehaviour:
   aimSeconds: 0.18
   sensitivity: 1
   spreadMultiplier: 0.35
+--- !u!114 &2848464874442295787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 679450718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9a195d011e18d940a4e277bfac50707, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.DebugTools::SonKandil.DebugTools.DebugNightSkip
+  skipRequested: {fileID: 11400000, guid: 6589156715806a043a4fa4c3a2bce15f, type: 2}
 --- !u!33 &4266735846885602870
 MeshFilter:
   m_ObjectHideFlags: 0
