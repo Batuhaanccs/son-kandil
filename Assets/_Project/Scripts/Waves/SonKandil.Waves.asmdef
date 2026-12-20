@@ -3,6 +3,7 @@
     "rootNamespace": "SonKandil.Waves",
     "references": [
         "SonKandil.Core",
+        "SonKandil.Input",
         "SonKandil.Combat",
         "SonKandil.AI",
         "SonKandil.Interaction",
