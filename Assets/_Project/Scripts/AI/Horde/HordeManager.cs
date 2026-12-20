@@ -67,6 +67,8 @@ namespace SonKandil.AI.Horde
         public bool EclipseFrenzy => _eclipseFrenzy;
 
         public event Action<HordeAgent, DamageInfo> AgentKilled;
+        public event Action<HordeAgent> AgentRevealed;
+        public event Action<HordeAgent> AgentBreathedFire;
 
         public int AliveCount { get; private set; }
         public IReadOnlyList<HordeAgent> Agents => _agents;
@@ -278,6 +280,12 @@ namespace SonKandil.AI.Horde
                 Vector3 toTarget = targetPoint - pos;
                 toTarget.y = 0f;
                 float distToTarget = toTarget.magnitude;
+                if (a.Disguised && (distToTarget <= data.revealDistance ||
+                    playerDist2 <= data.revealDistance * data.revealDistance || a.Health.Current < a.Health.Max))
+                {
+                    a.Reveal();
+                    AgentRevealed?.Invoke(a);
+                }
 
                 if (a.HasAttackSlot && a.State != HordeAgent.AgentState.Attacking &&
                     (a.StunTimer > 0f || target == null || a.AttackingPlayer != a.ChasingPlayer || distToTarget > data.attackRange * 1.3f))
@@ -300,10 +308,19 @@ namespace SonKandil.AI.Horde
                     if (!a.AttackLanded && a.StateTimer >= data.attackWindup)
                     {
                         a.AttackLanded = true;
-                        if (target != null && target.CanTakeDamage && distToTarget <= data.attackRange * 1.3f)
+                        if (target != null && target.CanTakeDamage && a.AttackingPlayer == a.ChasingPlayer &&
+                            distToTarget <= data.attackRange * 1.3f)
+                        {
+                            if (data.breathesFire)
+                            {
+                                a.BreatheFire(toTarget);
+                                AgentBreathedFire?.Invoke(a);
+                            }
                             target.TakeDamage(new DamageInfo(data.attackDamage * _damageMultiplier *
-                                (a.ChasingPlayer ? 1f : data.siegeDamageScale), DamageType.Melee, targetPoint,
+                                (a.ChasingPlayer ? 1f : data.siegeDamageScale),
+                                data.breathesFire ? DamageType.Fire : DamageType.Melee, targetPoint,
                                 toTarget.normalized, a.gameObject));
+                        }
                     }
                     if (a.StateTimer >= data.attackWindup + 0.2f) a.State = HordeAgent.AgentState.Moving;
                     a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.zero, data.acceleration * dt);
@@ -333,7 +350,8 @@ namespace SonKandil.AI.Horde
                     if (flow == Vector3.zero && distToTarget > 0.01f) flow = toTarget / distToTarget; // at goal cell
                     Vector3 separation = _hash.Separation(i, data.radius * 2f) * data.separationStrength;
                     float moveSpeed = a.Speed * _speedMultiplier * a.SlowFactor;
-                    if (a.ChasingPlayer) moveSpeed *= data.pursuitSpeedScale;
+                    if (a.Disguised) moveSpeed *= data.disguisedSpeed;
+                    else if (a.ChasingPlayer) moveSpeed *= data.pursuitSpeedScale;
                     Vector3 desired = flow * moveSpeed + separation;
                     a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.ClampMagnitude(desired, moveSpeed * 1.3f), data.acceleration * dt);
                 }
@@ -359,6 +377,7 @@ namespace SonKandil.AI.Horde
                 a.MovedSpeed = Mathf.Lerp(a.MovedSpeed, moved.magnitude / Mathf.Max(dt, 0.0001f), 1f - Mathf.Exp(-10f * dt));
                 if (a.State == HordeAgent.AgentState.Attacking)
                 {
+                    if (data.breathesFire) eyeBoost *= 1f + 2f * Mathf.Clamp01(a.StateTimer / Mathf.Max(.01f, data.attackWindup));
                     a.AnimTime = a.StateTimer;
                     a.SetVisuals(PickFrame(data.attackFrames, a.AnimTime, data.attackFrames.Length / Mathf.Max(0.05f, data.attackWindup + 0.2f)), flash, 0f, eyeBoost);
                 }

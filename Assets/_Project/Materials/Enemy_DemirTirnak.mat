@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Enemy_KozKupu
+  m_Name: Enemy_DemirTirnak
   m_Shader: {fileID: 4800000, guid: 27fdaf705456f4d4da4563349f87774d, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -24,11 +24,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 7ada4ba5cc54ac34ea4fc33df73952ae, type: 3}
+        m_Texture: {fileID: 2800000, guid: 27d43772901ddad498da90d96f0c698a, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionMap:
-        m_Texture: {fileID: 2800000, guid: 2cf3eaff804ec8941ade6fed647a0918, type: 3}
+        m_Texture: {fileID: 2800000, guid: 8c75cab6ca1dabb4e86fed9d4aac81ed, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -40,14 +40,14 @@ Material:
     - _Flash: 0
     - _FogEmissionKeep: 0.85
     - _Frame: 0
-    - _MinLight: 0.38
+    - _MinLight: 0.55
     - _Omit: 0
     - _RimStrength: 0
     - _Wrap: 0.5
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _DissolveColor: {r: 3.4, g: 1.05, b: 0.18, a: 1}
-    - _EmissionColor: {r: 1.2, g: 0.29, b: 0.025, a: 1}
+    - _EmissionColor: {r: 1.4, g: 0.26, b: 0.03, a: 1}
     - _FlashColor: {r: 3, g: 3, b: 3, a: 1}
     - _Frames: {r: 4, g: 2, b: 0, a: 0}
     - _OmitRect: {r: 0, g: 0, b: 0, a: 0}

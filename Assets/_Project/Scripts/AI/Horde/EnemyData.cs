@@ -11,6 +11,13 @@ namespace SonKandil.AI.Horde
         [Header("Vitals")]
         [Min(1)] public float maxHealth = 40f;
 
+        [Range(0, .9f)] public float bodyBulletResistance;
+
+        [Header("Disguise")]
+        public Material disguise;
+        [Min(0f)] public float revealDistance = 13f;
+        [Range(.1f, 1f)] public float disguisedSpeed = .72f;
+
         [Header("Movement")]
         [Min(0)] public float moveSpeed = 3.2f;
         [Tooltip("Random ±fraction applied per spawn so the swarm does not move in lockstep.")]
@@ -36,6 +43,12 @@ namespace SonKandil.AI.Horde
         [Tooltip("Multipliers for breaching a gate and closing on a fleeing player.")]
         [Min(0)] public float siegeDamageScale = 1f;
         [Min(1)] public float pursuitSpeedScale = 1f;
+
+        [Header("Fire breath")]
+        public bool breathesFire;
+        [Min(.01f)] public float breathDuration = .22f;
+        [Min(1)] public int breathParticles = 18;
+        [Min(0)] public float breathSpread = .12f;
 
         [Header("Reward")]
         [Tooltip("Gold for killing one (sunlight deaths at dawn pay nothing). Paid at dawn, times the kandil's reward multiplier.")]

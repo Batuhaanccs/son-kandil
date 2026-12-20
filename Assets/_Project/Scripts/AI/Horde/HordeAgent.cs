@@ -16,6 +16,9 @@ namespace SonKandil.AI.Horde
 
         [SerializeField] private Renderer spriteRenderer;
         [SerializeField] private Collider bodyCollider;
+        [SerializeField] private ParticleSystem breath;
+        private Material _trueForm;
+        public bool Disguised { get; private set; }
         [Tooltip("Extra hit regions (head) toggled together with the body.")]
         [SerializeField] private Collider[] extraColliders = Array.Empty<Collider>();
 
@@ -61,6 +64,7 @@ namespace SonKandil.AI.Horde
             Health = GetComponent<Health>();
             Pooled = GetComponent<PooledObject>();
             _block = new MaterialPropertyBlock();
+            if (spriteRenderer != null) _trueForm = spriteRenderer.sharedMaterial;
         }
 
         private void OnEnable()
@@ -78,7 +82,11 @@ namespace SonKandil.AI.Horde
         public void Initialise(EnemyData data)
         {
             Data = data;
+            Health.BulletResistance = data.bodyBulletResistance;
             Health.SetMax(data.maxHealth);
+            Disguised = data.disguise != null && spriteRenderer != null;
+            if (Disguised) spriteRenderer.sharedMaterial = data.disguise;
+            if (breath != null) breath.Clear();
             Speed = data.moveSpeed * (1f + UnityEngine.Random.Range(-data.speedVariance, data.speedVariance));
             State = AgentState.Moving;
             Velocity = Vector3.zero;
@@ -101,10 +109,39 @@ namespace SonKandil.AI.Horde
             transform.localScale = Vector3.one * Mathf.Max(0.2f, data.scale);
         }
 
-        private void OnDamaged(DamageInfo info) => FlashTimer = 0.08f;
+        public void Reveal()
+        {
+            if (!Disguised) return;
+            Disguised = false;
+            spriteRenderer.sharedMaterial = _trueForm;
+        }
+
+        public void BreatheFire(Vector3 offset)
+        {
+            if (breath == null) return;
+            Vector3 origin = breath.transform.position;
+            Vector3 direction = offset / Data.breathDuration;
+            for (int i = 0; i < Data.breathParticles; i++)
+            {
+                var spark = new ParticleSystem.EmitParams
+                {
+                    position = origin,
+                    velocity = direction + UnityEngine.Random.insideUnitSphere * (direction.magnitude * Data.breathSpread),
+                    startLifetime = Data.breathDuration * UnityEngine.Random.Range(.55f, 1f)
+                };
+                breath.Emit(spark, 1);
+            }
+        }
+
+        private void OnDamaged(DamageInfo info)
+        {
+            FlashTimer = .08f;
+            if (info.Type == DamageType.Fire) Health.BulletResistance = 0f;
+        }
 
         private void OnDied(DamageInfo info)
         {
+            Reveal();
             State = AgentState.Dying;
             BurnedBySunlight = info.Type == DamageType.Sunlight;
             HasAttackSlot = false;

@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 5217713651039168740}
   - component: {fileID: 7746421075195785666}
   m_Layer: 8
-  m_Name: Kulkurt
+  m_Name: DemirTirnak
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57,10 +57,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.25
-  m_Height: 0.68
+  m_Radius: 0.32
+  m_Height: 0.92
   m_Direction: 1
-  m_Center: {x: 0, y: 0.34, z: 0}
+  m_Center: {x: 0, y: 0.46, z: 0}
 --- !u!54 &6857609926484830824
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -130,6 +130,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Horde.HordeAgent
   spriteRenderer: {fileID: 4256525913037227186}
   bodyCollider: {fileID: 3784523000912445834}
+  breath: {fileID: 0}
   extraColliders:
   - {fileID: 1760233128609732159}
 --- !u!1 &2190498528019575380
@@ -159,7 +160,7 @@ Transform:
   m_GameObject: {fileID: 2190498528019575380}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.68, z: 0}
+  m_LocalPosition: {x: 0, y: 0.92, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -184,7 +185,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.18
+  m_Radius: 0.2
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &571286131154265068
 MonoBehaviour:

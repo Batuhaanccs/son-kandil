@@ -35,6 +35,8 @@ namespace SonKandil.Combat
         /// <summary>Extra damage taken while the wicket beside this gate stands open (1 = normal).</summary>
         public float WicketDamageMultiplier { get; set; } = 1f;
 
+        /// <summary>Protection for body shots only. Critical regions and non-bullet damage bypass it.</summary>
+        public float BulletResistance { get; set; }
         public float ArmorReduction { get; set; }
 
         public bool CanTakeDamage => IsAlive && !Invulnerable && Time.time >= _invulnerableUntil;
@@ -69,6 +71,8 @@ namespace SonKandil.Combat
             if (!CanTakeDamage || info.Amount <= 0f) return;
 
             float dealt = info.Amount * DamageTakenMultiplier * WicketDamageMultiplier * (1f - Mathf.Clamp01(ArmorReduction));
+            if (info.Type == DamageType.Bullet && !info.IsCritical)
+                dealt *= 1f - Mathf.Clamp01(BulletResistance);
             float applied = Mathf.Min(Current, dealt);
             Current -= applied;
             if (invulnerabilityAfterHit > 0f) _invulnerableUntil = Time.time + invulnerabilityAfterHit;

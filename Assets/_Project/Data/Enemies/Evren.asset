@@ -10,34 +10,42 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c04f15691ff91584bb84b69a76aacbb6, type: 3}
-  m_Name: Kocbasi
+  m_Name: Evren
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Horde.EnemyData
-  displayName: "Ko\xE7ba\u015F\u0131"
-  maxHealth: 105
-  moveSpeed: 2.15
-  speedVariance: 0.1
-  acceleration: 10
-  radius: 0.48
-  separationStrength: 3.2
-  aggroRadius: 0
-  loseAggroRadius: 0
-  attackDamage: 10
-  attackRange: 1.3
-  attackCooldown: 2.1
-  attackWindup: 0.7
-  siegeDamageScale: 2.2
+  displayName: Evren
+  maxHealth: 32
+  bodyBulletResistance: 0
+  disguise: {fileID: 0}
+  revealDistance: 13
+  disguisedSpeed: 0.72
+  moveSpeed: 3.85
+  speedVariance: 0.14
+  acceleration: 16
+  radius: 0.35
+  separationStrength: 2.4
+  aggroRadius: 11
+  loseAggroRadius: 16
+  attackDamage: 8
+  attackRange: 1.85
+  attackCooldown: 1.8
+  attackWindup: 0.62
+  siegeDamageScale: 1.35
   pursuitSpeedScale: 1
-  goldReward: 5
-  scale: 1.5
-  shoveResistance: 0.45
-  deathDuration: 0.75
-  deathBlastRadius: 0
-  deathBlastDamage: 0
-  deathBlastKnockback: 8
+  breathesFire: 1
+  breathDuration: 0.22
+  breathParticles: 18
+  breathSpread: 0.12
+  goldReward: 3
+  scale: 1.05
+  shoveResistance: 0.1
+  deathDuration: 0.5
+  deathBlastRadius: 3.6
+  deathBlastDamage: 28
+  deathBlastKnockback: 2.5
   deathBlastPlayerScale: 0.35
   deathBlastGateDamage: 38
   deathBlastAllyScale: 0.12
-  walkFps: 6
+  walkFps: 7
   walkFrames: 00000000010000000200000003000000
   attackFrames: 0400000005000000
   deathFrames: 0600000007000000
