@@ -41,11 +41,12 @@ namespace SonKandil.Input
         public bool InteractHeld { get; private set; }
 
         private SonKandilControls _controls;
-        private InputAction _volley, _autoFire, _survey;
+        private InputAction _volley, _autoFire, _survey, _flare;
         public event Action AutoFirePressed;
         public bool SurveyHeld => _survey != null && _survey.IsPressed();
         public bool Surveying { get; set; }
         public event Action VolleyPressed;
+        public event Action FlarePressed;
 
         private void OnEnable()
         {
@@ -60,6 +61,9 @@ namespace SonKandil.Input
             _autoFire.performed += _ => AutoFirePressed?.Invoke();
             _survey = new InputAction("Survey", InputActionType.Button, "<Keyboard>/tab");
             _survey.AddBinding("<Gamepad>/select");
+            _flare = new InputAction("KandilFlare", InputActionType.Button, "<Keyboard>/v");
+            _flare.AddBinding("<Gamepad>/leftShoulder");
+            _flare.performed += _ => FlarePressed?.Invoke();
         }
 
         private void OnDisable()
@@ -76,6 +80,7 @@ namespace SonKandil.Input
             _volley.Enable();
             _autoFire.Enable();
             _survey.Enable();
+            _flare.Enable();
         }
 
         /// <summary>Menus: gameplay actions are off, only Pause stays live so Escape can close the menu.</summary>
@@ -101,6 +106,7 @@ namespace SonKandil.Input
             _volley?.Disable();
             _autoFire?.Disable();
             _survey?.Disable();
+            _flare?.Disable();
         }
 
         private void OnDestroy()
@@ -108,6 +114,7 @@ namespace SonKandil.Input
             _volley?.Dispose();
             _autoFire?.Dispose();
             _survey?.Dispose();
+            _flare?.Dispose();
         }
 
         private void ResetHeldState()

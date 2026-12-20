@@ -249,6 +249,16 @@ namespace SonKandil.AI.Agents.Traveler
             Flee.RunToGate();
         }
 
+        /// <summary>Calmed and emboldened by the courtyard Kandil Flare: shakes off panic and runs for the gate.</summary>
+        public void Rally(float calmSeconds)
+        {
+            if (_finished || !isActiveAndEnabled || IsCarried || IsInside || !Health.IsAlive) return;
+            _panicUntil = 0f;
+            _ignoreUntil = Mathf.Max(_ignoreUntil, Time.time + calmSeconds);
+            if (Machine.IsIn(Flee) || Machine.IsIn(Cower))
+                Machine.ChangeState(Approach);
+        }
+
         private void Update()
         {
             if (IsCarried) return;

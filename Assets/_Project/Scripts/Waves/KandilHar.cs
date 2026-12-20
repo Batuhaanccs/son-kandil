@@ -42,6 +42,15 @@ namespace SonKandil.Waves
         private bool _inNight;
 
         public float Value => _har;
+        public bool IsReadyForFlare => _inNight && _har >= 0.995f && (kandil == null || !kandil.IsSnuffed);
+
+        /// <summary>Consumes a full Har meter to unleash Kandil Parlaması.</summary>
+        public bool TryConsumeFullHar()
+        {
+            if (!IsReadyForFlare) return false;
+            ResetHar();
+            return true;
+        }
 
         private void OnEnable()
         {

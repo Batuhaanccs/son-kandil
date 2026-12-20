@@ -58,6 +58,19 @@ namespace SonKandil.Interaction
             foreach (WallTorch t in _items) if (!t.IsLit) t.Relight(instant);
         }
 
+        /// <summary>Relights all snuffed torches via Kandil Flare wave.</summary>
+        public int RelightAllByFlare()
+        {
+            int lit = 0;
+            foreach (WallTorch t in _items)
+            {
+                if (t == null || t.IsLit) continue;
+                t.RelightByFlare();
+                lit++;
+            }
+            return lit;
+        }
+
         private void OnEnable() => _items.Clear();
     }
 }
