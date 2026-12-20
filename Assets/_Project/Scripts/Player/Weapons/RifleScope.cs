@@ -28,6 +28,7 @@ namespace SonKandil.Player
 
         private PlayerWeaponController _weapons;
         private PlayerLook _look;
+        private PlayerCameraEffects _cameraEffects;
         private float _normalFov;
         private float _blend;
         private bool _throughLens;
@@ -37,6 +38,7 @@ namespace SonKandil.Player
         {
             _weapons = GetComponent<PlayerWeaponController>();
             _look = GetComponent<PlayerLook>();
+            TryGetComponent(out _cameraEffects);
         }
 
         private bool CanAim => Time.timeScale > 0f && rifle != null && input != null && fpsCamera != null
@@ -57,11 +59,18 @@ namespace SonKandil.Player
             _blend = Mathf.MoveTowards(_blend, goal, Time.deltaTime / aimSeconds);
             float t = Mathf.SmoothStep(0f, 1f, _blend);
             float power = Mathf.Lerp(1f, magnification, t);
-            // Magnification is a ratio of focal lengths, not a ratio of angles.
-            float halfAngle = _normalFov * Mathf.Deg2Rad * 0.5f;
-            fpsCamera.Lens.FieldOfView = t > 0f
-                ? 2f * Mathf.Atan(Mathf.Tan(halfAngle) / power) * Mathf.Rad2Deg
-                : _normalFov;
+            if (_cameraEffects != null && _cameraEffects.OwnsFov)
+            {
+                _cameraEffects.SetScopePower(power);
+            }
+            else
+            {
+                // Magnification is a ratio of focal lengths, not a ratio of angles.
+                float halfAngle = _normalFov * Mathf.Deg2Rad * 0.5f;
+                fpsCamera.Lens.FieldOfView = t > 0f
+                    ? 2f * Mathf.Atan(Mathf.Tan(halfAngle) / power) * Mathf.Rad2Deg
+                    : _normalFov;
+            }
             _look.AimSensitivity = Mathf.Lerp(1f, sensitivity, t) / power;
             _weapons.AimSpread = Mathf.Lerp(1f, spreadMultiplier, t);
             SetLensVisible(t >= 0.5f);
@@ -79,7 +88,8 @@ namespace SonKandil.Player
         {
             if (_blend <= 0f) return;
             _blend = 0f;
-            if (fpsCamera != null) fpsCamera.Lens.FieldOfView = _normalFov;
+            if (_cameraEffects != null && _cameraEffects.OwnsFov) _cameraEffects.SetScopePower(1f);
+            else if (fpsCamera != null) fpsCamera.Lens.FieldOfView = _normalFov;
             if (_look != null) _look.AimSensitivity = 1f;
             if (_weapons != null) _weapons.AimSpread = 1f;
             SetLensVisible(false);

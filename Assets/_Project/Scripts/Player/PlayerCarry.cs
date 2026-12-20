@@ -1,4 +1,5 @@
 using SonKandil.Core.Events;
+using SonKandil.Core.GameFlow;
 using SonKandil.Input;
 using SonKandil.Interaction;
 using UnityEngine;
@@ -23,6 +24,8 @@ namespace SonKandil.Player
         [SerializeField] private PlayerWeaponController weapons;
         [Tooltip("Optional: raised true on pick-up and false on release (HUD hint).")]
         [SerializeField] private BoolEventChannel carryingChannel;
+        [Tooltip("Optional: drops a held object cleanly on dawn, win, lose or menu transitions.")]
+        [SerializeField] private GameStateEventChannel stateChannel;
         [SerializeField, Min(0)] private float throwSpeed = 15f;
         [SerializeField, Min(0)] private float throwLift = 3f;
         [Tooltip("Forward speed when the object is set down with Interact.")]
@@ -47,13 +50,23 @@ namespace SonKandil.Player
         {
             pickUpRequested.Raised += PickUp;
             input.ThrowPressed += Throw;
+            if (stateChannel != null) stateChannel.Raised += OnStateChanged;
         }
 
         private void OnDisable()
         {
             pickUpRequested.Raised -= PickUp;
             input.ThrowPressed -= Throw;
+            if (stateChannel != null) stateChannel.Raised -= OnStateChanged;
             Release(Vector3.zero);
+        }
+
+        private void OnStateChanged(GameStateChange change)
+        {
+            if (_held == null || change.Paused) return;
+            if (change.Current == GameState.Dawn || change.Current == GameState.Win
+                || change.Current == GameState.Lose || change.Current == GameState.MainMenu)
+                Release(Vector3.zero);
         }
 
         private void LateUpdate()
@@ -89,7 +102,7 @@ namespace SonKandil.Player
         {
             if (_held == null) return;
             Vector3 velocity = holdPoint.forward * throwSpeed + Vector3.up * throwLift;
-            if (_held.TryGetComponent(out ExplosiveBarrel keg)) keg.MarkThrown();
+            if (_held.TryGetComponent(out ExplosiveBarrel keg)) keg.MarkThrown(gameObject);
             Release(velocity);
         }
 
@@ -126,13 +139,14 @@ namespace SonKandil.Player
             if (Physics.SphereCast(eye, heldRadius, toObj.normalized, out RaycastHit hit, toObj.magnitude, obstacleMask, QueryTriggerInteraction.Ignore))
                 c.transform.position += eye + toObj.normalized * Mathf.Max(0f, hit.distance - 0.05f) - centre;
             Collider[] cols = _heldColliders;
-            PushOutOfGeometry(c.transform, cols);
             foreach (Collider col in cols)
             {
                 if (col == null) continue;
-                Physics.IgnoreCollision(col, playerCollider, true);
                 col.enabled = true;
+                Physics.IgnoreCollision(col, playerCollider, true);
             }
+            Physics.SyncTransforms();
+            PushOutOfGeometry(c.transform, cols);
             // The physics body still sits where it was last simulated: move it with the transform,
             // or interpolation would drag the object back to the old spot (inside the wall).
             c.Body.position = c.transform.position;
@@ -179,6 +193,7 @@ namespace SonKandil.Player
                                 other, other.transform.position, other.transform.rotation, out Vector3 dir, out float dist))
                         {
                             t.position += dir * (dist + 0.01f);
+                            Physics.SyncTransforms();
                             moved = true;
                         }
                     }

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d456ffff23b039d4aaeb52dc09550171, type: 3}
   m_Name: GuardMusket
   m_EditorClassIdentifier: SonKandil.Combat::SonKandil.Combat.WeaponData
-  displayName: "Muhaf\u0131z arbaleti"
+  displayName: "Muhaf\u0131z T\xFCfe\u011Fi"
   icon: {fileID: 0}
   damage: 30
   damageType: 0
@@ -63,10 +63,21 @@ MonoBehaviour:
   screenShake: 0.15
   viewmodelKick: 0.05
   noiseRadius: 30
+  altFireMode: 0
+  altFireIntervalMultiplier: 0.36
+  altFireSpreadMultiplier: 2.1
+  altFireDamageMultiplier: 0.88
+  altFireRecoilMultiplier: 1.2
+  altFireShockRange: 7.5
+  altFireShockAngle: 35
+  altFireShockForce: 13
+  altFireShockStun: 1.1
+  altFireSelfImpulse: 3.5
   viewmodelPrefab: {fileID: 0}
   impactEffect: {fileID: 4932868606006895042, guid: a9da8678099d66743842e5d8bf89fe7d, type: 3}
   fleshImpactEffect: {fileID: 3957663502953614019, guid: ae8a993ac3e19b348a39c7f46660bd2e, type: 3}
   tracerEffect: {fileID: 3181729403462102475, guid: 6b9ce59b8f671c548847a612a7b786e8, type: 3}
+  fireCue: {fileID: 0}
   fireSound: {fileID: 0}
   reloadSound: {fileID: 0}
   dryFireSound: {fileID: 0}

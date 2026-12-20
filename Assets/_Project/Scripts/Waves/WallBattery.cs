@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using SonKandil.AI.Agents.Tepegoz;
 using SonKandil.AI.Horde;
 using SonKandil.Combat;
+using SonKandil.Core.Events;
+using SonKandil.Core.Noise;
 using SonKandil.Economy.Vendors;
 using SonKandil.Input;
+using SonKandil.Interaction;
 using UnityEngine;
 
 namespace SonKandil.Waves
@@ -33,9 +36,21 @@ namespace SonKandil.Waves
         [SerializeField, Range(0,1)] private float lead = .65f;
         [SerializeField, Min(0)] private float deliverySeconds = 5;
         [SerializeField, Min(1)] private int fullCrew = 15;
+        [Header("Blast & Feedback")]
+        [SerializeField] private ScreenShakeEventChannel screenShakeChannel;
+        [SerializeField] private NoiseEventChannel noiseChannel;
+        [SerializeField] private LayerMask blastMask = ~0;
+        [SerializeField, Min(0f)] private float knockbackSpeed = 12f;
+        [SerializeField, Min(0f)] private float stunSeconds = 1f;
+        [SerializeField, Min(0f)] private float launchShake = 0.45f;
+        [SerializeField, Min(0f)] private float impactShake = 1.45f;
+        [SerializeField, Min(0f)] private float noiseRadius = 55f;
 
         private readonly List<Health> _targets = new();
         private readonly List<Vector3> _predictions = new();
+        private readonly Collider[] _blastColliders = new Collider[64];
+        private readonly HashSet<IShovable> _shoved = new();
+        private readonly HashSet<ExplosiveBarrel> _barrels = new();
         private int _eliteCount;
         private WallGun _activeGun;
         private Vector3 _aim;
@@ -202,23 +217,72 @@ namespace SonKandil.Waves
             _aim = point;
             _activeGun = gun;
             _charge = _elapsed = 0;
-            gun.Launch(point);
+            gun.Launch(point, radius);
+            if (screenShakeChannel != null && launchShake > 0f)
+                screenShakeChannel.Raise(new ScreenShakeRequest(gun.transform.position, launchShake, global: false));
+            if (noiseChannel != null && noiseRadius > 0f)
+                noiseChannel.Raise(new NoiseEvent(gun.transform.position, noiseRadius * 0.8f, NoiseType.Explosion, player != null ? player.gameObject : gameObject));
         }
 
         private void Impact()
         {
             _activeGun.Burst();
             Gather();
+            GameObject source = player != null ? player.gameObject : gameObject;
             int hits = 0;
+            _shoved.Clear();
+            _barrels.Clear();
             foreach (var target in _targets)
             {
                 Vector3 offset = target.transform.position - _aim;
                 if (offset.sqrMagnitude > radius * radius || !target.CanTakeDamage) continue;
                 if (!_activeGun.BlastReaches(_aim, target.transform.position)) continue;
-                target.TakeDamage(new DamageInfo(Power, DamageType.Explosion, target.transform.position + Vector3.up,
-                    (offset + Vector3.up).normalized, player.gameObject));
+                float dist = offset.magnitude;
+                float falloff = Mathf.Lerp(0.55f, 1f, 1f - Mathf.Clamp01(dist / radius));
+                target.TakeDamage(new DamageInfo(Power * falloff, DamageType.Explosion, target.transform.position + Vector3.up,
+                    (offset + Vector3.up).normalized, source));
+                if (target.TryGetComponent(out IShovable shovable) && _shoved.Add(shovable))
+                {
+                    Vector3 away = new Vector3(offset.x, 0f, offset.z);
+                    if (away.sqrMagnitude < 0.001f) away = transform.forward;
+                    shovable.Shove(away.normalized, knockbackSpeed * falloff, stunSeconds * falloff);
+                }
                 hits++;
             }
+
+            // Chain-detonate powder kegs and push loose physics bodies inside the blast radius.
+            int overlapCount = Physics.OverlapSphereNonAlloc(_aim + Vector3.up * 0.5f, radius, _blastColliders, blastMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < overlapCount; i++)
+            {
+                Collider c = _blastColliders[i];
+                if (c == null) continue;
+                Vector3 pos = c.bounds.center;
+                if (!_activeGun.BlastReaches(_aim, pos)) continue;
+
+                ExplosiveBarrel barrel = c.GetComponentInParent<ExplosiveBarrel>();
+                if (barrel != null && _barrels.Add(barrel)) continue;
+
+                IShovable body = c.GetComponentInParent<IShovable>();
+                if (body != null && _shoved.Add(body))
+                {
+                    Vector3 away = pos - _aim;
+                    away.y = 0f;
+                    float falloff = Mathf.Lerp(0.45f, 1f, 1f - Mathf.Clamp01(away.magnitude / radius));
+                    if (away.sqrMagnitude < 0.001f) away = transform.forward;
+                    body.Shove(away.normalized, knockbackSpeed * falloff, stunSeconds * falloff);
+                }
+
+                if (c.attachedRigidbody != null && !c.attachedRigidbody.isKinematic)
+                    c.attachedRigidbody.AddExplosionForce(16f, _aim + Vector3.up * 0.4f, radius, 0.5f, ForceMode.Impulse);
+            }
+            foreach (var barrel in _barrels)
+                if (barrel != null) barrel.Explode(source);
+
+            if (screenShakeChannel != null && impactShake > 0f)
+                screenShakeChannel.Raise(new ScreenShakeRequest(_aim, impactShake, global: false));
+            if (noiseChannel != null && noiseRadius > 0f)
+                noiseChannel.Raise(new NoiseEvent(_aim, noiseRadius, NoiseType.Explosion, source));
+
             Report?.Invoke(hits);
         }
     }

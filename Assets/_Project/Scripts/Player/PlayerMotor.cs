@@ -211,7 +211,8 @@ namespace SonKandil.Player
             }
 
             Vector2 move = Vector2.ClampMagnitude(input.Move, 1f);
-            IsSprinting = input.SprintHeld && move.y > 0.1f && !IsCrouching && IsGrounded;
+            bool wantsSprint = input.SprintHeld && move.y > 0.1f && !IsCrouching;
+            IsSprinting = IsGrounded ? wantsSprint : (IsSprinting && wantsSprint);
 
             float targetSpeed = IsCrouching ? settings.crouchSpeed : IsSprinting ? settings.sprintSpeed : settings.walkSpeed;
             Vector3 wish = transform.TransformDirection(new Vector3(move.x, 0f, move.y)) * targetSpeed;

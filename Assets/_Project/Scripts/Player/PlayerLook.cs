@@ -20,6 +20,7 @@ namespace SonKandil.Player
         private bool _yawClamped;
         private float _yawCenter, _yawHalfRange;
         private Vector3 _viewOffset; // extra pitch / yaw / roll in degrees (climbing sway)
+        private Vector3 _viewPunch;  // decaying punch (damage tilt, blast jolt)
         private bool _guided;
         private Vector3 _guideTarget;
         private float _guideSharpness;
@@ -61,9 +62,13 @@ namespace SonKandil.Player
 
             // Exponential recovery is frame-rate independent.
             _recoil = Vector2.Lerp(_recoil, Vector2.zero, 1f - Mathf.Exp(-settings.recoilRecoverySpeed * Time.deltaTime));
+            _viewPunch = Vector3.Lerp(_viewPunch, Vector3.zero, 1f - Mathf.Exp(-10f * Time.deltaTime));
 
             float pitch = Mathf.Clamp(_pitch + _recoil.x, -settings.maxPitch, settings.maxPitch);
-            cameraRoot.localRotation = Quaternion.Euler(pitch + _viewOffset.x, _recoil.y + _viewOffset.y, _viewOffset.z);
+            cameraRoot.localRotation = Quaternion.Euler(
+                pitch + _viewOffset.x + _viewPunch.x,
+                _recoil.y + _viewOffset.y + _viewPunch.y,
+                _viewOffset.z + _viewPunch.z);
         }
 
         /// <summary>Keeps the body's yaw within ±<paramref name="halfRange"/> degrees of <paramref name="centerYaw"/>.</summary>
@@ -97,6 +102,15 @@ namespace SonKandil.Player
         {
             _recoil.x -= degrees.x;
             _recoil.y += degrees.y;
+        }
+
+        /// <summary>Adds a decaying rotational punch (pitch, yaw, roll in degrees), e.g. directional damage tilt.</summary>
+        public void AddViewPunch(Vector3 degrees)
+        {
+            _viewPunch += degrees;
+            _viewPunch.x = Mathf.Clamp(_viewPunch.x, -12f, 12f);
+            _viewPunch.y = Mathf.Clamp(_viewPunch.y, -10f, 10f);
+            _viewPunch.z = Mathf.Clamp(_viewPunch.z, -12f, 12f);
         }
     }
 }

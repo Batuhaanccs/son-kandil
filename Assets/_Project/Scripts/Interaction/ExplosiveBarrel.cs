@@ -45,6 +45,7 @@ namespace SonKandil.Interaction
         private readonly HashSet<int> _damaged = new();
         private readonly HashSet<IShovable> _shoved = new();
         private Health _health;
+        private GameObject _owner;
         private bool _exploded;
         private float _thrownUntil;
         private float _armedAt;
@@ -56,23 +57,30 @@ namespace SonKandil.Interaction
         /// <summary>Scene references for kegs spawned at runtime (prefabs cannot hold them).</summary>
         public void Initialise(PrefabPool pool) => effectPool = pool;
 
-        public void MarkThrown()
+        public void MarkThrown(GameObject thrower = null)
         {
+            if (thrower != null) _owner = thrower;
             _armedAt = Time.time + armDelay;
             _thrownUntil = Time.time + thrownWindow;
         }
 
-        private void OnDied(DamageInfo info) => Explode();
+        private void OnDied(DamageInfo info)
+        {
+            if (info.Source != null) _owner = info.Source;
+            Explode(_owner);
+        }
 
         private void OnCollisionEnter(Collision collision)
         {
-            if (Time.time >= _armedAt && Time.time <= _thrownUntil && collision.relativeVelocity.magnitude >= impactSpeed) Explode();
+            if (Time.time >= _armedAt && Time.time <= _thrownUntil && collision.relativeVelocity.magnitude >= impactSpeed) Explode(_owner);
         }
 
-        public void Explode()
+        public void Explode(GameObject instigator = null)
         {
             if (_exploded) return;
             _exploded = true;
+            if (instigator != null) _owner = instigator;
+            GameObject source = _owner != null ? _owner : gameObject;
             Vector3 centre = transform.position + Vector3.up * 0.5f;
 
             int n = Physics.OverlapSphereNonAlloc(centre, radius, _hits, affected, QueryTriggerInteraction.Ignore);
@@ -89,7 +97,7 @@ namespace SonKandil.Interaction
 
                 IDamageable d = c.GetComponentInParent<IDamageable>();
                 if (d != null && d.CanTakeDamage && _damaged.Add(d.OwnerId))
-                    d.TakeDamage(new DamageInfo(maxDamage * Mathf.Lerp(edgeDamage, 1f, k), DamageType.Explosion, c.bounds.center, dir, gameObject));
+                    d.TakeDamage(new DamageInfo(maxDamage * Mathf.Lerp(edgeDamage, 1f, k), DamageType.Explosion, c.bounds.center, dir, source));
 
                 IShovable s = c.GetComponentInParent<IShovable>();
                 if (s != null && _shoved.Add(s)) s.Shove(new Vector3(dir.x, 0f, dir.z).normalized, knockbackSpeed * Mathf.Lerp(0.4f, 1f, k), 0.8f);
@@ -99,7 +107,7 @@ namespace SonKandil.Interaction
             }
 
             if (effectPool != null && blastEffect != null) effectPool.Spawn(blastEffect, centre, Quaternion.identity);
-            if (noiseChannel != null) noiseChannel.Raise(new NoiseEvent(centre, noiseRadius, NoiseType.Explosion, gameObject));
+            if (noiseChannel != null) noiseChannel.Raise(new NoiseEvent(centre, noiseRadius, NoiseType.Explosion, source));
             if (screenShakeChannel != null) screenShakeChannel.Raise(new ScreenShakeRequest(centre, shake, global: false));
             Destroy(gameObject);
         }
