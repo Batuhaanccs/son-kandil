@@ -46,7 +46,9 @@ namespace SonKandil.AI.Agents.Tepegoz
 
         public string StateName => _dying ? "Dying" : Machine.Current != null ? Machine.Current.Name : "-";
         public Transform Player => Context != null && Context.player != null ? Context.player.Value : null;
-        public Vector3 GateFront => Context != null && Context.gateFront != null ? Context.gateFront.position : transform.position;
+        private Vector3 _gateOffset;
+        public void SetGateOffset(Vector3 offset) => _gateOffset = offset;
+        public Vector3 GateFront => Context != null && Context.gateFront != null ? Context.gateFront.position + _gateOffset : transform.position;
         public Vector3 GateCentre => Context != null && Context.gate != null ? Context.gate.transform.position : GateFront;
         public bool GateStanding => Context != null && Context.gate != null && Context.gate.IsAlive;
         public bool AtGate
@@ -147,7 +149,7 @@ namespace SonKandil.AI.Agents.Tepegoz
             Vector3 from = hand != null ? hand.position : transform.position + Vector3.up * 5f;
             TepegozRock rock = Instantiate(rockPrefab, from, Random.rotation);
             _airborne = rock;
-            rock.Launch(from, target, data.rockFlightTime, data.rockDamage, data.rockRadius, Player, gameObject, soundChannel, rockImpactCue);
+            rock.Launch(from, target, data.rockFlightTime, data.rockDamage, data.rockRadius, Player, gameObject, soundChannel, rockImpactCue, data.rockHitRadius);
             PlaySound(data.throwCue, 1f);
         }
 

@@ -22,6 +22,8 @@ namespace SonKandil.AI.Agents.Tepegoz
         [Min(1f)] public float rockFlightTime = 1.6f;
         [Min(0)] public float rockDamage = 35f;
         [Min(0.1f)] public float rockRadius = 2.6f;
+        [Tooltip("Radius of the airborne target for a player's bullet, in metres.")]
+        [Min(0.1f)] public float rockHitRadius = 1.1f;
         [Tooltip("How far ahead the throw leads a moving player (0 = aims where the player stands).")]
         [Range(0f, 1f)] public float throwLead = 0.6f;
 

@@ -19,6 +19,7 @@ namespace SonKandil.UI
         }
 
         [SerializeField] private GameStateEventChannel stateChannel;
+        [SerializeField] private RunData run;
         [SerializeField] private TMP_Text title, subtitle;
         [SerializeField, Min(0.1f)] private float duration = 2.4f;
         [SerializeField, Min(0f)] private float fadeSeconds = 0.18f;
@@ -101,10 +102,25 @@ namespace SonKandil.UI
             // An open shop closes itself on the same state change, possibly after this handler ran.
             if (change.Current == GameState.Night) _overlay = false;
             int i = change.NightIndex;
-            if (change.Current != GameState.Night || change.Paused || change.Endless ||
+            if (change.Current != GameState.Night || change.Paused ||
                 change.Previous == change.Current || _overlay || CutsceneState.IsPlaying(cutsceneChannel) ||
-                (kandil != null && kandil.IsSnuffed) || i < 0 || i >= nights.Length) return;
-            Show(nights[i].title, nights[i].subtitle);
+                (kandil != null && kandil.IsSnuffed) || i < 0) return;
+            if (change.Endless)
+            {
+                int template = run != null ? run.TemplateIndex(i, true) : i;
+                string line = template >= 0 && template < nights.Length
+                    ? nights[template].subtitle : "Kervan şafağa kadar sana emanet.";
+                if (run != null && run.HasTwinGiants(i, true))
+                    line = "İki Tepegöz yolda. İkincisi geriden geliyor.";
+                else if (run != null && template == run.nights.Length - 1)
+                    line = "Dağın ardında tek bir göz açıldı.";
+                Show($"Sonsuz · Gece {i + 1}", line);
+            }
+            else
+            {
+                if (i >= nights.Length) return;
+                Show(nights[i].title, nights[i].subtitle);
+            }
             _peakCard = false;
             // The director may announce the omen before or after this handler runs.
             if (omenChannel != null) ShowOmen(omenChannel.Current);

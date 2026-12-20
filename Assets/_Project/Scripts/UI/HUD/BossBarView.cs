@@ -1,3 +1,5 @@
+﻿using SonKandil.AI.Agents;
+using SonKandil.AI.Agents.Tepegoz;
 using SonKandil.Combat;
 using TMPro;
 using UnityEngine;
@@ -20,58 +22,126 @@ namespace SonKandil.UI
         [SerializeField, Min(0.1f)] private float trailSpeed = 0.35f;
         [SerializeField, Min(0.1f)] private float fadeSeconds = 0.6f;
 
-        private Health _boss;
+        [SerializeField, Min(0)] private float splitGap = 24;
+
+        private sealed class Bar
+        {
+            public RectTransform Root;
+            public Image Fill, Trail;
+            public TMP_Text Title;
+            public Health Target;
+
+            public bool Alive => Target != null && Target.isActiveAndEnabled && Target.IsAlive;
+
+            public void Bind(Health target)
+            {
+                Target = target;
+                Fill.fillAmount = Trail.fillAmount = target.Normalized;
+            }
+
+            public void Refresh(float step)
+            {
+                float fraction = Alive ? Target.Normalized : 0;
+                Fill.fillAmount = fraction;
+                Trail.fillAmount = Mathf.Max(fraction, Mathf.MoveTowards(Trail.fillAmount, fraction, step));
+            }
+        }
+
+        private Bar _first, _second;
+        private Vector2 _center;
+        private bool _split;
         private float _shown;
 
         private void Awake()
         {
-            if (group != null) group.alpha = 0f;
+            group.alpha = 0;
+            _first = new Bar { Root = (RectTransform)transform, Fill = fill, Trail = trail, Title = title };
+            _center = _first.Root.anchoredPosition;
+            title.text = bossName;
         }
 
         private void OnEnable()
         {
             if (bossAnnounced != null) bossAnnounced.Raised += Show;
-            // Re-attach to a boss announced before the HUD was hidden.
-            if (_boss != null) { _boss.Died -= OnDied; if (_boss.IsAlive) _boss.Died += OnDied; else _boss = null; }
+            // A giant can enter play while an overlay has disabled this HUD.
+            var agents = EliteRegistry.All;
+            for (int i = 0; i < agents.Count; ++i)
+                if (agents[i] is TepegozBrain giant && giant != null) Show(giant.Health);
+            Refresh();
         }
 
         private void OnDisable()
         {
             if (bossAnnounced != null) bossAnnounced.Raised -= Show;
-            if (_boss != null) _boss.Died -= OnDied; // keep the reference; OnEnable re-subscribes
+            _shown = group.alpha = 0;
+        }
+
+        private Bar CreateSecond()
+        {
+            // Reuse the authored frame, typography and fills without copying the listener.
+            var go = new GameObject("Second Giant", typeof(RectTransform));
+            go.layer = gameObject.layer;
+            var root = (RectTransform)go.transform;
+            root.SetParent(transform, false);
+            root.anchorMin = Vector2.zero;
+            root.anchorMax = Vector2.one;
+            root.sizeDelta = Vector2.zero;
+            var bar = new Bar { Root = root };
+            for (int i = 0; i < root.GetSiblingIndex(); ++i)
+            {
+                Transform original = transform.GetChild(i);
+                Transform copy = Instantiate(original, root, false);
+                if (original == fill.transform) bar.Fill = copy.GetComponent<Image>();
+                if (original == trail.transform) bar.Trail = copy.GetComponent<Image>();
+                if (original == title.transform) bar.Title = copy.GetComponent<TMP_Text>();
+            }
+            return bar;
         }
 
         private void Show(Health boss)
         {
-            Release();
-            _boss = boss;
-            if (_boss == null) return;
-            _boss.Died += OnDied;
-            if (title != null) title.text = bossName;
-            if (fill != null) fill.fillAmount = 1f;
-            if (trail != null) trail.fillAmount = 1f;
+            if (boss == null || !boss.isActiveAndEnabled || !boss.IsAlive) return;
+            if (boss == _first.Target || boss == _second?.Target) return;
+            if (!_first.Alive) _first.Bind(boss);
+            else
+            {
+                _second ??= CreateSecond();
+                _second.Bind(boss);
+            }
+            Refresh();
         }
 
-        private void OnDied(DamageInfo _) => Release();
-
-        private void OnDestroy() => Release();
-
-        private void Release()
+        private void SetSplit(bool split)
         {
-            if (_boss != null) _boss.Died -= OnDied;
-            _boss = null;
+            if (_split == split) return;
+            _split = split;
+            float stride = _first.Root.rect.width + splitGap;
+            _first.Root.anchoredPosition = split ? _center + Vector2.left * (stride * .5f) : _center;
+            _second.Root.anchoredPosition = Vector2.right * stride;
+            _second.Root.gameObject.SetActive(split);
+            title.text = split ? $"{bossName} I" : bossName;
+            _second.Title.text = $"{bossName} II";
         }
 
-        private void Update()
+        private void Refresh()
         {
-            bool visible = _boss != null && _boss.IsAlive;
-            _shown = Mathf.MoveTowards(_shown, visible ? 1f : 0f, Time.unscaledDeltaTime / fadeSeconds);
-            if (group != null) group.alpha = _shown;
-            if (!visible) { if (fill != null && _shown <= 0f) fill.fillAmount = 0f; return; }
+            if (!_first.Alive && _second is { Alive: true })
+            {
+                _first.Bind(_second.Target);
+                trail.fillAmount = _second.Trail.fillAmount;
+                _second.Target = null;
+            }
+            SetSplit(_second is { Alive: true });
+            float step = Time.deltaTime * trailSpeed;
+            _first.Refresh(step);
+            if (_split) _second.Refresh(step);
+        }
 
-            float k = _boss.Normalized;
-            if (fill != null) fill.fillAmount = k;
-            if (trail != null) trail.fillAmount = Mathf.Max(k, Mathf.MoveTowards(trail.fillAmount, k, Time.deltaTime * trailSpeed));
+        private void LateUpdate()
+        {
+            Refresh();
+            _shown = Mathf.MoveTowards(_shown, _first.Alive ? 1 : 0, Time.unscaledDeltaTime / fadeSeconds);
+            group.alpha = _shown;
         }
     }
 }
