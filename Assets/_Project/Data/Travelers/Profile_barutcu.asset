@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
   m_Name: Profile_barutcu
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  anonymous: 0
   displayName: "Barut\xE7u K\xE2z\u0131m"
   profession: barutcu
   spriteMaterial: {fileID: 2100000, guid: 2999bf94034082a49bc7e15065474f5a, type: 2}
@@ -19,4 +20,8 @@ MonoBehaviour:
   vendorGreeting: "Barut kuru, fitil haz\u0131r. Ate\u015Ften uzak dur.\nSa\xE7ma
     m\u0131, fi\u015Fek mi?\nTek f\u0131\xE7\u0131 b\xFCt\xFCn bir s\xFCr\xFCy\xFC
     da\u011F\u0131t\u0131r."
+  epilogueLine: "Barut\xE7u K\xE2z\u0131m da\u011F yolunu tutan kayay\u0131 yard\u0131.
+    O yaz arabalar ilk kez ge\xE7itten ge\xE7ti."
+  lostEpilogueLine: "Barut\xE7u K\xE2z\u0131m hana varamad\u0131. Da\u011F yolunu
+    tutan kaya bir k\u0131\u015F daha yerinde kald\u0131."
   rescueGold: 0

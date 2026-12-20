@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6486a20aeb9aed4faf5386f4cbfe89c, type: 3}
+  m_Name: EndingData
+  m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.EndingData
+  tiers:
+  - minimumRatio: 0
+    title: Sessiz avlu
+    subtitle: "Han ayakta kald\u0131, tezg\xE2hlar \xF6rt\xFCl\xFC."
+    lines:
+    - "Be\u015Finci sabah kap\u0131n\u0131n s\xFCrg\xFCs\xFCn\xFC \xE7ektiler."
+    - "Yol ta ufka dek g\xF6r\xFCn\xFCyordu. Avludan ne bir \xE7eki\xE7 sesi geldi
+      ne bir selam."
+  - minimumRatio: 0.01
+    title: Eksik sofra
+    subtitle: "Gelenler, yolda kalanlar\u0131n ad\u0131n\u0131 ya\u015Fatt\u0131."
+    lines:
+    - "G\xFCn a\u011Far\u0131nca avluya uzun bir sofra kurdular."
+    - "Ekme\u011Fi b\xF6ld\xFCler. \u0130lk lokmadan \xF6nce yolda kalanlar\u0131
+      and\u0131lar."
+  - minimumRatio: 1
+    title: "Dolu \xE7ar\u015F\u0131"
+    subtitle: "\xC7ar\u015F\u0131da tek bir tezg\xE2h \xF6rt\xFCl\xFC kalmad\u0131."
+    lines:
+    - "Be\u015Finci sabah han\u0131n iki kanad\u0131n\u0131 da a\xE7t\u0131lar."
+    - "Avluda herkes i\u015Finin ba\u015F\u0131ndayd\u0131. \xC7ar\u015F\u0131n\u0131n
+      sesi ta ge\xE7itten duyuldu."
+  anonymousLine: "Ad\u0131 deftere ge\xE7meyen {n} yolcu da bu kap\u0131dan sa\u011F
+    ge\xE7ti."

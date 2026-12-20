@@ -27,6 +27,8 @@ namespace SonKandil.UI
         [SerializeField] private GameObject losePanel;
         [SerializeField] private TMP_Text dawnSummary;
         [SerializeField] private TMP_Text winSummary;
+        [SerializeField] private TMP_Text winTitle;
+        [SerializeField] private EpilogueCinematic epilogue;
         [SerializeField] private TMP_Text loseSummary;
         [SerializeField] private TMP_Text endlessRecord;
 
@@ -113,6 +115,7 @@ namespace SonKandil.UI
 
         private void OnDisable()
         {
+            if (epilogue) epilogue.Cancel();
             stateChannel.Raised -= OnState;
             nightResultChannel.Raised -= OnNightResult;
             if (travelerRescued != null) travelerRescued.Raised -= OnRescued;
@@ -145,6 +148,9 @@ namespace SonKandil.UI
                 GameState.Lose => losePanel,
                 _ => null
             };
+            if (c.Current != GameState.Win && epilogue) epilogue.Cancel();
+            if (panel == winPanel && winPanel && epilogue && epilogue.TryPlay(ShowVictory))
+                panel = null;
             ShowOnly(panel);
             // Entries recorded during the night were measured while the panel was hidden: measure them again now.
             if (c.Current == GameState.Dawn && !c.Paused) RelayoutRegister();
@@ -159,6 +165,17 @@ namespace SonKandil.UI
             }
             if (c.Current == GameState.Win && winSummary != null)
                 winSummary.text = $"{c.NightIndex + 1} gece boyunca kervansarayı korudun.\nToplam: {_totalKills} yaratık, {_totalGold} altın.";
+        }
+
+        private void ShowVictory(EndingData.Tier tier)
+        {
+            if (!isActiveAndEnabled || stateChannel.Last.Current != GameState.Win) return;
+            if (tier != null)
+            {
+                if (winTitle) winTitle.text = tier.title;
+                if (winSummary) winSummary.text = tier.subtitle + "\n" + winSummary.text;
+            }
+            ShowOnly(winPanel);
         }
 
         private void OnRescued(TravelerBrain traveler) => Record(traveler, true);

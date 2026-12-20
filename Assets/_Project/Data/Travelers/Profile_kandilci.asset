@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
   m_Name: Profile_kandilci
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  anonymous: 0
   displayName: Kandilci Nuri
   profession: kandilci
   spriteMaterial: {fileID: 2100000, guid: be9b28e22e3a7a64d886e87562e6d15c, type: 2}
@@ -19,4 +20,8 @@ MonoBehaviour:
     yanar."
   vendorGreeting: "Fitili k\u0131sa tut, ya\u011F\u0131 bol koy.\nAvluya bir fener
     daha asal\u0131m m\u0131?\nI\u015F\u0131k, karanl\u0131ktan ucuzdur."
+  epilogueLine: "Kandilci Nuri ge\xE7ide bir kandil ast\u0131. Her ak\u015Fam fitilini
+    kendi eliyle d\xFCzeltti."
+  lostEpilogueLine: "Kandilci Nuri'nin getirece\u011Fi kandil yolda kald\u0131. Ge\xE7idi
+    a\u015Fanlar ay\u0131 bekledi."
   rescueGold: 0

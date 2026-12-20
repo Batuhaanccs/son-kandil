@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
   m_Name: Profile_sipahi
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  anonymous: 0
   displayName: "Sipahi Do\u011Fan Bey"
   profession: sipahi
   spriteMaterial: {fileID: 2100000, guid: 006a0071b350c77469a8ecf638b40a88, type: 2}
@@ -19,4 +20,8 @@ MonoBehaviour:
     Bu kap\u0131y\u0131 birlikte tutar\u0131z."
   vendorGreeting: "Adam m\u0131 laz\u0131m? Benimkiler n\xF6bet bilir.\nTalim gece
     de\u011Fil, g\xFCnd\xFCz yap\u0131l\u0131r.\nBur\xE7lara iki ki\u015Fi daha koy."
+  epilogueLine: "Sipahi Do\u011Fan Bey ilk kervana yol g\xF6sterdi. D\xF6n\xFC\u015Fte
+    ard\u0131nda bir kervan daha vard\u0131."
+  lostEpilogueLine: "Sipahi Do\u011Fan Bey'in at\u0131 sabaha kar\u015F\u0131 kap\u0131ya
+    geldi. E\u011Feri bo\u015Ftu."
   rescueGold: 0
