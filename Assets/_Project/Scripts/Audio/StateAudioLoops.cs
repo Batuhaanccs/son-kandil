@@ -1,5 +1,7 @@
 using System;
+using SonKandil.AI.Agents.Tepegoz;
 using SonKandil.Core.GameFlow;
+using SonKandil.Core.Omens;
 using SonKandil.Waves;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -34,9 +36,19 @@ namespace SonKandil.Audio
         [Tooltip("Keep playing the current clip when the new state asks for the same one.")]
         [SerializeField] private bool continueSameClip = true;
 
+        [Header("Dynamic Combat Tension (Music only)")]
+        [SerializeField] private bool reactToCombatTension;
+        [SerializeField] private OmenEventChannel omenChannel;
+        [SerializeField, Range(1f, 1.15f)] private float eclipsePitch = 1.035f;
+        [SerializeField, Range(1f, 1.15f)] private float enragePitch = 1.055f;
+        [SerializeField, Range(1f, 1.3f)] private float tensionVolumeBoost = 1.12f;
+
         private AudioSource _a, _b;
         private AudioSource _active;
         private float _targetVolume;
+        private bool _inEclipse;
+        private bool _bossEnraged;
+        private float _currentPitch = 1f;
 
         private void Awake()
         {
@@ -58,16 +70,35 @@ namespace SonKandil.Audio
 
         private void OnEnable()
         {
+            if (reactToCombatTension)
+            {
+                if (omenChannel != null) omenChannel.Raised += OnOmen;
+                TepegozBrain.AnyEnraged += OnBossEnraged;
+            }
             if (stateChannel == null) return;
             stateChannel.Raised += OnState;
             if (stateChannel.HasValue) OnState(stateChannel.Last);
         }
 
-        private void OnDisable() { if (stateChannel != null) stateChannel.Raised -= OnState; }
+        private void OnDisable()
+        {
+            if (stateChannel != null) stateChannel.Raised -= OnState;
+            if (omenChannel != null) omenChannel.Raised -= OnOmen;
+            TepegozBrain.AnyEnraged -= OnBossEnraged;
+        }
+
+        private void OnOmen(OmenSignal signal)
+        {
+            if (signal.Type == OmenSignalType.PeakBegin) _inEclipse = true;
+            else if (signal.Type == OmenSignalType.PeakEnd || signal.Type == OmenSignalType.End) _inEclipse = false;
+        }
+
+        private void OnBossEnraged(TepegozBrain _) => _bossEnraged = true;
 
         private void OnState(GameStateChange c)
         {
             if (c.Paused) return; // keep the music under the pause menu
+            if (c.Current != GameState.Night) { _inEclipse = false; _bossEnraged = false; }
             int night = run != null ? run.TemplateIndex(c.NightIndex, c.Endless) : c.NightIndex;
             Entry? pick = null;
             foreach (var e in entries)
@@ -94,9 +125,18 @@ namespace SonKandil.Audio
         {
             float step = fadeSeconds <= 0f ? 1f : Time.unscaledDeltaTime / fadeSeconds;
             var other = _active == _a ? _b : _a;
-            _active.volume = Mathf.MoveTowards(_active.volume, _active.clip != null ? _targetVolume : 0f, step);
+            float volBoost = reactToCombatTension && (_inEclipse || _bossEnraged) ? tensionVolumeBoost : 1f;
+            float desiredVol = _active.clip != null ? Mathf.Clamp01(_targetVolume * volBoost) : 0f;
+            _active.volume = Mathf.MoveTowards(_active.volume, desiredVol, step);
             other.volume = Mathf.MoveTowards(other.volume, 0f, step);
             if (other.isPlaying && other.volume <= 0f) other.Stop();
+
+            if (reactToCombatTension)
+            {
+                float targetPitch = _bossEnraged ? enragePitch : _inEclipse ? eclipsePitch : 1f;
+                _currentPitch = Mathf.MoveTowards(_currentPitch, targetPitch, Time.unscaledDeltaTime * 0.08f);
+                _a.pitch = _b.pitch = _currentPitch;
+            }
         }
     }
 }
