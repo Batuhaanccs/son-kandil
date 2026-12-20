@@ -65,6 +65,8 @@ namespace SonKandil.Player
         private bool _fireBlocked;
 
         public WeaponData CurrentWeapon => _current >= 0 ? _slots[_current].Data : null;
+        public int CurrentUpgradeLevel => _current >= 0 ? _slots[_current].UpgradeLevel : 0;
+        public event System.Action<WeaponData, int> WeaponUpgraded;
         public bool IsReloading => _reloading;
         internal bool CanAim => isActiveAndEnabled && !Holstered && !_reloading && Time.time >= _equipEndTime;
         internal float AimSpread { get; set; } = 1f;
@@ -332,6 +334,7 @@ namespace SonKandil.Player
                 s.UpgradeLevel++;
                 s.DamageMultiplier *= 1f + damageBonus;
                 s.ReloadMultiplier *= 1f - reloadReduction;
+                WeaponUpgraded?.Invoke(weapon, s.UpgradeLevel);
                 return true;
             }
             return false;
@@ -348,6 +351,7 @@ namespace SonKandil.Player
                 slot.ExtraPenetration = penetration;
                 slot.IntervalMultiplier = interval;
                 slot.SpreadMultiplier = spread;
+                WeaponUpgraded?.Invoke(weapon, slot.UpgradeLevel);
                 return;
             }
         }
