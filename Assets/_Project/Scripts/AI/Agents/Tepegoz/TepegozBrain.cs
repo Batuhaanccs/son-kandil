@@ -49,6 +49,17 @@ namespace SonKandil.AI.Agents.Tepegoz
 
         public string StateName => _dying ? "Dying" : Machine.Current != null ? Machine.Current.Name : "-";
         public bool IsEnraged => _enraged;
+        public bool IsStaggered => !_dying && Stagger != null && Machine.IsIn(Stagger);
+        public float StaggerNormalized
+        {
+            get
+            {
+                if (_dying || data == null || data.staggerDamage <= 0.01f) return 0f;
+                if (IsStaggered) return 1f;
+                float drain = (Time.time - _eyeLastTime) * data.staggerDamage / Mathf.Max(0.1f, data.staggerWindow);
+                return Mathf.Clamp01((_eyeDamage - drain) / data.staggerDamage);
+            }
+        }
         public float MoveSpeedMultiplier => _enraged ? data.enrageSpeedMultiplier : 1f;
         public float AttackSpeedMultiplier => _enraged ? data.enrageSmashSpeedMultiplier : 1f;
         public Transform Player => Context != null && Context.player != null ? Context.player.Value : null;

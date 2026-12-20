@@ -50412,9 +50412,15 @@ MonoBehaviour:
   title: {fileID: 699903939}
   bossName: "Tepeg\xF6z"
   enragedSuffix: " \xB7 \xD6FKEL\u0130"
+  staggeredSuffix: " \xB7 SENDELED\u0130"
   enragedFillColor: {r: 0.92156863, g: 0.22745098, b: 0.14901961, a: 1}
+  staggerTrackColor: {r: 0.07058824, g: 0.05490196, b: 0.047058824, a: 0.6862745}
+  staggerFillColor: {r: 0.972549, g: 0.7764706, b: 0.28235295, a: 0.9411765}
+  staggerActiveColor: {r: 1, g: 0.9411765, b: 0.65882355, a: 1}
   trailSpeed: 0.35
   fadeSeconds: 0.6
+  omenClearanceDrop: 74
+  cardClearanceDrop: 22
   splitGap: 24
 --- !u!225 &307534320
 CanvasGroup:
@@ -133970,6 +133976,7 @@ GameObject:
   m_Component:
   - component: {fileID: 825268480}
   - component: {fileID: 825268481}
+  - component: {fileID: 825268482}
   m_Layer: 5
   m_Name: Crosshair
   m_TagString: Untagged
@@ -134035,6 +134042,39 @@ MonoBehaviour:
   criticalVolume: 0.58
   killVolume: 0.65
   minSoundInterval: 0.045
+--- !u!114 &825268482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 825268479}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12500bef37ef749499d11608c20d07bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.DynamicCrosshair
+  weaponChannel: {fileID: 11400000, guid: 73051841e13ce3046aefa014f32ebb64, type: 2}
+  ammoChannel: {fileID: 11400000, guid: e35f5c8ca8e966340b451c5dbbc0a243, type: 2}
+  scopePowerChannel: {fileID: 11400000, guid: e6450aa9a036ec14e8ce095f2a177989, type: 2}
+  kandilHarChannel: {fileID: 11400000, guid: d176285439a93e04ca227243b79f9877, type: 2}
+  topTick: {fileID: 568840717}
+  bottomTick: {fileID: 1422170777}
+  leftTick: {fileID: 1236013709}
+  rightTick: {fileID: 1442680926}
+  dotGraphic: {fileID: 413258007}
+  minGap: 9
+  maxGap: 42
+  movementSpreadScale: 1.65
+  airBonusGap: 8
+  shotKickGap: 11
+  bloomReturnSpeed: 28
+  gapSmoothSpeed: 18
+  maxHarReloadReduction: 0.25
+  restColor: {r: 0.9647059, g: 0.9098039, b: 0.7764706, a: 0.8784314}
+  harColor: {r: 1, g: 0.74509805, b: 0.36078432, a: 0.9607843}
+  reloadArcColor: {r: 0.9254902, g: 0.72156864, b: 0.34509805, a: 0.9019608}
+  reloadTrackColor: {r: 0.101960786, g: 0.078431375, b: 0.0627451, a: 0.5686275}
 --- !u!1 &826212154
 GameObject:
   m_ObjectHideFlags: 0
@@ -285339,6 +285379,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.AmmoDisplay
   ammoChannel: {fileID: 11400000, guid: e35f5c8ca8e966340b451c5dbbc0a243, type: 2}
   weaponChannel: {fileID: 11400000, guid: 73051841e13ce3046aefa014f32ebb64, type: 2}
+  slotOrder:
+  - {fileID: 11400000, guid: fc2080c5fe3033d42b1bd7ba6ea0048d, type: 2}
+  - {fileID: 11400000, guid: 5496863e69f66ef48aa706b0c1b7c91b, type: 2}
+  - {fileID: 11400000, guid: 054682f33f3021e4eb2da615a1387ffb, type: 2}
   ammoText: {fileID: 164712838}
   weaponNameText: {fileID: 2127042581}
   normalColor: {r: 1, g: 0.9411765, b: 0.8117647, a: 1}
@@ -285349,6 +285393,7 @@ MonoBehaviour:
   shotSeconds: 0.09
   numberSize: 64
   reloadSize: 36
+  altHintColor: {r: 0.89411765, g: 0.7294118, b: 0.41568628, a: 0.9098039}
 --- !u!1 &1895656740
 GameObject:
   m_ObjectHideFlags: 0

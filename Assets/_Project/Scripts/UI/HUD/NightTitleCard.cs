@@ -54,6 +54,9 @@ namespace SonKandil.UI
         private bool _peakCard;
         private bool _overlay;
 
+        public static bool IsCardVisible { get; private set; }
+        public static bool IsOmenTabVisible { get; private set; }
+
         private void Awake()
         {
             TryGetComponent(out _group);
@@ -93,6 +96,8 @@ namespace SonKandil.UI
         private void StopCard()
         {
             _remaining = _group.alpha = 0;
+            IsCardVisible = false;
+            IsOmenTabVisible = false;
             if (normalGroup != null) normalGroup.alpha = 1;
         }
 
@@ -171,6 +176,8 @@ namespace SonKandil.UI
             if (_remaining <= 0) return;
             _remaining -= Time.deltaTime;
             if (_remaining <= 0) { StopCard(); return; }
+            IsCardVisible = true;
+            IsOmenTabVisible = _omenShown;
             float elapsed = _total - _remaining;
             float outgoing = _remaining < fadeSeconds ? _remaining / fadeSeconds : 1;
             _group.alpha = elapsed < fadeInSeconds ? Mathf.Clamp01(elapsed / fadeInSeconds) : outgoing;
