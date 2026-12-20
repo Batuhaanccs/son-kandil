@@ -239,21 +239,22 @@ namespace SonKandil.AI.Horde
                 // --- Animation. The walk cycle follows how far the agent really moved, not how fast it
                 // wants to go: agents pressed against the crowd stand still instead of walking on the spot.
                 float flash = a.FlashTimer > 0f ? 1f : 0f;
+                float eyeBoost = Emboldened ? 2.15f : 1f;
                 a.MovedSpeed = Mathf.Lerp(a.MovedSpeed, moved.magnitude / Mathf.Max(dt, 0.0001f), 1f - Mathf.Exp(-10f * dt));
                 if (a.State == HordeAgent.AgentState.Attacking)
                 {
                     a.AnimTime = a.StateTimer;
-                    a.SetVisuals(PickFrame(data.attackFrames, a.AnimTime, data.attackFrames.Length / Mathf.Max(0.05f, data.attackWindup + 0.2f)), flash);
+                    a.SetVisuals(PickFrame(data.attackFrames, a.AnimTime, data.attackFrames.Length / Mathf.Max(0.05f, data.attackWindup + 0.2f)), flash, 0f, eyeBoost);
                 }
                 else
                 {
                     float ratio = Mathf.Clamp01(a.MovedSpeed / Mathf.Max(0.01f, a.Speed * _speedMultiplier));
                     if (ratio < standStillRatio)
-                        a.SetVisuals(data.walkFrames.Length > 0 ? data.walkFrames[0] : 0, flash);
+                        a.SetVisuals(data.walkFrames.Length > 0 ? data.walkFrames[0] : 0, flash, 0f, eyeBoost);
                     else
                     {
                         a.AnimTime += dt * ratio; // phase advances with speed: no frame jumps when it changes
-                        a.SetVisuals(PickFrame(data.walkFrames, a.AnimTime, data.walkFps), flash);
+                        a.SetVisuals(PickFrame(data.walkFrames, a.AnimTime, data.walkFps), flash, 0f, eyeBoost);
                     }
                 }
             }
@@ -279,9 +280,10 @@ namespace SonKandil.AI.Horde
         {
             a.StateTimer += dt;
             float t = a.StateTimer / a.Data.deathDuration;
-            a.SetVisuals(PickFrame(a.Data.deathFrames, t, a.Data.deathFrames.Length, loop: false), Mathf.Clamp01(1f - t * 4f));
-            // Sink into the ground at the end of the death animation.
-            if (t > 0.6f) a.transform.position += Vector3.down * (dt * 1.5f);
+            float dissolve = a.BurnedBySunlight ? Mathf.Clamp01(t * 1.15f) : Mathf.InverseLerp(0.32f, 1f, t);
+            float eyeBoost = Mathf.Lerp(1f, 0f, Mathf.Clamp01(t * 2.5f));
+            a.SetVisuals(PickFrame(a.Data.deathFrames, t, a.Data.deathFrames.Length, loop: false), Mathf.Clamp01(1f - t * 4f), dissolve, eyeBoost);
+            if (!a.BurnedBySunlight && t > 0.72f) a.transform.position += Vector3.down * (dt * 0.75f);
             return t >= 1f;
         }
 

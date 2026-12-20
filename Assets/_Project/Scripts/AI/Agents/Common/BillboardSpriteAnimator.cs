@@ -12,13 +12,17 @@ namespace SonKandil.AI.Agents
 
         private static readonly int FrameId = Shader.PropertyToID("_Frame");
         private static readonly int FlashId = Shader.PropertyToID("_Flash");
+        private static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
+        private static readonly int EyeBoostId = Shader.PropertyToID("_EyeBoost");
         private MaterialPropertyBlock _block;
         private int[] _frames;
         private float _fps;
         private bool _loop;
         private float _time;
         private float _flashTimer;
-        private float _lastFrame = -1f, _lastFlash = -1f;
+        private float _dissolve;
+        private float _eyeBoost = 1f;
+        private float _lastFrame = -1f, _lastFlash = -1f, _lastDissolve = -1f, _lastEyeBoost = -1f;
         private Vector3 _restPosition, _restScale;
 
         /// <summary>Multiplier on fps for looping clips (set from movement speed).</summary>
@@ -59,6 +63,10 @@ namespace SonKandil.AI.Agents
 
         public void Flash(float seconds = 0.08f) => _flashTimer = seconds;
 
+        public void SetDissolve(float amount) => _dissolve = Mathf.Clamp01(amount);
+
+        public void SetEyeBoost(float boost) => _eyeBoost = Mathf.Max(0f, boost);
+
         public void SetVisible(bool visible)
         {
             if (spriteRenderer != null) spriteRenderer.enabled = visible;
@@ -74,12 +82,18 @@ namespace SonKandil.AI.Agents
             float frame = _frames[i];
             _flashTimer = Mathf.Max(0f, _flashTimer - Time.deltaTime);
             float flash = _flashTimer > 0f ? 1f : 0f;
-            if (frame == _lastFrame && flash == _lastFlash) return;
+            if (frame == _lastFrame && flash == _lastFlash &&
+                Mathf.Abs(_dissolve - _lastDissolve) < 0.004f &&
+                Mathf.Abs(_eyeBoost - _lastEyeBoost) < 0.01f) return;
             _lastFrame = frame;
             _lastFlash = flash;
+            _lastDissolve = _dissolve;
+            _lastEyeBoost = _eyeBoost;
             spriteRenderer.GetPropertyBlock(_block);
             _block.SetFloat(FrameId, frame);
             _block.SetFloat(FlashId, flash);
+            _block.SetFloat(DissolveId, _dissolve);
+            _block.SetFloat(EyeBoostId, _eyeBoost);
             spriteRenderer.SetPropertyBlock(_block);
         }
     }

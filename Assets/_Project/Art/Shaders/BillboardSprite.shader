@@ -1,10 +1,10 @@
-// Son Kandil — lit, fogged, instanced billboard sprite for enemies.
-// - Cylindrical billboard in the vertex stage (turns around Y only, stays upright), so no
-//   per-agent script has to rotate transforms.
-// - Lit by the main light (with shadows) and every additional light (kandil, torches, muzzle
-//   flashes) through URP's Forward+ cluster loop; wrapped diffuse keeps silhouettes readable.
-// - Emission map (glowing eyes) is added after lighting and is not dimmed by darkness or fog.
-// - Per-instance flipbook frame and hit flash via GPU instancing properties.
+// Son Kandil — lit, fogged, instanced billboard sprite for enemies and characters.
+// - Cylindrical billboard in the vertex stage (turns around Y only, stays upright).
+// - Lit by the main light (with shadows) and additional lights through URP Forward+.
+// - Alpha-tested ShadowCaster pass grounds 2D sprites onto the 3D courtyard and steppe.
+// - Subtle pixel-edge rim silhouette catches moon and firelight so figures read cleanly.
+// - Emission map (glowing eyes) pierces fog via ComputeFogIntensity and scales with _EyeBoost.
+// - Per-instance flipbook frame, hit flash, ember dissolve and eye boost via GPU instancing.
 Shader "SonKandil/Billboard Sprite"
 {
     Properties
@@ -21,9 +21,15 @@ Shader "SonKandil/Billboard Sprite"
         _Wrap ("Diffuse Wrap", Range(0,1)) = 0.5
         _FogEmissionKeep ("Emission Kept Through Fog", Range(0,1)) = 0.85
         [HDR] _FlashColor ("Hit Flash Color", Color) = (3,3,3,1)
+        _RimStrength ("Edge Rim Strength", Range(0,1)) = 0.22
+        _RimColor ("Edge Rim Tint", Color) = (0.72, 0.78, 0.95, 1)
+        [HDR] _DissolveColor ("Dissolve Ember Color", Color) = (3.4, 1.05, 0.18, 1)
+        _DissolveWidth ("Dissolve Edge Width", Range(0.02, 0.3)) = 0.12
         // Per-instance (set from script via MaterialPropertyBlock)
         _Frame ("Frame", Float) = 0
         _Flash ("Flash", Range(0,1)) = 0
+        _Dissolve ("Dissolve", Range(0,1)) = 0
+        _EyeBoost ("Eye Boost", Float) = 1
     }
 
     SubShader
@@ -38,20 +44,27 @@ Shader "SonKandil/Billboard Sprite"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
+            float4 _BaseMap_TexelSize;
             half4 _BaseColor;
             half4 _EmissionColor;
             half4 _FlashColor;
+            half4 _RimColor;
+            half4 _DissolveColor;
             float4 _Frames;
             float4 _OmitRect;
             half _Cutoff;
             half _Wrap;
             half _MinLight;
             half _FogEmissionKeep;
+            half _RimStrength;
+            half _DissolveWidth;
         CBUFFER_END
 
         UNITY_INSTANCING_BUFFER_START(PerInstance)
             UNITY_DEFINE_INSTANCED_PROP(float, _Frame)
             UNITY_DEFINE_INSTANCED_PROP(float, _Flash)
+            UNITY_DEFINE_INSTANCED_PROP(float, _Dissolve)
+            UNITY_DEFINE_INSTANCED_PROP(float, _EyeBoost)
         UNITY_INSTANCING_BUFFER_END(PerInstance)
 
         struct Attributes
@@ -82,11 +95,19 @@ Shader "SonKandil/Billboard Sprite"
             float row = grid.y - 1 - floor(f / grid.x);   // frame 0 = top-left
             return (uv + float2(col, row)) / grid;
         }
+
         void ClipProp(float2 uv)
         {
             #if defined(_OMIT_ATLAS_REGION)
             if (all(uv >= _OmitRect.xy) && all(uv < _OmitRect.zw)) discard;
             #endif
+        }
+
+        half PixelHash(float2 uv)
+        {
+            float2 cell = floor(uv * 36.0);
+            float h = frac(sin(dot(cell, float2(127.1, 311.7))) * 43758.5453);
+            return (half)h;
         }
         ENDHLSL
 
@@ -114,6 +135,7 @@ Shader "SonKandil/Billboard Sprite"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv         : TEXCOORD0;
+                float2 localUV    : TEXCOORD4;
                 float3 positionWS : TEXCOORD1;
                 float3 normalWS   : TEXCOORD2;
                 float  fogFactor  : TEXCOORD3;
@@ -130,6 +152,7 @@ Shader "SonKandil/Billboard Sprite"
                 o.positionWS = positionWS;
                 o.normalWS = normalWS;
                 o.positionCS = TransformWorldToHClip(positionWS);
+                o.localUV = input.uv;
                 o.uv = FrameUV(input.uv, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Frame));
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 return o;
@@ -147,9 +170,20 @@ Shader "SonKandil/Billboard Sprite"
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
                 clip(albedo.a - _Cutoff);
 
+                // Pixelated ash/ember dissolve (for death and dawn sunlight burning)
+                half dissolve = (half)UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Dissolve);
+                half dissolveEdge = 0;
+                if (dissolve > 0.001h)
+                {
+                    half noise = PixelHash(input.localUV) * 0.72h + (1.0h - (half)input.localUV.y) * 0.28h;
+                    half threshold = dissolve * (1.0h + _DissolveWidth);
+                    clip(noise - threshold);
+                    dissolveEdge = 1.0h - saturate((noise - threshold) / max(_DissolveWidth, 0.001h));
+                }
+
                 half3 n = normalize(input.normalWS);
 
-                // Main light (moon) with shadows
+                // Main light (moon/sun) with shadows
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 Light mainLight = GetMainLight(shadowCoord);
                 half3 lighting = mainLight.color * (WrapDiffuse(n, mainLight.direction) * mainLight.shadowAttenuation);
@@ -179,18 +213,113 @@ Shader "SonKandil/Billboard Sprite"
                 #endif
 
                 half3 color = albedo.rgb * max(lighting, _MinLight);
+
+                // Crisp 1-texel silhouette rim along top/side alpha edges so 2D sprites read clearly in fog
+                if (_RimStrength > 0.001h)
+                {
+                    float2 stepUV = _BaseMap_TexelSize.xy;
+                    float2 grid = max(_Frames.xy, 1);
+                    float2 cellMin = floor(input.uv * grid) / grid;
+                    float2 cellMax = cellMin + 1.0 / grid - stepUV * 0.5;
+                    half aUp = input.uv.y + stepUV.y < cellMax.y ? SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv + float2(0, stepUV.y)).a : 0;
+                    half aL  = input.uv.x - stepUV.x > cellMin.x ? SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv - float2(stepUV.x, 0)).a : 0;
+                    half aR  = input.uv.x + stepUV.x < cellMax.x ? SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv + float2(stepUV.x, 0)).a : 0;
+                    half edge = saturate((1.0h - aUp) * 0.9h + (1.0h - min(aL, aR)) * 0.45h);
+                    half3 rimLight = max(mainLight.color * 0.55h + lighting * 0.35h, half3(0.08h, 0.1h, 0.16h));
+                    color += rimLight * _RimColor.rgb * (edge * _RimStrength);
+                }
+
                 color = MixFog(color, input.fogFactor);
 
-                // Glowing eyes: added after fog, mostly unaffected by it, so they read in the dark.
-                half3 emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb * _EmissionColor.rgb;
-                half fogKeep = lerp(1, saturate(input.fogFactor), 1 - _FogEmissionKeep);
+                // Glowing eyes: added after fog using ComputeFogIntensity so Exp/Exp2 fog preserves eye glow.
+                half eyeBoost = max(0.0h, (half)UNITY_ACCESS_INSTANCED_PROP(PerInstance, _EyeBoost));
+                half3 eyeTint = eyeBoost > 1.05h ? lerp(_EmissionColor.rgb, half3(3.2h, 0.25h, 0.12h), saturate((eyeBoost - 1.0h) * 0.65h)) : _EmissionColor.rgb;
+                half3 emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb * eyeTint * eyeBoost;
+                half fogKeep = lerp(1.0h, (half)ComputeFogIntensity(input.fogFactor), 1.0h - _FogEmissionKeep);
                 color += emission * fogKeep;
 
+                // Glowing ember edge while dissolving
+                if (dissolveEdge > 0.001h)
+                    color = lerp(color, _DissolveColor.rgb, dissolveEdge * dissolveEdge);
+
                 // Hit flash
-                half flash = UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Flash);
+                half flash = (half)UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Flash);
                 color = lerp(color, _FlashColor.rgb, flash);
 
                 return half4(color, 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            Cull Off
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+            #pragma shader_feature_local_fragment _OMIT_ATLAS_REGION
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 _LightDirection;
+            float3 _LightPosition;
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv         : TEXCOORD0;
+                float2 localUV    : TEXCOORD1;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings Vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                float3 originWS = TransformObjectToWorld(float3(0, 0, 0));
+                float3 scale = float3(length(UNITY_MATRIX_M._m00_m10_m20), length(UNITY_MATRIX_M._m01_m11_m21), 1);
+                #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                    float3 lightDirWS = normalize(_LightPosition - originWS);
+                #else
+                    float3 lightDirWS = _LightDirection;
+                #endif
+                float3 flatDir = float3(lightDirWS.x, 0, lightDirWS.z);
+                float3 forward = length(flatDir) > 1e-4 ? normalize(flatDir) : float3(0, 0, 1);
+                float3 right = float3(forward.z, 0, -forward.x);
+                float3 positionWS = originWS + right * input.positionOS.x * scale.x + float3(0, 1, 0) * input.positionOS.y * scale.y;
+                positionWS = ApplyShadowBias(positionWS, forward, lightDirWS);
+                o.positionCS = TransformWorldToHClip(positionWS);
+                #if UNITY_REVERSED_Z
+                    o.positionCS.z = min(o.positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                #else
+                    o.positionCS.z = max(o.positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                #endif
+                o.localUV = input.uv;
+                o.uv = FrameUV(input.uv, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Frame));
+                return o;
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                ClipProp(input.uv);
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a - _Cutoff);
+                half dissolve = (half)UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Dissolve);
+                if (dissolve > 0.001h)
+                {
+                    half noise = PixelHash(input.localUV) * 0.72h + (1.0h - (half)input.localUV.y) * 0.28h;
+                    clip(noise - dissolve * (1.0h + _DissolveWidth));
+                }
+                return 0;
             }
             ENDHLSL
         }
@@ -213,6 +342,7 @@ Shader "SonKandil/Billboard Sprite"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv         : TEXCOORD0;
+                float2 localUV    : TEXCOORD1;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -223,6 +353,7 @@ Shader "SonKandil/Billboard Sprite"
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
                 float3 originWS, normalWS;
                 o.positionCS = TransformWorldToHClip(BillboardWorldPosition(input.positionOS.xyz, originWS, normalWS));
+                o.localUV = input.uv;
                 o.uv = FrameUV(input.uv, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Frame));
                 return o;
             }
@@ -232,6 +363,12 @@ Shader "SonKandil/Billboard Sprite"
                 UNITY_SETUP_INSTANCE_ID(input);
                 ClipProp(input.uv);
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a - _Cutoff);
+                half dissolve = (half)UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Dissolve);
+                if (dissolve > 0.001h)
+                {
+                    half noise = PixelHash(input.localUV) * 0.72h + (1.0h - (half)input.localUV.y) * 0.28h;
+                    clip(noise - dissolve * (1.0h + _DissolveWidth));
+                }
                 return input.positionCS.z;
             }
             ENDHLSL

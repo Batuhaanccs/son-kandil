@@ -27,3 +27,6 @@ MonoBehaviour:
   discColor: {r: 1, g: 0.92, b: 0.75, a: 1}
   discSize: 0.0012
   discHalo: 1.2
+  cloudDensity: 0.24
+  cloudSpeed: 0.012
+  eclipse: 0

@@ -53,6 +53,9 @@ namespace SonKandil.Rendering
         private static readonly int DiscColorId = Shader.PropertyToID("_MoonColor");
         private static readonly int DiscSizeId = Shader.PropertyToID("_MoonSize");
         private static readonly int DiscHaloId = Shader.PropertyToID("_MoonHalo");
+        private static readonly int CloudDensityId = Shader.PropertyToID("_CloudDensity");
+        private static readonly int CloudSpeedId = Shader.PropertyToID("_CloudSpeed");
+        private static readonly int EclipseId = Shader.PropertyToID("_Eclipse");
 
         private Material _skyInstance;
         private Material _skyOriginal;
@@ -229,6 +232,9 @@ namespace SonKandil.Rendering
                 p.discColor = _skyInstance.GetColor(DiscColorId);
                 p.discSize = _skyInstance.GetFloat(DiscSizeId);
                 p.discHalo = _skyInstance.GetFloat(DiscHaloId);
+                p.cloudDensity = _skyInstance.GetFloat(CloudDensityId);
+                p.cloudSpeed = _skyInstance.GetFloat(CloudSpeedId);
+                p.eclipse = _skyInstance.GetFloat(EclipseId);
             }
             return p;
         }
@@ -259,6 +265,9 @@ namespace SonKandil.Rendering
             _skyInstance.SetColor(DiscColorId, Color.Lerp(a.discColor, b.discColor, k));
             _skyInstance.SetFloat(DiscSizeId, Mathf.Lerp(a.discSize, b.discSize, k));
             _skyInstance.SetFloat(DiscHaloId, Mathf.Lerp(a.discHalo, b.discHalo, k));
+            _skyInstance.SetFloat(CloudDensityId, Mathf.Lerp(a.cloudDensity, b.cloudDensity, k));
+            _skyInstance.SetFloat(CloudSpeedId, Mathf.Lerp(a.cloudSpeed, b.cloudSpeed, k));
+            _skyInstance.SetFloat(EclipseId, Mathf.Lerp(a.eclipse, b.eclipse, k));
             if (skyLight != null) _skyInstance.SetVector(DiscDirId, -skyLight.transform.forward);
         }
     }

@@ -34,5 +34,8 @@ namespace SonKandil.Rendering
         public Color discColor = new Color(0.85f, 0.88f, 1f);
         [Range(0.0002f, 0.02f)] public float discSize = 0.0008f;
         [Range(0f, 3f)] public float discHalo = 0.45f;
+        [Range(0f, 1f)] public float cloudDensity = 0.32f;
+        [Range(0f, 0.25f)] public float cloudSpeed = 0.016f;
+        [Range(0f, 1f)] public float eclipse = 0f;
     }
 }

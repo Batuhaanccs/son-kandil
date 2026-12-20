@@ -41,11 +41,15 @@ namespace SonKandil.AI.Horde
         public float FlashTimer { get; set; }
         /// <summary>Seconds left of a shove stagger: no steering, no attacking.</summary>
         public float StunTimer { get; set; }
+        /// <summary>True when killed by dawn sunlight (burns into bright embers immediately).</summary>
+        public bool BurnedBySunlight { get; private set; }
 
         private static readonly int FrameId = Shader.PropertyToID("_Frame");
         private static readonly int FlashId = Shader.PropertyToID("_Flash");
+        private static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
+        private static readonly int EyeBoostId = Shader.PropertyToID("_EyeBoost");
         private MaterialPropertyBlock _block;
-        private float _lastFrame = -1f, _lastFlash = -1f;
+        private float _lastFrame = -1f, _lastFlash = -1f, _lastDissolve = -1f, _lastEyeBoost = -1f;
 
         private void Awake()
         {
@@ -82,6 +86,10 @@ namespace SonKandil.AI.Horde
             AnimTime = UnityEngine.Random.value;
             FlashTimer = 0f;
             StunTimer = 0f;
+            BurnedBySunlight = false;
+            _lastDissolve = -1f;
+            _lastEyeBoost = -1f;
+            SetVisuals(0f, 0f, 0f, 1f);
             SetCollidersEnabled(true);
             transform.localScale = Vector3.one;
         }
@@ -91,6 +99,7 @@ namespace SonKandil.AI.Horde
         private void OnDied(DamageInfo info)
         {
             State = AgentState.Dying;
+            BurnedBySunlight = info.Type == DamageType.Sunlight;
             HasAttackSlot = false;
             StateTimer = 0f;
             SetCollidersEnabled(false);
@@ -112,15 +121,22 @@ namespace SonKandil.AI.Horde
             foreach (Collider c in extraColliders) if (c != null) c.enabled = on;
         }
 
-        /// <summary>Pushes animation frame and hit flash to the GPU only when they change.</summary>
-        public void SetVisuals(float frame, float flash)
+        /// <summary>Pushes animation frame, hit flash, dissolve and eye boost to the GPU only when they change.</summary>
+        public void SetVisuals(float frame, float flash, float dissolve = 0f, float eyeBoost = 1f)
         {
-            if (spriteRenderer == null || (frame == _lastFrame && flash == _lastFlash)) return;
+            if (spriteRenderer == null) return;
+            if (frame == _lastFrame && flash == _lastFlash &&
+                Mathf.Abs(dissolve - _lastDissolve) < 0.004f &&
+                Mathf.Abs(eyeBoost - _lastEyeBoost) < 0.01f) return;
             _lastFrame = frame;
             _lastFlash = flash;
+            _lastDissolve = dissolve;
+            _lastEyeBoost = eyeBoost;
             spriteRenderer.GetPropertyBlock(_block);
             _block.SetFloat(FrameId, frame);
             _block.SetFloat(FlashId, flash);
+            _block.SetFloat(DissolveId, dissolve);
+            _block.SetFloat(EyeBoostId, eyeBoost);
             spriteRenderer.SetPropertyBlock(_block);
         }
     }
