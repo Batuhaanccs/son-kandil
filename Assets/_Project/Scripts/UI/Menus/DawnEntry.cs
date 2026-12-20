@@ -1,4 +1,4 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 
 namespace SonKandil.UI
@@ -9,8 +9,16 @@ namespace SonKandil.UI
         [SerializeField] private GameObject lantern, lightPane;
         [SerializeField] private float minimum = 42, spacing = 12;
 
+        private string _name, _line;
+        private bool _rescued, _closing;
+        private Color _tint;
+
+        /// <summary>Lays the entry out again with its last content (after the panel became visible).</summary>
+        public float Relayout(float top) => Show(top, _name, _line, _rescued, _closing, _tint);
+
         public float Show(float top, string nameText, string line, bool rescued, bool closing, Color tint)
         {
+            _name = nameText; _line = line; _rescued = rescued; _closing = closing; _tint = tint;
             var rect = (RectTransform)transform;
             rect.anchoredPosition = Vector2.down * top;
             lantern.SetActive(!closing);
