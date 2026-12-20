@@ -140,8 +140,9 @@ MonoBehaviour:
     m_ColorSpace: -1
     m_NumColorKeys: 2
     m_NumAlphaKeys: 2
-  alwaysVisible: 1
-  showAfterHit: 3
+  alwaysVisible: 0
+  showAfterHit: 5
+  fullSizeDistance: 6
 --- !u!1 &3660519244625001527
 GameObject:
   m_ObjectHideFlags: 0
