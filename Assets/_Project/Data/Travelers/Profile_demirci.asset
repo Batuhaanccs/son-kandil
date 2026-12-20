@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
   m_Name: Profile_demirci
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  anonymous: 0
   displayName: Demirci Hasan Usta
   profession: demirci
   spriteMaterial: {fileID: 2100000, guid: 59e5f40bd0de569498e405223bd96599, type: 2}
@@ -19,4 +20,8 @@ MonoBehaviour:
     oca\u011F\u0131 yakar\u0131m."
   vendorGreeting: "Demir sab\u0131rla d\xF6v\xFCl\xFCr. Ne laz\u0131m?\nNamlunu getir,
     bir bakal\u0131m.\nBu k\u0131l\u0131\xE7 bir gece daha dayan\u0131r."
+  epilogueLine: "Demirci Hasan Usta'n\u0131n \xF6rs\xFC baharda yine \xE7ald\u0131.
+    \u0130lk nal\u0131, yolda buldu\u011Fu bir taya \xE7akt\u0131."
+  lostEpilogueLine: "Demirci Hasan Usta'n\u0131n \xF6rs\xFCne kar d\xFC\u015Ft\xFC.
+    Bahar geldi, \xF6rs\xFCn ba\u015F\u0131na ge\xE7en olmad\u0131."
   rescueGold: 0

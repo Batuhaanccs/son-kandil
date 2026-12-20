@@ -3,6 +3,8 @@
     "rootNamespace": "SonKandil.UI",
     "references": [
         "SonKandil.Core",
+        "SonKandil.Input",
+        "Unity.Cinemachine",
         "SonKandil.AI",
         "SonKandil.Combat",
         "SonKandil.Waves",

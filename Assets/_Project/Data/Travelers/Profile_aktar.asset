@@ -12,10 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
   m_Name: Profile_aktar
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  anonymous: 0
   displayName: "Aktar G\xFClizar Ana"
   profession: aktar
   spriteMaterial: {fileID: 2100000, guid: b4ce03c3b83ee2a48ab6fd0486804f4c, type: 2}
   rescueLine: "Heybemde nazar boncu\u011Fu da var, merhem de. Hepsi sizin."
   vendorGreeting: "Gel kuzum. Yaraya merhem, g\xF6ze boncuk.\nYolun uzun. \xC7ar\u0131\u011F\u0131n
     sa\u011Flam olsun.\nK\xF6t\xFC g\xF6z bu avluya giremez."
+  epilogueLine: "Aktar G\xFClizar Ana avluya bir avu\xE7 nane ekti. Yaz\u0131n b\xFCt\xFCn
+    han nane koktu."
+  lostEpilogueLine: "Aktar G\xFClizar Ana'dan bir kese ada\xE7ay\u0131 kald\u0131.
+    Son demli\u011Fi de bir hastaya kaynatt\u0131lar."
   rescueGold: 0

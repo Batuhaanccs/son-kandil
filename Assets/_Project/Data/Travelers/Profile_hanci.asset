@@ -12,10 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c53975200b300144e99cd97ad9a1fcf9, type: 3}
   m_Name: Profile_hanci
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Agents.Traveler.TravelerProfile
+  anonymous: 0
   displayName: "Hanc\u0131 Musa Baba"
   profession: hanci
   spriteMaterial: {fileID: 2100000, guid: 956f75c25af503f42958b0cf72a48d4a, type: 2}
   rescueLine: "Kap\u0131 yerinde durduk\xE7a bu han da durur, evlat."
   vendorGreeting: "Gel evlat. S\u0131cak \xE7orba da var, barut da.\nGece uzun olacak.
     Eksi\u011Fini \u015Fimdi tamamla.\nKap\u0131y\u0131 sen tut, gerisini ben d\xFC\u015F\xFCn\xFCr\xFCm."
+  epilogueLine: "Hanc\u0131 Musa Baba her ak\u015Fam sofraya bir k\xE2se fazla koydu.
+    Yoldur bu, gelen olur, derdi."
+  lostEpilogueLine: "Hanc\u0131 Musa Baba'n\u0131n kep\xE7esi ocak ba\u015F\u0131nda
+    as\u0131l\u0131 kald\u0131. \xC7orbay\u0131 o k\u0131\u015F yolcular pi\u015Firdi."
   rescueGold: 0

@@ -12,6 +12,8 @@ namespace SonKandil.AI.Agents.Traveler
         public Material spriteMaterial;
         [TextArea] public string rescueLine;
         [TextArea] public string vendorGreeting;
+        [TextArea] public string epilogueLine;
+        [TextArea] public string lostEpilogueLine;
         [Min(0)] public int rescueGold;
     }
 }
