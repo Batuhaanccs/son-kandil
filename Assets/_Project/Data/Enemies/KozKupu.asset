@@ -10,30 +10,34 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c04f15691ff91584bb84b69a76aacbb6, type: 3}
-  m_Name: YelKarakoncolos
+  m_Name: KozKupu
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Horde.EnemyData
-  displayName: Yel-Karakoncolos
-  maxHealth: 24
-  moveSpeed: 5.1
+  displayName: "K\xF6z K\xFCp\xFC"
+  maxHealth: 32
+  moveSpeed: 3.85
   speedVariance: 0.14
-  acceleration: 18
-  radius: 0.3
-  separationStrength: 2.2
-  aggroRadius: 13
-  loseAggroRadius: 18
-  attackDamage: 5
-  attackRange: 1.05
-  attackCooldown: 0.8
-  attackWindup: 0.18
-  goldReward: 2
-  scale: 0.88
-  shoveResistance: 0
-  deathDuration: 0.55
-  deathBlastRadius: 0
-  deathBlastDamage: 0
-  deathBlastKnockback: 8
+  acceleration: 16
+  radius: 0.35
+  separationStrength: 2.4
+  aggroRadius: 11
+  loseAggroRadius: 16
+  attackDamage: 7
+  attackRange: 1.1
+  attackCooldown: 1
+  attackWindup: 0.22
+  siegeDamageScale: 1
+  pursuitSpeedScale: 1
+  goldReward: 3
+  scale: 1.05
+  shoveResistance: 0.1
+  deathDuration: 0.5
+  deathBlastRadius: 3.6
+  deathBlastDamage: 28
+  deathBlastKnockback: 2.5
   deathBlastPlayerScale: 0.35
-  walkFps: 11
+  deathBlastGateDamage: 38
+  deathBlastAllyScale: 0.12
+  walkFps: 9
   walkFrames: 00000000010000000200000003000000
   attackFrames: 0400000005000000
   deathFrames: 0600000007000000

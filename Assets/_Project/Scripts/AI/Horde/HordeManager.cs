@@ -63,7 +63,6 @@ namespace SonKandil.AI.Horde
         private float _speedMultiplier = 1f;
         private float _damageMultiplier = 1f;
         private readonly Collider[] _blastHits = new Collider[24];
-        private readonly HashSet<ExplosiveBarrel> _blastBarrels = new();
         public bool Emboldened => _speedMultiplier > 1f;
         public bool EclipseFrenzy => _eclipseFrenzy;
 
@@ -183,48 +182,46 @@ namespace SonKandil.AI.Horde
                 Vector3 to = other.transform.position - dead.transform.position;
                 to.y = 0f;
                 float dSq = to.sqrMagnitude;
-                if (dSq > rSq) continue;
-                float k = 1f - Mathf.Sqrt(dSq) / r;
+                if (dSq >= rSq) continue;
+                float k = data.BlastAt(Mathf.Sqrt(dSq), 1f);
                 Vector3 dir = dSq > 0.0001f ? to.normalized : Vector3.forward;
                 if (data.deathBlastKnockback > 0f)
-                    other.Shove(dir, data.deathBlastKnockback * Mathf.Lerp(0.45f, 1f, k), 0.65f);
+                    other.Shove(dir, data.deathBlastKnockback * k, 0.25f * k);
                 if (data.deathBlastDamage > 0f && other.Health.CanTakeDamage)
-                    other.Health.TakeDamage(new DamageInfo(data.deathBlastDamage * Mathf.Lerp(0.4f, 1f, k),
+                    other.Health.TakeDamage(new DamageInfo(data.deathBlastDamage * data.deathBlastAllyScale * k,
                         DamageType.Explosion, other.transform.position + Vector3.up * 0.7f, dir, source));
             }
 
-            // Light splash on player or gate if standing right beside the blast.
-            if (data.deathBlastDamage > 0f && data.deathBlastPlayerScale > 0f)
+            if (player != null && playerHealth != null && playerHealth.CanTakeDamage)
             {
-                float splashDmg = data.deathBlastDamage * data.deathBlastPlayerScale;
-                if (player != null && playerHealth != null && playerHealth.CanTakeDamage)
-                {
-                    Vector3 toP = player.position - dead.transform.position;
-                    if (toP.sqrMagnitude <= rSq)
-                        playerHealth.TakeDamage(new DamageInfo(splashDmg * (1f - toP.magnitude / r),
-                            DamageType.Explosion, player.position + Vector3.up, toP.normalized, dead.gameObject));
-                }
-                if (_siegeCollider != null && siegeHealth != null && siegeHealth.CanTakeDamage)
-                {
-                    Vector3 pt = _siegeCollider.ClosestPointOnBounds(dead.transform.position);
-                    Vector3 toG = pt - dead.transform.position;
-                    toG.y = 0f;
-                    if (toG.sqrMagnitude <= rSq)
-                        siegeHealth.TakeDamage(new DamageInfo(splashDmg * 0.8f, DamageType.Explosion, pt, toG.normalized, dead.gameObject));
-                }
+                Vector3 toP = player.position - dead.transform.position;
+                float damage = data.BlastAt(toP.magnitude, data.deathBlastDamage * data.deathBlastPlayerScale);
+                if (damage > 0f)
+                    playerHealth.TakeDamage(new DamageInfo(damage, DamageType.Explosion,
+                        player.position + Vector3.up, toP.normalized, dead.gameObject));
+            }
+            if (_siegeCollider != null && siegeHealth != null && siegeHealth.CanTakeDamage)
+            {
+                Vector3 pt = _siegeCollider.ClosestPointOnBounds(dead.transform.position);
+                Vector3 toG = pt - dead.transform.position;
+                toG.y = 0f;
+                float damage = data.BlastAt(toG.magnitude, data.deathBlastGateDamage);
+                if (damage > 0f)
+                    siegeHealth.TakeDamage(new DamageInfo(damage, DamageType.Explosion, pt, toG.normalized, dead.gameObject));
             }
 
-            // Trigger any powder kegs within the ember blast.
-            _blastBarrels.Clear();
+            // A barrel can synchronously kill another fiend. Keep each detonation's pending kegs separate.
+            HashSet<ExplosiveBarrel> barrels = null;
             int n = Physics.OverlapSphereNonAlloc(center, r, _blastHits, blastBarrelMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 Collider c = _blastHits[i];
                 if (c == null) continue;
                 ExplosiveBarrel keg = c.GetComponentInParent<ExplosiveBarrel>();
-                if (keg != null) _blastBarrels.Add(keg);
+                if (keg != null) (barrels ??= new HashSet<ExplosiveBarrel>()).Add(keg);
             }
-            foreach (var keg in _blastBarrels)
+            if (barrels == null) return;
+            foreach (var keg in barrels)
                 if (keg != null) keg.Explode(source);
         }
 
@@ -304,7 +301,8 @@ namespace SonKandil.AI.Horde
                     {
                         a.AttackLanded = true;
                         if (target != null && target.CanTakeDamage && distToTarget <= data.attackRange * 1.3f)
-                            target.TakeDamage(new DamageInfo(data.attackDamage * _damageMultiplier, DamageType.Melee, targetPoint,
+                            target.TakeDamage(new DamageInfo(data.attackDamage * _damageMultiplier *
+                                (a.ChasingPlayer ? 1f : data.siegeDamageScale), DamageType.Melee, targetPoint,
                                 toTarget.normalized, a.gameObject));
                     }
                     if (a.StateTimer >= data.attackWindup + 0.2f) a.State = HordeAgent.AgentState.Moving;
@@ -335,6 +333,7 @@ namespace SonKandil.AI.Horde
                     if (flow == Vector3.zero && distToTarget > 0.01f) flow = toTarget / distToTarget; // at goal cell
                     Vector3 separation = _hash.Separation(i, data.radius * 2f) * data.separationStrength;
                     float moveSpeed = a.Speed * _speedMultiplier * a.SlowFactor;
+                    if (a.ChasingPlayer) moveSpeed *= data.pursuitSpeedScale;
                     Vector3 desired = flow * moveSpeed + separation;
                     a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.ClampMagnitude(desired, moveSpeed * 1.3f), data.acceleration * dt);
                 }

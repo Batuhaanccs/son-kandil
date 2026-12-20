@@ -159,7 +159,7 @@ namespace SonKandil.AI.Agents.Guard
                 foreach (HordeAgent a in horde.Agents)
                 {
                     if (a == null || !a.isActiveAndEnabled || a.State == HordeAgent.AgentState.Dying || !a.Health.IsAlive) continue;
-                    Consider(a.transform, a.Health, ref best);
+                    Consider(a.transform, a.Health, ref best, a.AimHeight);
                 }
             }
             foreach (IEliteAgent e in EliteRegistry.All)

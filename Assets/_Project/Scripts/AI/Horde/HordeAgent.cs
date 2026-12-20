@@ -21,6 +21,7 @@ namespace SonKandil.AI.Horde
 
         public event Action<HordeAgent, DamageInfo> Killed;
 
+        public float AimHeight => bodyCollider != null ? bodyCollider.bounds.center.y - transform.position.y : 1f;
         public EnemyData Data { get; private set; }
         public Health Health { get; private set; }
         public PooledObject Pooled { get; private set; }
