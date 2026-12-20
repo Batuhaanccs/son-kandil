@@ -288,6 +288,7 @@ namespace SonKandil.AI.Horde
 
                 a.AttackCooldown -= dt;
                 a.FlashTimer = Mathf.Max(0f, a.FlashTimer - dt);
+                if (a.SlowTimer > 0f) a.SlowTimer = Mathf.Max(0f, a.SlowTimer - dt);
 
                 // --- Shove stagger: slide with the knock-back, no steering or attacking
                 if (a.StunTimer > 0f)
@@ -333,8 +334,9 @@ namespace SonKandil.AI.Horde
                     Vector3 flow = field.DirectionAt(pos);
                     if (flow == Vector3.zero && distToTarget > 0.01f) flow = toTarget / distToTarget; // at goal cell
                     Vector3 separation = _hash.Separation(i, data.radius * 2f) * data.separationStrength;
-                    Vector3 desired = flow * (a.Speed * _speedMultiplier) + separation;
-                    a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.ClampMagnitude(desired, a.Speed * _speedMultiplier * 1.3f), data.acceleration * dt);
+                    float moveSpeed = a.Speed * _speedMultiplier * a.SlowFactor;
+                    Vector3 desired = flow * moveSpeed + separation;
+                    a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.ClampMagnitude(desired, moveSpeed * 1.3f), data.acceleration * dt);
                 }
 
                 // --- Move with wall sliding against blocked grid cells

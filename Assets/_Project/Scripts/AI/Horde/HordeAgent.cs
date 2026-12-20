@@ -41,6 +41,10 @@ namespace SonKandil.AI.Horde
         public float FlashTimer { get; set; }
         /// <summary>Seconds left of a shove stagger: no steering, no attacking.</summary>
         public float StunTimer { get; set; }
+        /// <summary>Seconds left of a movement slow (e.g. boiling pitch pool).</summary>
+        public float SlowTimer { get; set; }
+        private float _slowFactor = 1f;
+        public float SlowFactor => SlowTimer > 0f ? _slowFactor : 1f;
         /// <summary>True when killed by dawn sunlight (burns into bright embers immediately).</summary>
         public bool BurnedBySunlight { get; private set; }
 
@@ -86,6 +90,8 @@ namespace SonKandil.AI.Horde
             AnimTime = UnityEngine.Random.value;
             FlashTimer = 0f;
             StunTimer = 0f;
+            SlowTimer = 0f;
+            _slowFactor = 1f;
             BurnedBySunlight = false;
             _lastDissolve = -1f;
             _lastEyeBoost = -1f;
@@ -115,6 +121,14 @@ namespace SonKandil.AI.Horde
             StunTimer = Mathf.Max(StunTimer, stunSeconds * factor);
             if (State == AgentState.Attacking) State = AgentState.Moving; // interrupted
             HasAttackSlot = false;
+        }
+
+        public void ApplySlow(float factor, float duration)
+        {
+            if (State == AgentState.Dying) return;
+            float clamped = Mathf.Clamp(factor, 0.25f, 1f);
+            if (SlowTimer <= 0f || clamped < _slowFactor) _slowFactor = clamped;
+            SlowTimer = Mathf.Max(SlowTimer, duration);
         }
 
         private void SetCollidersEnabled(bool on)

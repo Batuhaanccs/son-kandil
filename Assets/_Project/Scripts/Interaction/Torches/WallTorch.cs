@@ -103,6 +103,20 @@ namespace SonKandil.Interaction
             if (instant) ApplyLevel();
         }
 
+        /// <summary>Relights the torch from the Kandil Flare wave without double-crediting player Har/gold.</summary>
+        public void RelightByFlare()
+        {
+            if (IsLit) return;
+            IsLit = true;
+            _target = 1f;
+            _relightFlare = relightFlareBonus;
+            foreach (ParticleSystem p in flames) if (p != null) p.Play(true);
+            foreach (Renderer r in flameRenderers) if (r != null) r.enabled = true;
+            if (soundChannel != null) soundChannel.Play(relightCue, transform.position, 0.7f);
+            RepelNearbyEnemies();
+            ApplyLevel();
+        }
+
         private void RepelNearbyEnemies()
         {
             if (relightRepelRadius <= 0f || relightRepelSpeed <= 0f) return;

@@ -22,7 +22,7 @@ namespace SonKandil.UI
         private Image _fill;
         private TMP_Text _label;
         private float _har;
-        private bool _wasBlazing;
+        private int _tier = -1; // 0 = building, 1 = blazing, 2 = full ready
 
         private void Awake() => BuildWidget();
 
@@ -45,11 +45,13 @@ namespace SonKandil.UI
                 _fill.rectTransform.anchorMax = new Vector2(_har, 1f);
                 _fill.color = Color.Lerp(warmFillColor, blazeFillColor, Mathf.InverseLerp(0.45f, 1f, _har));
             }
-            bool blazing = _har >= 0.75f;
-            if (_label != null && (blazing != _wasBlazing || string.IsNullOrEmpty(_label.text)))
+            int tier = _har >= 0.995f ? 2 : _har >= 0.75f ? 1 : 0;
+            if (_label != null && (tier != _tier || string.IsNullOrEmpty(_label.text)))
             {
-                _wasBlazing = blazing;
-                _label.text = blazing ? "KANDİL HARLANDI · Hızlı Dolum" : "Kandil Harı";
+                _tier = tier;
+                _label.text = tier == 2 ? "[V] KANDİL PARLAMASI · HAZIR!"
+                    : tier == 1 ? "KANDİL HARLANDI · Hızlı Dolum"
+                    : "Kandil Harı";
             }
         }
 
@@ -58,6 +60,16 @@ namespace SonKandil.UI
             if (_group == null) return;
             float target = _har > 0.02f ? 1f : 0f;
             _group.alpha = Mathf.MoveTowards(_group.alpha, target, Time.unscaledDeltaTime * 5f);
+            if (_tier == 2 && _fill != null && _label != null)
+            {
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 9f);
+                _fill.color = Color.Lerp(blazeFillColor, new Color(1f, 0.94f, 0.65f, 1f), pulse * 0.7f);
+                _label.color = Color.Lerp(labelColor, Color.white, pulse * 0.65f);
+            }
+            else if (_label != null)
+            {
+                _label.color = labelColor;
+            }
         }
 
         private void BuildWidget()
