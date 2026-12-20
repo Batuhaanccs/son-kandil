@@ -7,13 +7,15 @@ namespace SonKandil.Combat
         public readonly int MagazineSize;
         public readonly int Reserve;
         public readonly bool Reloading;
+        public readonly bool Recovered;
 
-        public AmmoState(int magazine, int magazineSize, int reserve, bool reloading)
+        public AmmoState(int magazine, int magazineSize, int reserve, bool reloading, bool recovered = false)
         {
             Magazine = magazine;
             MagazineSize = magazineSize;
             Reserve = reserve;
             Reloading = reloading;
+            Recovered = recovered;
         }
     }
 }

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d079c5e70d52457890961ec5d22faf06, type: 3}
+  m_Name: Blessing_SekenKursun2
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.ShotBlessing
+  displayName: "Seken Kur\u015Fun II"
+  description: "Kur\u015Fun 6 m i\xE7indeki 2 ek hedefe seker. \u0130lk sekme %50
+    hasar verir."
+  flavour: "Her sekmede h\u0131z\u0131n\u0131 biraz yitirir."
+  weight: 1.4
+  maxTakes: 1
+  kind: 0
+  rank: 2
+  firstDawn: 6
+  killsPerRound: 2
+  radius: 6
+  damageFraction: 0.5
+  retention: 0.75
+  pelletLimit: 4

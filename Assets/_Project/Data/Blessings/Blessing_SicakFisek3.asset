@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d079c5e70d52457890961ec5d22faf06, type: 3}
+  m_Name: Blessing_SicakFisek3
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.ShotBlessing
+  displayName: "S\u0131cak Fi\u015Fek III"
+  description: "\xD6ld\xFCren her at\u0131\u015Fta silah\u0131na 1 fi\u015Fek geri
+    d\xF6ner."
+  flavour: "Iska ge\xE7me, barutun bitmesin."
+  weight: 1.4
+  maxTakes: 1
+  kind: 1
+  rank: 3
+  firstDawn: 25
+  killsPerRound: 1
+  radius: 7
+  damageFraction: 0.55
+  retention: 0.75
+  pelletLimit: 4

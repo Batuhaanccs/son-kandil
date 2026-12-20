@@ -76,6 +76,7 @@ namespace SonKandil.Player
         private readonly HashSet<IShovable> _shockedBodies = new();
 
         public WeaponData CurrentWeapon => _current >= 0 ? _slots[_current].Data : null;
+        public ShotBlessings Blessings { get; } = new();
         public int CurrentUpgradeLevel => _current >= 0 ? _slots[_current].UpgradeLevel : 0;
         public event System.Action<WeaponData, int> WeaponUpgraded;
         public bool IsReloading => _reloading;
@@ -220,6 +221,23 @@ namespace SonKandil.Player
             Fire(slot);
         }
 
+        private bool FireVolley(Slot slot, Vector3 origin, Vector3 forward, Vector3 muzzle, float spread,
+            float damageMultiplier, int pellets)
+        {
+            WeaponData data = slot.Data;
+            ShotBlessings volley = Blessings.BeginVolley();
+            for (int i = 0; i < pellets; i++)
+            {
+                Vector3 direction = ApplySpread(forward, spread);
+                ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject,
+                    damageMultiplier, slot.ExtraPenetration, _damagePoints, volley);
+                SpawnShotEffects(data, shot, muzzle, _damagePoints);
+            }
+            if (volley == null || !volley.FinishVolley(data, gameObject, effectPool)) return false;
+            slot.Magazine++;
+            return true;
+        }
+
         private void Fire(Slot slot)
         {
             WeaponData data = slot.Data;
@@ -229,14 +247,7 @@ namespace SonKandil.Player
             Vector3 forward = aimOrigin.forward;
             float spread = CurrentSpread(data) * slot.SpreadMultiplier;
             Vector3 muzzle = viewmodel != null ? viewmodel.MuzzlePosition : origin;
-
-            for (int i = 0; i < data.pellets; i++)
-            {
-                Vector3 direction = ApplySpread(forward, spread);
-                ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject,
-                    slot.DamageMultiplier, slot.ExtraPenetration, _damagePoints);
-                SpawnShotEffects(data, shot, muzzle, _damagePoints);
-            }
+            bool recovered = FireVolley(slot, origin, forward, muzzle, spread, slot.DamageMultiplier, data.pellets);
 
             // Feedback
             look.AddRecoil(new Vector2(data.recoil.x, Random.Range(-data.recoil.y, data.recoil.y)));
@@ -248,7 +259,7 @@ namespace SonKandil.Player
             if (screenShakeChannel != null) screenShakeChannel.Raise(new ScreenShakeRequest(origin, data.screenShake, global: true));
             if (noiseChannel != null) noiseChannel.Raise(new NoiseEvent(origin, data.noiseRadius, NoiseType.Gunshot, gameObject));
             PlayFireAudio(data, 1f, 0f);
-            RaiseAmmo();
+            RaiseAmmo(recovered);
 
             if (slot.Magazine == 0) StartReload();
         }
@@ -264,13 +275,7 @@ namespace SonKandil.Player
             Vector3 muzzle = viewmodel != null ? viewmodel.MuzzlePosition : origin;
             float dmgMult = slot.DamageMultiplier * data.altFireDamageMultiplier;
 
-            for (int i = 0; i < data.pellets; i++)
-            {
-                Vector3 direction = ApplySpread(forward, spread);
-                ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject,
-                    dmgMult, slot.ExtraPenetration, _damagePoints);
-                SpawnShotEffects(data, shot, muzzle, _damagePoints);
-            }
+            bool recovered = FireVolley(slot, origin, forward, muzzle, spread, dmgMult, data.pellets);
 
             float recMult = data.altFireRecoilMultiplier;
             look.AddRecoil(new Vector2(data.recoil.x * recMult, Random.Range(-data.recoil.y, data.recoil.y) * recMult * 1.35f));
@@ -285,7 +290,7 @@ namespace SonKandil.Player
             float pitchBoost = Mathf.Min(0.18f, _fanShotIndex * 0.035f);
             _fanShotIndex++;
             PlayFireAudio(data, 1f, pitchBoost);
-            RaiseAmmo();
+            RaiseAmmo(recovered);
 
             if (slot.Magazine == 0) StartReload();
         }
@@ -303,13 +308,7 @@ namespace SonKandil.Player
             int totalPellets = data.pellets * shells;
             float dmgMult = slot.DamageMultiplier * data.altFireDamageMultiplier;
 
-            for (int i = 0; i < totalPellets; i++)
-            {
-                Vector3 direction = ApplySpread(forward, spread);
-                ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject,
-                    dmgMult, slot.ExtraPenetration, _damagePoints);
-                SpawnShotEffects(data, shot, muzzle, _damagePoints);
-            }
+            bool recovered = FireVolley(slot, origin, forward, muzzle, spread, dmgMult, totalPellets);
 
             // Close-range shockwave cone shoves and stuns surrounding enemies.
             if (data.altFireShockRange > 0f && data.altFireShockForce > 0f)
@@ -356,7 +355,7 @@ namespace SonKandil.Player
             // Layered booming report for both barrels firing together.
             PlayFireAudio(data, 1.15f, -0.14f);
             if (shells >= 2) PlayFireAudio(data, 0.85f, -0.26f);
-            RaiseAmmo();
+            RaiseAmmo(recovered);
 
             if (slot.Magazine == 0) StartReload();
         }
@@ -569,11 +568,11 @@ namespace SonKandil.Player
             return false;
         }
 
-        private void RaiseAmmo()
+        private void RaiseAmmo(bool recovered = false)
         {
             if (ammoChannel == null || _current < 0) return;
             Slot s = _slots[_current];
-            ammoChannel.Raise(new AmmoState(s.Magazine, s.Data.magazineSize, s.Reserve, _reloading));
+            ammoChannel.Raise(new AmmoState(s.Magazine, s.Data.magazineSize, s.Reserve, _reloading, recovered));
         }
 
         private void PlayClip(AudioClip clip, float volume = 1f, float pitchOffset = 0f)

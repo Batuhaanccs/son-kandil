@@ -18,6 +18,8 @@ namespace SonKandil.Economy
         [Tooltip("How many times it can be taken in one run (0 = no limit).")]
         [Min(0)] public int maxTakes = 1;
 
+        public virtual string Effect => description;
+        public virtual bool Available(int nightsSurvived, bool endless) => true;
         public abstract bool CanApply(ShopContext context);
         public abstract void Apply(ShopContext context);
     }
