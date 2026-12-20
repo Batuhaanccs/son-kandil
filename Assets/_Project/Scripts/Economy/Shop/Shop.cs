@@ -145,7 +145,7 @@ namespace SonKandil.Economy
         /// <summary>Why item i cannot be bought right now (null = it can).</summary>
         public string BlockReason(int i)
         {
-            if (!_context.CanGrant(items[i], out string reason)) return reason;
+            if (!_context.CanGrant(items[i], out string reason, purchase: true)) return reason;
             if (!wallet.CanAfford(Price(i))) return "Altın yetmiyor";
             return null;
         }
@@ -155,7 +155,7 @@ namespace SonKandil.Economy
         /// <summary>True when the only thing stopping the purchase is gold (show the price in red, not a reason).</summary>
         public bool OnlyGoldMissing(int i)
         {
-            return _context.CanGrant(items[i], out _) && !wallet.CanAfford(Price(i));
+            return _context.CanGrant(items[i], out _, purchase: true) && !wallet.CanAfford(Price(i));
         }
 
         public bool TryBuy(int i)

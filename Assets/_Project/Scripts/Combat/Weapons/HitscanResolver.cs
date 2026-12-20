@@ -13,7 +13,8 @@ namespace SonKandil.Combat
         private static readonly RaycastHit[] HitBuffer = new RaycastHit[32];
         private static readonly HashSet<int> DamagedOwners = new();
 
-        public static ShotResult Fire(Vector3 origin, Vector3 direction, WeaponData data, GameObject source, float damageMultiplier = 1f)
+        public static ShotResult Fire(Vector3 origin, Vector3 direction, WeaponData data, GameObject source,
+            float damageMultiplier = 1f, int extraPenetration = 0)
         {
             var result = new ShotResult { EndPoint = origin + direction * data.range, Normal = -direction };
 
@@ -40,7 +41,7 @@ namespace SonKandil.Combat
                     result.HitDamageable = true;
                     result.LastDamagePoint = hit.point;
                     targetsHit++;
-                    if (targetsHit > data.penetration)
+                    if (targetsHit > data.penetration + extraPenetration)
                     {
                         result.EndPoint = hit.point;
                         result.Normal = hit.normal;

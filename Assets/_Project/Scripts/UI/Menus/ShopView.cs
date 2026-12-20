@@ -168,10 +168,30 @@ namespace SonKandil.UI
                 if (!listed) continue;
                 ShopItem item = shop.Item(i);
                 string blocked = shop.BlockReason(i);
-                string tier = item.maxPurchases > 0 ? $"{shop.Bought(i)}/{item.maxPurchases}" : "";
+                int bought = shop.Bought(i);
+                string tier = item.maxPurchases > 0 ? $"{bought}/{item.maxPurchases}" : "";
+                string description = item.description;
+                if (item is WeaponUpgradeItem upgrade && upgrade.HasMastery)
+                {
+                    int rank = bought - upgrade.maxPurchases;
+                    if (rank < 0)
+                        tier += "   ·   Ardından sınırsız nakış";
+                    else
+                    {
+                        tier = rank == 0 ? "Nakış açıldı" : $"Nakış {rank}   ·   Temel hasar +%{rank * upgrade.engravingDamage * 100f:0.#}";
+                        description = $"Sonraki nakış: temel hasar +%{upgrade.engravingDamage * 100f:0.#}";
+                        description += rank switch
+                        {
+                            0 => $", mermi {upgrade.extraPenetration} hedef daha deler.",
+                            1 => $", atış aralığı -%{upgrade.intervalReduction * 100f:0.#}.",
+                            2 => $", saçılma -%{upgrade.spreadReduction * 100f:0.#}.",
+                            _ => "."
+                        };
+                    }
+                }
                 bool poor = blocked != null && !shop.CanAfford(i) && shop.OnlyGoldMissing(i);
                 string label = blocked == null || poor ? $"{shop.Price(i)} altın" : blocked;
-                row.Show(item.displayName, tier, item.description, label, blocked == null, poor);
+                row.Show(item.displayName, tier, description, label, blocked == null, poor);
                 if (blocked != null) continue;
                 if (first == null) first = row.BuyButton;
                 Link(previous, row.BuyButton);
