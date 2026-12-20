@@ -263,6 +263,7 @@ namespace SonKandil.AI.Agents.Traveler
             if (_finished) return;
             if (IsInside && !Machine.IsIn(Seek))
             {
+                Escort = Hold = false;
                 Machine.ChangeState(Seek);
                 _nextScan = Time.time;
             }
@@ -273,6 +274,27 @@ namespace SonKandil.AI.Agents.Traveler
             if (!Motor.Agent.isOnNavMesh && !Motor.Warp(transform.position, data.sampleRadius)) return;
             Scan(dt);
             if (_finished) return;
+            // The escort may open the wicket from outside or leave the traveler waiting at the threshold.
+            // Commit to the crossing even if the player stays outside or turns back to fight.
+            if (!IsInside && (Escort || Hold))
+            {
+                bool crossing = Machine.IsIn(Approach);
+                bool near = Context.wicketOutside != null && (Context.wicketOutside.position - transform.position).sqrMagnitude
+                    <= data.wicketEntryRange * data.wicketEntryRange;
+                if (Context.IsOpen && Context.wicketInside != null && (crossing || near) &&
+                    Route.Move(Context.wicketInside.position, data.runSpeed))
+                {
+                    WaitPoint = null;
+                    Machine.ChangeState(Approach);
+                    return;
+                }
+                if (crossing)
+                {
+                    Route.Stop();
+                    Machine.ChangeState(Hold ? Wait : Follow);
+                    return;
+                }
+            }
             if (!IsInside && Panicking && !IsCowering && !Machine.IsIn(Flee) && !Brave) Machine.ChangeState(Flee);
             Machine.Tick(dt);
         }

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace SonKandil.UI
 {
-    /// <summary>Tracks the gate, the last hit and a pool of upright traveler lanterns.</summary>
+    /// <summary>Tracks the gate, the last hit and groups of travelers in danger.</summary>
     public sealed class ThreatCompass : MonoBehaviour
     {
         [SerializeField] private Health player;
@@ -23,11 +23,11 @@ namespace SonKandil.UI
 
         [Header("Travelers")]
         [SerializeField] private Image lanternTemplate;
-        [SerializeField] private Color lanternColor = new Color32(255, 196, 101, 255);
+        [SerializeField] private Color rescueColor = new Color32(108, 237, 215, 255);
         [SerializeField] private Color paper = new Color32(255, 240, 207, 255);
         [SerializeField] private Color ink = new Color32(17, 15, 22, 255);
         [SerializeField] private Vector2 lanternSize = new(24, 36);
-        [SerializeField, Min(1f)] private float lanternRadius = 168f;
+        [SerializeField, Min(1f)] private float rescueRadius = 248f;
         [HideInInspector, SerializeField] private float ringSpacing = 30f;
         [SerializeField, Range(0f, 180f)] private float clusterAngle = 15f;
         [SerializeField, Range(0f, 180f)] private float splitAngle = 20f;
@@ -41,7 +41,9 @@ namespace SonKandil.UI
         private sealed class Marker
         {
             public RectTransform Root;
-            public Image Frame;
+            public RectTransform Pointer;
+            public Image Head, Shoulders, Torso, Tip;
+            public bool Abducted;
             public TMP_Text Count;
             public TravelerBrain Target;
             public string Name;
@@ -151,23 +153,32 @@ namespace SonKandil.UI
 
         private Marker CreateMarker()
         {
-            var body = Tile(_ring, "Lantern", ink, 0, 0, 24, 30).rectTransform;
+            // An upright bust stays readable as the pointer turns around it.
+            var body = Tile(_ring, "Traveler", Color.clear, 0, 0, 24, 30).rectTransform;
             body.localScale = new Vector3(lanternSize.x / 24, lanternSize.y / 36, 1);
-            Tile(body, "Handle", ink, 0, 15, 12, 6);
-            Tile(body, "Foot", ink, 0, -15, 12, 6);
-            Tile(body, "Cap", lanternColor, 0, 12, 12, 6);
-            Tile(body, "Base", lanternColor, 0, -12, 12, 6);
-            Image frame = Tile(body, "Frame", lanternColor, 0, 0, 18, 18);
-            Tile(body, "Glass", paper, 0, 0, 12, 12);
-            Tile(body, "Bar", ink, 0, 0, 3, 12);
+            Tile(body, "Outline", ink, 0, 8, 16, 16);
+            Tile(body, "Outline", ink, 0, -4, 20, 8);
+            Tile(body, "Outline", ink, 0, -10, 28, 12);
+            var pointer = Tile(body, "Bearing", Color.clear, 0, 0, 24, 30).rectTransform;
+            Tile(pointer, "Outline", ink, 0, 24, 12, 12).rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+            Image tip = Tile(pointer, "Tip", rescueColor, 0, 23, 9, 9);
+            tip.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+            Tile(pointer, "Mask", ink, 0, 20, 16, 6);
             var count = Caption(Tile(body, "Count", ink, 0, 0, 54, 30).rectTransform);
             _plate.SetAsLastSibling();
-            return new Marker { Root = body, Frame = frame, Count = count };
+            return new Marker
+            {
+                Root = body, Pointer = pointer, Count = count,
+                Head = Tile(body, "Head", rescueColor, 0, 8, 10, 10),
+                Shoulders = Tile(body, "Shoulders", rescueColor, 0, -5, 14, 4),
+                Torso = Tile(body, "Torso", rescueColor, 0, -10, 22, 6),
+                Tip = tip
+            };
         }
 
         private static string ShortName(TravelerBrain traveler)
         {
-            if (traveler.IsAnonymous) return null;
+            if (traveler.IsAnonymous) return "Yolcu";
             string full = traveler.DisplayName;
             if (string.IsNullOrWhiteSpace(full)) return null;
             int space = full.IndexOf(' ');
@@ -194,6 +205,7 @@ namespace SonKandil.UI
             marker.PreviousGroup = marker.Group;
             marker.Group = index;
             marker.Members = 0;
+            marker.Abducted = false;
             marker.Angle = Angle(traveler.transform.position - player.transform.position);
             return marker;
         }
@@ -230,6 +242,7 @@ namespace SonKandil.UI
                 }
                 Marker leader = _markers[marker.Group];
                 leader.Members++;
+                leader.Abducted |= traveler.IsCarried;
                 leader.FlashUntil = Mathf.Max(leader.FlashUntil, marker.FlashUntil);
                 count++;
             }
@@ -246,7 +259,7 @@ namespace SonKandil.UI
             }
         }
 
-        private void UpdateLanterns()
+        private void UpdateTravelers()
         {
             if (_ring == null) return;
             if (Time.time >= _nextScan)
@@ -269,8 +282,11 @@ namespace SonKandil.UI
                 float angle = Angle(marker.Target.transform.position - player.transform.position);
                 float radians = angle * Mathf.Deg2Rad;
                 _markers[marker.Group].Sum += new Vector2(Mathf.Sin(radians), Mathf.Cos(radians));
-                if (marker.Name == null || Mathf.Abs(angle) > closest) continue;
-                closest = Mathf.Abs(angle);
+                float gap = Mathf.Abs(angle);
+                if (marker.Name == null || gap > nameAngle) continue;
+                if (named != null && (named.Target.IsCarried == marker.Target.IsCarried
+                    ? gap >= closest : named.Target.IsCarried)) continue;
+                closest = gap;
                 named = marker;
             }
             for (int i = 0; i < _visible; ++i)
@@ -283,25 +299,37 @@ namespace SonKandil.UI
                     marker.Root.gameObject.SetActive(false);
                     continue;
                 }
-                marker.Root.anchoredPosition = direction * lanternRadius;
+                marker.Root.anchoredPosition = direction * rescueRadius;
+                marker.Pointer.localRotation = Quaternion.Euler(0, 0, -Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg);
                 if (marker.Members > 1)
                 {
                     var box = (RectTransform)marker.Count.transform.parent;
-                    box.anchoredPosition = new Vector2(Mathf.Sign(direction.x) * 42f, 0);
+                    box.anchoredPosition = new Vector2(Mathf.Sign(direction.x) * 62f, 0);
                 }
                 float pulse = flashSeconds > 0 ? Mathf.Clamp01((marker.FlashUntil - Time.time) / flashSeconds) : 0;
-                marker.Frame.color = Color.Lerp(lanternColor, Color.white, pulse);
+                Color color = Color.Lerp(marker.Abducted ? alarm : rescueColor, Color.white, pulse);
+                marker.Head.color = marker.Shoulders.color = marker.Torso.color = marker.Tip.color = color;
             }
             if (_plate.gameObject.activeSelf != (named != null)) _plate.gameObject.SetActive(named != null);
             if (named == null) return;
-            if (_label.text != named.Name) _label.text = named.Name;
-            _plate.anchoredPosition = _markers[named.Group].Root.anchoredPosition + Vector2.up * labelOffset;
+            int meters = Mathf.RoundToInt(Vector3.Distance(named.Target.transform.position, player.transform.position));
+            string title = named.Target.IsCarried ? "Kaçırılıyor" : named.Name;
+            if (title != _lastTitle || meters != _lastMeters)
+            {
+                _lastTitle = title;
+                _lastMeters = meters;
+                _label.text = $"{title} · {meters} m";
+            }
+            _plate.anchoredPosition = _markers[named.Group].Root.anchoredPosition + Vector2.up * (labelOffset + 12);
         }
+
+        private string _lastTitle;
+        private int _lastMeters;
 
         private void LateUpdate()
         {
             if (player == null || gate == null) return;
-            UpdateLanterns();
+            UpdateTravelers();
             bearing.localRotation = Quaternion.Euler(0, 0, -Angle(gate.transform.position - player.transform.position));
             if (_hitTime <= 0f && warning.alpha == 0f) return;
             _hitTime = Mathf.Max(0f, _hitTime - Time.deltaTime);
