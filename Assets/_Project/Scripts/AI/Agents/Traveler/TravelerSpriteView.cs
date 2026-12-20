@@ -23,6 +23,21 @@ namespace SonKandil.AI.Agents.Traveler
         private float _phase;
         private int _last = -1;
 
+        // Morning guests borrow the same atlas and cadence without duplicating the rescue actor.
+        internal Renderer Sprite => spriteRenderer;
+        internal int WalkFrame(float distance, bool moving, bool back)
+        {
+            int pose = moving && walk != null && walk.Length > 0
+                ? walk[Mathf.FloorToInt(distance * framesPerMetre) % walk.Length] : idle;
+            return AtlasFrame(pose, back);
+        }
+
+        private int AtlasFrame(int pose, bool back)
+        {
+            int count = columns * rows / 2;
+            return Mathf.Clamp(pose, 0, count - 1) + (back ? count : 0);
+        }
+
         private void Awake()
         {
             TryGetComponent(out _brain);
@@ -50,8 +65,7 @@ namespace SonKandil.AI.Agents.Traveler
             }
             bool back = viewer != null && viewer.Value != null &&
                 Vector3.Dot(transform.forward, viewer.Value.position - transform.position) < 0f;
-            int count = columns * rows / 2;
-            int frame = Mathf.Clamp(pose, 0, count - 1) + (back ? count : 0);
+            int frame = AtlasFrame(pose, back);
             if (_last == frame) return;
             _last = frame;
             spriteRenderer.GetPropertyBlock(_block);
