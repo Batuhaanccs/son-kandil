@@ -66,7 +66,8 @@ namespace SonKandil.Combat
         {
             if (!CanTakeDamage || info.Amount <= 0f) return;
 
-            float applied = Mathf.Min(Current, info.Amount * DamageTakenMultiplier * WicketDamageMultiplier);
+            float dealt = info.Amount * DamageTakenMultiplier * WicketDamageMultiplier;
+            float applied = Mathf.Min(Current, dealt);
             Current -= applied;
             if (invulnerabilityAfterHit > 0f) _invulnerableUntil = Time.time + invulnerabilityAfterHit;
 
@@ -74,7 +75,7 @@ namespace SonKandil.Combat
             Damaged?.Invoke(info);
             Changed?.Invoke(Current, maxHealth);
             if (damageReportChannel != null)
-                damageReportChannel.Raise(new DamageReport(info.Point, applied, info.IsCritical, killed, info.Source));
+                damageReportChannel.Raise(new DamageReport(info.Point, dealt, info.IsCritical, killed, info.Source));
             if (killed) Died?.Invoke(info);
         }
 

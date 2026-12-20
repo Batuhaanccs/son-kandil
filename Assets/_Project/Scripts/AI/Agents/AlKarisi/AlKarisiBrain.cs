@@ -149,17 +149,18 @@ namespace SonKandil.AI.Agents.AlKarisi
             if (Machine.IsIn(Sneak) || Machine.IsIn(Flee) || Machine.IsIn(Abduct)) spriteAnimator.SpeedFactor = Mathf.Max(0.15f, Motor.SpeedFraction);
         }
 
-        /// <summary>Reverse sight check, cheap to expensive: range, the player's aim angle, then a raycast.</summary>
+        /// <summary>Reverse sight check, cheap to expensive: range, full 3D aim angle (including pitch), then a raycast.</summary>
         private bool PlayerIsLookingAtMe()
         {
             Transform player = Player;
             if (player == null) return false;
-            Vector3 eye = player.position + Vector3.up * 1.6f;
+            Camera cam = Camera.main;
+            Vector3 eye = cam != null ? cam.transform.position : player.position + Vector3.up * 1.6f;
+            Vector3 lookDir = cam != null ? cam.transform.forward : player.forward;
             Vector3 me = transform.position + Vector3.up * 1.2f;
             Vector3 delta = me - eye;
             if (delta.sqrMagnitude > data.spotRange * data.spotRange) return false;
-            Vector3 flat = new Vector3(delta.x, 0f, delta.z);
-            if (Vector3.Angle(player.forward, flat) > data.spotAngle) return false;
+            if (Vector3.Angle(lookDir, delta) > data.spotAngle) return false;
             return !Physics.Raycast(eye, delta.normalized, delta.magnitude - 0.3f, occluders, QueryTriggerInteraction.Ignore);
         }
 

@@ -1,4 +1,5 @@
-﻿using SonKandil.Combat;
+﻿using System.Collections.Generic;
+using SonKandil.Combat;
 using SonKandil.Core.Events;
 using SonKandil.Core.GameFlow;
 using SonKandil.Core.Noise;
@@ -40,6 +41,7 @@ namespace SonKandil.Player
         [SerializeField] private Transform aimOrigin;
         [SerializeField] private PlayerLook look;
         [SerializeField] private PlayerMotor motor;
+        [SerializeField] private PlayerCameraEffects cameraEffects;
         [SerializeField] private WeaponViewmodel viewmodel;
         [SerializeField] private PrefabPool effectPool;
         [SerializeField] private AudioSource audioSource;
@@ -62,7 +64,12 @@ namespace SonKandil.Player
         private float _equipEndTime;
         private bool _reloading;
         private bool _firedThisPress;
+        private bool _altFiredThisPress;
         private bool _fireBlocked;
+        private int _fanShotIndex;
+        private readonly List<Vector3> _damagePoints = new(8);
+        private static readonly Collider[] ShockHits = new Collider[48];
+        private readonly HashSet<IShovable> _shockedBodies = new();
 
         public WeaponData CurrentWeapon => _current >= 0 ? _slots[_current].Data : null;
         public int CurrentUpgradeLevel => _current >= 0 ? _slots[_current].UpgradeLevel : 0;
@@ -75,6 +82,7 @@ namespace SonKandil.Player
 
         private void Awake()
         {
+            if (cameraEffects == null) TryGetComponent(out cameraEffects);
             _slots = new Slot[loadout.Length];
             for (int i = 0; i < loadout.Length; i++)
             {
@@ -93,6 +101,8 @@ namespace SonKandil.Player
         {
             input.AttackPressed += OnAttackPressed;
             input.AttackReleased += OnAttackReleased;
+            input.AltFirePressed += OnAltFirePressed;
+            input.AltFireReleased += OnAltFireReleased;
             input.ReloadPressed += StartReload;
             input.WeaponSlotPressed += Equip;
             input.WeaponCyclePressed += Cycle;
@@ -103,6 +113,8 @@ namespace SonKandil.Player
         {
             input.AttackPressed -= OnAttackPressed;
             input.AttackReleased -= OnAttackReleased;
+            input.AltFirePressed -= OnAltFirePressed;
+            input.AltFireReleased -= OnAltFireReleased;
             input.ReloadPressed -= StartReload;
             input.WeaponSlotPressed -= Equip;
             input.WeaponCyclePressed -= Cycle;
@@ -133,6 +145,8 @@ namespace SonKandil.Player
 
         private void OnAttackPressed() => _firedThisPress = false;
         private void OnAttackReleased() => _fireBlocked = false;
+        private void OnAltFirePressed() { _altFiredThisPress = false; _fanShotIndex = 0; }
+        private void OnAltFireReleased() => _fanShotIndex = 0;
 
         /// <summary>The fire button held right now was used for something else (striking flint): no shot until it is released.</summary>
         public void ConsumeAttackPress()
@@ -149,10 +163,41 @@ namespace SonKandil.Player
             if (_reloading && Time.time >= _reloadEndTime) FinishReload(slot);
 
             if (input.Surveying) { _fireBlocked = true; return; }
-            if (!input.AttackHeld) { _fireBlocked = false; return; }
-            if (_fireBlocked) return;
-            if (!slot.Data.automatic && _firedThisPress) return;
+            if (!input.AttackHeld) _fireBlocked = false;
+
             if (_reloading || Time.time < _equipEndTime || Time.time < _nextFireTime) return;
+
+            bool wantsAlt = input.AltFireHeld && slot.Data.altFireMode != WeaponAltFireMode.None;
+            if (wantsAlt)
+            {
+                if (slot.Data.altFireMode == WeaponAltFireMode.DoubleShock && _altFiredThisPress) return;
+                if (slot.Magazine <= 0)
+                {
+                    _altFiredThisPress = true;
+                    _nextFireTime = Time.time + slot.Data.FireInterval * slot.IntervalMultiplier;
+                    PlayClip(slot.Data.dryFireSound);
+                    StartReload();
+                    return;
+                }
+
+                if (slot.Data.altFireMode == WeaponAltFireMode.RapidFan)
+                {
+                    _nextFireTime = Time.time + slot.Data.FireInterval * slot.IntervalMultiplier * slot.Data.altFireIntervalMultiplier;
+                    FireRapidFan(slot);
+                    return;
+                }
+
+                if (slot.Data.altFireMode == WeaponAltFireMode.DoubleShock)
+                {
+                    _altFiredThisPress = true;
+                    _nextFireTime = Time.time + slot.Data.FireInterval * slot.IntervalMultiplier * 1.25f;
+                    FireDoubleShock(slot);
+                    return;
+                }
+            }
+
+            if (!input.AttackHeld || _fireBlocked) return;
+            if (!slot.Data.automatic && _firedThisPress) return;
 
             _firedThisPress = true;
             _nextFireTime = Time.time + slot.Data.FireInterval * slot.IntervalMultiplier;
@@ -181,8 +226,8 @@ namespace SonKandil.Player
             {
                 Vector3 direction = ApplySpread(forward, spread);
                 ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject,
-                    slot.DamageMultiplier, slot.ExtraPenetration);
-                SpawnShotEffects(data, shot, muzzle);
+                    slot.DamageMultiplier, slot.ExtraPenetration, _damagePoints);
+                SpawnShotEffects(data, shot, muzzle, _damagePoints);
             }
 
             // Feedback
@@ -194,14 +239,127 @@ namespace SonKandil.Player
             }
             if (screenShakeChannel != null) screenShakeChannel.Raise(new ScreenShakeRequest(origin, data.screenShake, global: true));
             if (noiseChannel != null) noiseChannel.Raise(new NoiseEvent(origin, data.noiseRadius, NoiseType.Gunshot, gameObject));
-            var cue = data.fireCue;
-            if (cue != null)
-                PlayClip(cue.PickClip(), Random.Range(cue.volume.x, cue.volume.y));
-            else
-                PlayClip(data.fireSound);
+            PlayFireAudio(data, 1f, 0f);
             RaiseAmmo();
 
             if (slot.Magazine == 0) StartReload();
+        }
+
+        private void FireRapidFan(Slot slot)
+        {
+            WeaponData data = slot.Data;
+            slot.Magazine--;
+
+            Vector3 origin = aimOrigin.position;
+            Vector3 forward = aimOrigin.forward;
+            float spread = CurrentSpread(data) * slot.SpreadMultiplier * data.altFireSpreadMultiplier;
+            Vector3 muzzle = viewmodel != null ? viewmodel.MuzzlePosition : origin;
+            float dmgMult = slot.DamageMultiplier * data.altFireDamageMultiplier;
+
+            for (int i = 0; i < data.pellets; i++)
+            {
+                Vector3 direction = ApplySpread(forward, spread);
+                ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject,
+                    dmgMult, slot.ExtraPenetration, _damagePoints);
+                SpawnShotEffects(data, shot, muzzle, _damagePoints);
+            }
+
+            float recMult = data.altFireRecoilMultiplier;
+            look.AddRecoil(new Vector2(data.recoil.x * recMult, Random.Range(-data.recoil.y, data.recoil.y) * recMult * 1.35f));
+            if (viewmodel != null)
+            {
+                viewmodel.Kick(data.viewmodelKick * recMult);
+                viewmodel.PlayMuzzleFlash();
+            }
+            if (screenShakeChannel != null) screenShakeChannel.Raise(new ScreenShakeRequest(origin, data.screenShake * recMult, global: true));
+            if (noiseChannel != null) noiseChannel.Raise(new NoiseEvent(origin, data.noiseRadius * 1.1f, NoiseType.Gunshot, gameObject));
+            // Rising hammer-fan pitch across consecutive shots in the burst.
+            float pitchBoost = Mathf.Min(0.18f, _fanShotIndex * 0.035f);
+            _fanShotIndex++;
+            PlayFireAudio(data, 1f, pitchBoost);
+            RaiseAmmo();
+
+            if (slot.Magazine == 0) StartReload();
+        }
+
+        private void FireDoubleShock(Slot slot)
+        {
+            WeaponData data = slot.Data;
+            int shells = Mathf.Min(2, slot.Magazine);
+            slot.Magazine -= shells;
+
+            Vector3 origin = aimOrigin.position;
+            Vector3 forward = aimOrigin.forward;
+            float spread = CurrentSpread(data) * slot.SpreadMultiplier * data.altFireSpreadMultiplier;
+            Vector3 muzzle = viewmodel != null ? viewmodel.MuzzlePosition : origin;
+            int totalPellets = data.pellets * shells;
+            float dmgMult = slot.DamageMultiplier * data.altFireDamageMultiplier;
+
+            for (int i = 0; i < totalPellets; i++)
+            {
+                Vector3 direction = ApplySpread(forward, spread);
+                ShotResult shot = HitscanResolver.Fire(origin, direction, data, gameObject,
+                    dmgMult, slot.ExtraPenetration, _damagePoints);
+                SpawnShotEffects(data, shot, muzzle, _damagePoints);
+            }
+
+            // Close-range shockwave cone shoves and stuns surrounding enemies.
+            if (data.altFireShockRange > 0f && data.altFireShockForce > 0f)
+            {
+                float powerScale = shells >= 2 ? 1f : 0.65f;
+                int hitCount = Physics.OverlapSphereNonAlloc(origin, data.altFireShockRange, ShockHits, data.hitMask, QueryTriggerInteraction.Ignore);
+                _shockedBodies.Clear();
+                float cosLimit = Mathf.Cos(data.altFireShockAngle * Mathf.Deg2Rad);
+                for (int i = 0; i < hitCount; i++)
+                {
+                    Collider col = ShockHits[i];
+                    if (col == null || col.transform.root == transform.root) continue;
+                    IShovable body = col.GetComponentInParent<IShovable>();
+                    if (body == null || !_shockedBodies.Add(body)) continue;
+                    Vector3 toBody = ((Component)body).transform.position + Vector3.up * 0.8f - origin;
+                    float dist = toBody.magnitude;
+                    if (dist < 0.01f || dist > data.altFireShockRange) continue;
+                    Vector3 dir = toBody / dist;
+                    if (Vector3.Dot(forward, dir) < cosLimit) continue;
+                    float falloff = Mathf.Lerp(0.5f, 1f, 1f - dist / data.altFireShockRange);
+                    Vector3 pushDir = new Vector3(dir.x, 0f, dir.z);
+                    if (pushDir.sqrMagnitude < 0.001f) pushDir = new Vector3(forward.x, 0f, forward.z);
+                    body.Shove(pushDir.normalized, data.altFireShockForce * powerScale * falloff, data.altFireShockStun * powerScale);
+                }
+            }
+
+            float recMult = data.altFireRecoilMultiplier * (shells >= 2 ? 1f : 0.7f);
+            look.AddRecoil(new Vector2(data.recoil.x * recMult, Random.Range(-data.recoil.y, data.recoil.y) * recMult));
+            look.AddViewPunch(new Vector3(-3.5f * (shells >= 2 ? 1f : 0.6f), 0f, Random.Range(-2.5f, 2.5f)));
+            if (motor != null && data.altFireSelfImpulse > 0f)
+            {
+                Vector3 back = new Vector3(-forward.x, 0f, -forward.z);
+                if (back.sqrMagnitude > 0.001f)
+                    motor.AddImpulse(back.normalized * (data.altFireSelfImpulse * (shells >= 2 ? 1f : 0.55f)));
+            }
+            if (cameraEffects != null) cameraEffects.AddFovPunch(shells >= 2 ? 6.5f : 3.5f);
+            if (viewmodel != null)
+            {
+                viewmodel.Kick(data.viewmodelKick * recMult);
+                viewmodel.PlayMuzzleFlash();
+            }
+            if (screenShakeChannel != null) screenShakeChannel.Raise(new ScreenShakeRequest(origin, data.screenShake * recMult, global: true));
+            if (noiseChannel != null) noiseChannel.Raise(new NoiseEvent(origin, data.noiseRadius * 1.35f, NoiseType.Explosion, gameObject));
+            // Layered booming report for both barrels firing together.
+            PlayFireAudio(data, 1.15f, -0.14f);
+            if (shells >= 2) PlayFireAudio(data, 0.85f, -0.26f);
+            RaiseAmmo();
+
+            if (slot.Magazine == 0) StartReload();
+        }
+
+        private void PlayFireAudio(WeaponData data, float volumeScale, float pitchOffset)
+        {
+            var cue = data.fireCue;
+            if (cue != null)
+                PlayClip(cue.PickClip(), Random.Range(cue.volume.x, cue.volume.y) * volumeScale, pitchOffset);
+            else
+                PlayClip(data.fireSound, volumeScale, pitchOffset);
         }
 
         private float CurrentSpread(WeaponData data)
@@ -220,7 +378,7 @@ namespace SonKandil.Player
             return (forward + basis * new Vector3(disc.x, disc.y, 0f)).normalized;
         }
 
-        private void SpawnShotEffects(WeaponData data, in ShotResult shot, Vector3 muzzle)
+        private void SpawnShotEffects(WeaponData data, in ShotResult shot, Vector3 muzzle, List<Vector3> damagePoints)
         {
             if (effectPool == null) return;
 
@@ -234,7 +392,17 @@ namespace SonKandil.Player
             if (shot.HitSurface && data.impactEffect != null)
                 effectPool.Spawn(data.impactEffect, shot.EndPoint + shot.Normal * 0.01f, facing);
             if (shot.HitDamageable && data.fleshImpactEffect != null)
-                effectPool.Spawn(data.fleshImpactEffect, shot.LastDamagePoint, facing);
+            {
+                if (damagePoints != null && damagePoints.Count > 0)
+                {
+                    for (int i = 0; i < damagePoints.Count; i++)
+                        effectPool.Spawn(data.fleshImpactEffect, damagePoints[i], facing);
+                }
+                else
+                {
+                    effectPool.Spawn(data.fleshImpactEffect, shot.LastDamagePoint, facing);
+                }
+            }
         }
 
         /// <summary>Puts the weapon away (hides the viewmodel) or takes it out again with its equip delay.</summary>
@@ -399,10 +567,10 @@ namespace SonKandil.Player
             ammoChannel.Raise(new AmmoState(s.Magazine, s.Data.magazineSize, s.Reserve, _reloading));
         }
 
-        private void PlayClip(AudioClip clip, float volume = 1f)
+        private void PlayClip(AudioClip clip, float volume = 1f, float pitchOffset = 0f)
         {
             if (clip == null || audioSource == null) return;
-            audioSource.pitch = Random.Range(pitchVariation.x, pitchVariation.y);
+            audioSource.pitch = Mathf.Clamp(Random.Range(pitchVariation.x, pitchVariation.y) + pitchOffset, 0.5f, 1.8f);
             audioSource.PlayOneShot(clip, volume);
         }
     }

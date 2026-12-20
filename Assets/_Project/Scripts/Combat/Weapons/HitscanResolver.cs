@@ -28,9 +28,10 @@ namespace SonKandil.Combat
         public static void Unregister(IShotInterceptor target) => Interceptors.Remove(target);
 
         public static ShotResult Fire(Vector3 origin, Vector3 direction, WeaponData data, GameObject source,
-            float damageMultiplier = 1f, int extraPenetration = 0)
+            float damageMultiplier = 1f, int extraPenetration = 0, List<Vector3> damagePoints = null)
         {
             var result = new ShotResult { EndPoint = origin + direction * data.range, Normal = -direction };
+            damagePoints?.Clear();
 
             int count = Physics.RaycastNonAlloc(origin, direction, HitBuffer, data.range, data.hitMask, QueryTriggerInteraction.Ignore);
             while (count == HitBuffer.Length)
@@ -78,6 +79,7 @@ namespace SonKandil.Combat
 
                     result.HitDamageable = true;
                     result.LastDamagePoint = hit.point;
+                    damagePoints?.Add(hit.point);
                     targetsHit++;
                     if (targetsHit > data.penetration + extraPenetration)
                     {

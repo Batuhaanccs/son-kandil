@@ -63,6 +63,16 @@ MonoBehaviour:
   screenShake: 0.15
   viewmodelKick: 0.05
   noiseRadius: 30
+  altFireMode: 1
+  altFireIntervalMultiplier: 0.36
+  altFireSpreadMultiplier: 2.15
+  altFireDamageMultiplier: 0.85
+  altFireRecoilMultiplier: 1.2
+  altFireShockRange: 7.5
+  altFireShockAngle: 35
+  altFireShockForce: 13
+  altFireShockStun: 1.1
+  altFireSelfImpulse: 3.5
   viewmodelPrefab: {fileID: 838614422074165699, guid: a0318ed6deb0f4a48b3a7ac4b8ad6c7d, type: 3}
   impactEffect: {fileID: 4932868606006895042, guid: a9da8678099d66743842e5d8bf89fe7d, type: 3}
   fleshImpactEffect: {fileID: 3957663502953614019, guid: ae8a993ac3e19b348a39c7f46660bd2e, type: 3}

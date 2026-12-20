@@ -50,8 +50,12 @@ namespace SonKandil.Player
         private bool _ownsInvulnerability; // false if something else (e.g. the test god mode) had already set it
         private bool _graceRunning;
 
+        public event System.Action<Vector3> Dashed;
+
         public bool IsDashing => Time.time < _dashEnd;
         public float Cooldown => cooldown;
+        public float CooldownRemaining => Mathf.Max(0f, _readyAt - Time.time);
+        public float CooldownProgress => cooldown > 0f ? Mathf.Clamp01(1f - CooldownRemaining / cooldown) : 1f;
 
         /// <summary>Shop upgrade: shorter cooldown, never below the floor.</summary>
         public void ReduceCooldown(float seconds, float floor = 1f) => cooldown = Mathf.Max(floor, cooldown - seconds);
@@ -96,6 +100,7 @@ namespace SonKandil.Player
 
             if (screenShakeChannel != null)
                 screenShakeChannel.Raise(new ScreenShakeRequest(transform.position, shakeStrength, global: true));
+            Dashed?.Invoke(_direction);
         }
 
         private void Update()
