@@ -41,6 +41,8 @@ Shader "SonKandil/NightSky"
                 float _CloudDensity, _CloudSpeed, _Eclipse;
             CBUFFER_END
 
+            float _PreDawnWarmth;
+
             struct Attributes { float4 positionOS : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
 
@@ -88,6 +90,15 @@ Shader "SonKandil/NightSky"
                 half3 col = lerp(_HorizonColor.rgb, _ZenithColor.rgb, saturate(pow(max(h, 0), 0.55)));
                 col = lerp(col, _GroundColor.rgb, saturate(-h * 6));
                 col += _HorizonGlow.rgb * exp(-abs(h) / _GlowHeight) * 0.6;
+
+                // Approaching Anatolian dawn glow rising along the steppe horizon during the final 24 seconds of night.
+                if (_PreDawnWarmth > 0.001)
+                {
+                    float dawnBand = exp(-max(h, 0.0) * 6.5) * smoothstep(-0.08, 0.04, h);
+                    float eastBias = saturate(0.55 + 0.45 * d.x);
+                    half3 dawnCol = lerp(half3(0.85, 0.24, 0.14), half3(1.15, 0.66, 0.24), saturate(dawnBand * 1.4));
+                    col += dawnCol * (dawnBand * eastBias * _PreDawnWarmth * 0.85);
+                }
 
                 // Stars: one candidate per cubic cell, fading out near the horizon haze.
                 float3 cell = floor(d * _StarDensity);
