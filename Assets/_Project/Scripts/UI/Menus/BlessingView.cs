@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using SonKandil.Economy;
 using TMPro;
 using UnityEngine;
@@ -23,12 +23,14 @@ namespace SonKandil.UI
         [SerializeField] private TMP_Text purse;
         [SerializeField] private FocusPanel focus;
         private readonly List<BlessingCard> _cards = new();
+        private bool _wasChoosing;
 
         private void Awake() => cardTemplate.gameObject.SetActive(false);
 
         private void OnEnable()
         {
             if (offer == null) return;
+            _wasChoosing = false;
             if (rerollButton != null) rerollButton.onClick.AddListener(Reroll);
             offer.Offered += Rebuild;
             Rebuild();
@@ -62,7 +64,6 @@ namespace SonKandil.UI
             bool choosing = list.Count > 0;
             if (continueButton != null) continueButton.SetActive(!choosing);
             if (heading != null) heading.SetActive(choosing);
-            if (focus) focus.Prefer(choosing ? _cards[0].GetComponent<Button>() : continueButton.GetComponent<Button>());
             if (rerollButton != null)
             {
                 rerollButton.gameObject.SetActive(choosing && offer.HasAlternatives);
@@ -70,6 +71,18 @@ namespace SonKandil.UI
                 if (rerollLabel != null)
                     rerollLabel.text = $"Yenile · {offer.RerollCost} altın";
             }
+            // After a reroll keep the keyboard focus where it was (usually the reroll button) if it is still usable.
+            var selected = UnityEngine.EventSystems.EventSystem.current != null ? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
+            bool keep = choosing && _wasChoosing && selected != null && selected.activeInHierarchy &&
+                        selected.TryGetComponent(out Selectable current) && current.IsInteractable();
+            if (focus && !keep)
+            {
+                Selectable target = null;
+                if (choosing) target = _cards[0].GetComponent<Button>();
+                else if (continueButton != null) continueButton.TryGetComponent(out target);
+                if (target != null) focus.Prefer(target);
+            }
+            _wasChoosing = choosing;
         }
     }
 }

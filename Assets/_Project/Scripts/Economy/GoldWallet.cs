@@ -23,10 +23,15 @@ namespace SonKandil.Economy
         /// <summary>Multiplier on gold from kills (blessings raise it). Reset with the run.</summary>
         public float KillGoldMultiplier { get; set; } = 1f;
 
+        /// <summary>True while Changed is raised by a run reset, so views can skip "spent" feedback.</summary>
+        public bool IsResetting { get; private set; }
+
         public void ResetToStart()
         {
             KillGoldMultiplier = 1f;
-            Set(startingGold);
+            IsResetting = true;
+            try { Set(startingGold); }
+            finally { IsResetting = false; }
         }
 
         public void Add(int amount)
