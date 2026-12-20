@@ -1,3 +1,4 @@
+using SonKandil.AI.Agents.Tepegoz;
 using SonKandil.Combat;
 using SonKandil.Core.Events;
 using SonKandil.Core.GameFlow;
@@ -30,6 +31,8 @@ namespace SonKandil.Waves
         [SerializeField, Range(0f, 0.3f)] private float criticalGain = 0.05f;
         [SerializeField, Range(0f, 0.5f)] private float torchRelightGain = 0.24f;
         [SerializeField, Min(0)] private int torchRelightGold = 5;
+        [SerializeField, Range(0f, 0.5f)] private float rockInterceptGain = 0.30f;
+        [SerializeField, Min(0)] private int rockInterceptGold = 15;
         [SerializeField, Min(0.5f)] private float holdSeconds = 4.5f;
         [SerializeField, Min(0.01f)] private float decayPerSecond = 0.14f;
 
@@ -46,6 +49,7 @@ namespace SonKandil.Waves
             if (wallTorches != null) wallTorches.AnyRelitByPlayer += OnTorchRelit;
             if (stateChannel != null) stateChannel.Raised += OnStateChanged;
             if (kandil != null) kandil.SnuffedChanged += OnKandilSnuffed;
+            TepegozBrain.AnyRockIntercepted += OnRockIntercepted;
             Publish(true);
         }
 
@@ -55,6 +59,7 @@ namespace SonKandil.Waves
             if (wallTorches != null) wallTorches.AnyRelitByPlayer -= OnTorchRelit;
             if (stateChannel != null) stateChannel.Raised -= OnStateChanged;
             if (kandil != null) kandil.SnuffedChanged -= OnKandilSnuffed;
+            TepegozBrain.AnyRockIntercepted -= OnRockIntercepted;
             ResetHar();
         }
 
@@ -86,6 +91,12 @@ namespace SonKandil.Waves
         {
             if (wallet != null && torchRelightGold > 0) wallet.Add(torchRelightGold);
             if (_inNight && (kandil == null || !kandil.IsSnuffed)) AddHar(torchRelightGain);
+        }
+
+        private void OnRockIntercepted(TepegozBrain _)
+        {
+            if (wallet != null && rockInterceptGold > 0) wallet.Add(rockInterceptGold);
+            if (_inNight && (kandil == null || !kandil.IsSnuffed)) AddHar(rockInterceptGain);
         }
 
         public void AddHar(float amount)

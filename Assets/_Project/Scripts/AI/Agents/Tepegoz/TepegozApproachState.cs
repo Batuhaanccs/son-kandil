@@ -14,16 +14,16 @@ namespace SonKandil.AI.Agents.Tepegoz
         public override void Enter()
         {
             Brain.Sprite.Play(Data.walkFrames, Data.walkFps, loop: true, restart: false);
-            Motor.MoveTo(Brain.GateFront, Data.walkSpeed);
+            Motor.MoveTo(Brain.GateFront, Data.walkSpeed * Brain.MoveSpeedMultiplier);
         }
 
         public override void Tick(float dt)
         {
             if (Brain.CanThrow()) { Brain.Machine.ChangeState(Brain.Throw); return; }
             if (Brain.AtGate) { Brain.Machine.ChangeState(Brain.Smash); return; }
-            Motor.MoveTo(Brain.GateFront, Data.walkSpeed);
-            Brain.Sprite.SpeedFactor = Mathf.Max(0.3f, Motor.SpeedFraction);
-            Brain.TickFootsteps(dt);
+            Motor.MoveTo(Brain.GateFront, Data.walkSpeed * Brain.MoveSpeedMultiplier);
+            Brain.Sprite.SpeedFactor = Mathf.Max(0.3f, Motor.SpeedFraction * Brain.MoveSpeedMultiplier);
+            Brain.TickFootsteps(dt * Brain.MoveSpeedMultiplier);
         }
     }
 }

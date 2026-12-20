@@ -43,6 +43,16 @@ namespace SonKandil.AI.Agents.Tepegoz
         [Min(0.1f)] public float staggerDuration = 3f;
         [Tooltip("No new stagger this soon after the last one.")]
         [Min(0)] public float staggerCooldown = 8f;
+        [Tooltip("Stagger buildup applied when the player shatters a thrown boulder in midair.")]
+        [Min(0)] public float rockInterceptStagger = 165f;
+
+        [Header("Enrage Phase (50% HP)")]
+        [Range(0.1f, 0.9f)] public float enrageThreshold = 0.5f;
+        [Min(1f)] public float enrageSpeedMultiplier = 1.35f;
+        [Range(0.3f, 1f)] public float enrageThrowCooldownMultiplier = 0.65f;
+        [Min(1f)] public float enrageSmashSpeedMultiplier = 1.25f;
+        [Min(1f)] public float enrageEyeBoost = 3.2f;
+        [Min(0)] public int enrageReinforcements = 8;
 
         [Header("Sound")]
         public SoundCue roarCue;

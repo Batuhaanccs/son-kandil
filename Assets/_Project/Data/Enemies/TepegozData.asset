@@ -22,6 +22,7 @@ MonoBehaviour:
   rockFlightTime: 1.6
   rockDamage: 30
   rockRadius: 2.6
+  rockHitRadius: 1.1
   throwLead: 0.6
   smashWindup: 1.3
   smashRecover: 1.9
@@ -33,6 +34,13 @@ MonoBehaviour:
   staggerWindow: 5
   staggerDuration: 3
   staggerCooldown: 8
+  rockInterceptStagger: 165
+  enrageThreshold: 0.5
+  enrageSpeedMultiplier: 1.35
+  enrageThrowCooldownMultiplier: 0.65
+  enrageSmashSpeedMultiplier: 1.25
+  enrageEyeBoost: 3.2
+  enrageReinforcements: 8
   roarCue: {fileID: 11400000, guid: cbb77555de6f8c9498a12fb10f1357d9, type: 2}
   stepCue: {fileID: 11400000, guid: 637677edbda5f444a8fc8c44fa2ed0e3, type: 2}
   slamCue: {fileID: 11400000, guid: b692ffe408296b24596f47815f5377bf, type: 2}
