@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using SonKandil.AI.Agents.Traveler;
 using SonKandil.Core.Events;
 using SonKandil.Core.GameFlow;
@@ -42,6 +42,8 @@ namespace SonKandil.UI
             "Gün doğdu. Su başında kimse kalmadı.\nKuyunun ağzına bir tutam saç takılmış.",
             "Sabah geldi ama rüzgâr dinmedi.\nDağın ardından bir gölge kalktı. Yarın son gece."
         };
+        [Tooltip("Register title for a traveler without a name.")]
+        [SerializeField] private string anonymousName = "Bir yolcu";
         [Tooltip("Rescued count: none, one, many ({n} = count).")]
         [SerializeField] private string[] rescuedLines =
             { "Bu gece kimse hana ulaşamadı", "Bir kişi hana ulaştı", "{n} kişi hana ulaştı" };
@@ -59,6 +61,8 @@ namespace SonKandil.UI
         private int _used;
         private float _height;
         private int _rescued, _lost;
+        // A sheltered traveler can be reported again when dawn counts the survivors: list each one once per night.
+        private readonly System.Collections.Generic.HashSet<TravelerBrain> _recorded = new();
         private int _dawnNight = -1;
 
         [Header("Buttons")]
@@ -125,6 +129,7 @@ namespace SonKandil.UI
                 _height = 0;
                 if (register) register.content.anchoredPosition = Vector2.zero;
                 _rescued = _lost = 0;
+                _recorded.Clear();
                 _dawnNight = -1;
             }
             if (c.Current == GameState.Dawn)
@@ -141,6 +146,8 @@ namespace SonKandil.UI
                 _ => null
             };
             ShowOnly(panel);
+            // Entries recorded during the night were measured while the panel was hidden: measure them again now.
+            if (c.Current == GameState.Dawn && !c.Paused) RelayoutRegister();
             if (c.Current == GameState.MainMenu && endlessRecord != null)
                 endlessRecord.text = $"Sonsuz rekoru   ·   {GameStateManager.EndlessRecord} gece";
             if (c.Current == GameState.Lose && loseSummary != null)
@@ -159,14 +166,14 @@ namespace SonKandil.UI
 
         private void Record(TravelerBrain traveler, bool rescued)
         {
-            if (traveler == null) return;
+            if (traveler == null || !_recorded.Add(traveler)) return;
             if (rescued) _rescued++;
             else _lost++;
             if (entryTemplate && register)
             {
                 bool named = !traveler.IsAnonymous && traveler.Profile != null;
                 string line = rescued ? (named ? traveler.Profile.rescueLine : "") : "Yolda kaldı";
-                Append(named ? traveler.DisplayName : "", line, rescued, false);
+                Append(named ? traveler.DisplayName : anonymousName, line, rescued, false);
             }
             // Sunrise rescues may arrive after the panel has already opened.
             RefreshTravelers();
@@ -185,6 +192,15 @@ namespace SonKandil.UI
                 height += Append("", dawnLines[_dawnNight], false, true);
             register.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             register.GetComponent<DawnRegister>().interactable = height > register.viewport.rect.height;
+        }
+
+        private void RelayoutRegister()
+        {
+            if (!register || !entryTemplate) return;
+            Canvas.ForceUpdateCanvases();
+            _height = 0;
+            for (int i = 0; i < _used; i++) _height += _entries[i].Relayout(_height);
+            RefreshTravelers();
         }
 
         private float Append(string title, string line, bool rescued, bool closing)
