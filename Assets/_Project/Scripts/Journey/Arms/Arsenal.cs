@@ -55,7 +55,11 @@ namespace SonKandil.Journey
         private void Awake()
         {
             _owned = new bool[arms.Length];
-            for (int i = 0; i < Mathf.Min(startingArms, arms.Length); i++) _owned[i] = true;
+            for (int i = 0; i < Mathf.Min(startingArms, arms.Length); i++)
+            {
+                _owned[i] = true;
+                _ammo[arms[i].ammo] = Mathf.CeilToInt(arms[i].maxAmmo * wakeShare);
+            }
             if (arms.Length > 0) _ammo[arms[0].ammo] = startingAmmo;
         }
 

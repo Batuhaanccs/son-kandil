@@ -40,6 +40,7 @@ Material:
     - _Flash: 0
     - _FogEmissionKeep: 0.85
     - _Frame: 15
+    - _MaxLight: 16
     - _MinLight: 0.55
     - _Omit: 0
     - _RimStrength: 0.22

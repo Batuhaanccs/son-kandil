@@ -11,6 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Journey/Bolum1.unity
     guid: 14608127b19814344b377f26f1bdb376
+  - enabled: 1
+    path: Assets/_Project/Scenes/Journey/Bolum2.unity
+    guid: b266f8ee68c3d0446a7459abe1af9e17
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

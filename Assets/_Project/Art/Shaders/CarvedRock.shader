@@ -118,6 +118,9 @@ Shader "SonKandil/Carved Rock"
                 LIGHT_LOOP_END }
                 #endif
 
+                // A lamp held against the wall must not bleach it: strong light is rolled off by its peak.
+                half peak = max(light.r, max(light.g, light.b));
+                light *= peak > 1.0h ? (1.0h + 0.45h * (1.0h - exp((1.0h - peak) * 0.55h))) / peak : 1.0h;
                 half3 color = albedo * light;
                 // Ember veins glow in the dark joints of the texture.
                 half vein = saturate((_EmberThreshold - dot(albedo, 0.333h)) * 14) * smoothstep(0.35h, 0.9h, i.color.b);

@@ -189,6 +189,7 @@ namespace SonKandil.Journey.EditorTools
         private static void Readable(Material m, float minLight)
         {
             m.SetFloat("_MinLight", minLight);
+            m.SetFloat("_MaxLight", 1.25f);
             m.SetFloat("_RimStrength", .5f);
             m.SetColor("_RimColor", new Color(1f, .72f, .5f));
             m.SetColor("_FlashColor", new Color(2.2f, 1.35f, .7f));
