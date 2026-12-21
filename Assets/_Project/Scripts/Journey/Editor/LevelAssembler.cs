@@ -388,7 +388,7 @@ namespace SonKandil.Journey.EditorTools
             var light = go.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = new Color(1f, .52f, .2f);
-            light.intensity = 14f * size;
+            light.intensity = 8.5f * size;
             light.range = 11f * size;
             light.shadows = LightShadows.None;
             go.AddComponent<LightFlicker>();

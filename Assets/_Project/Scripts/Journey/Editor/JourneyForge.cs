@@ -185,14 +185,23 @@ namespace SonKandil.Journey.EditorTools
                 m.SetColor("_Ground", ground);
             });
 
-        private static Material Sprite(string name, string sheet, Vector2 frames, Color glow, float minLight = .1f) =>
+        /// <summary>Lifts the darkest pixels, edges the silhouette and lets the drawing show through the hit flash.</summary>
+        private static void Readable(Material m, float minLight)
+        {
+            m.SetFloat("_MinLight", minLight);
+            m.SetFloat("_RimStrength", .5f);
+            m.SetColor("_RimColor", new Color(1f, .72f, .5f));
+            m.SetColor("_FlashColor", new Color(2.2f, 1.35f, .7f));
+        }
+
+        private static Material Sprite(string name, string sheet, Vector2 frames, Color glow, float minLight = .32f) =>
             Mat("Sprite_" + name, "SonKandil/Billboard Sprite", m =>
             {
                 m.SetTexture("_BaseMap", Load<Texture2D>(Art + sheet + ".png"));
                 m.SetTexture("_EmissionMap", Load<Texture2D>(Art + sheet + "_Emission.png"));
                 m.SetColor("_EmissionColor", glow);
                 m.SetVector("_Frames", new Vector4(frames.x, frames.y));
-                m.SetFloat("_MinLight", minLight);
+                Readable(m, minLight);
                 m.enableInstancing = true;
             });
 
@@ -500,8 +509,12 @@ namespace SonKandil.Journey.EditorTools
             Color fire = new(1f, .5f, .16f), soul = new(.35f, 1f, .75f), hell = new(1f, .22f, .12f);
             Vector2 grid = new(4, 2);
 
-            // Creatures. Old swarm drawings keep their materials.
-            Material Old(string n) => Load<Material>("Assets/_Project/Materials/Enemy_" + n + ".mat");
+            // Creatures. The swarm's drawings are shared with the watch, lit brighter here so they read against red rock.
+            Material Old(string n) => Mat("Sprite_" + n, "SonKandil/Billboard Sprite", m =>
+            {
+                m.CopyPropertiesFromMaterial(Load<Material>("Assets/_Project/Materials/Enemy_" + n + ".mat"));
+                Readable(m, .4f);
+            });
             EnemyBolt fireBolt = Bolt("Fire", fire, .5f, .22f, "SFX_Rock_Throw", "SFX_Omen_TorchSnuff", .2f);
             EnemyBolt arrow = Bolt("Arrow", new Color(1f, .75f, .35f), .26f, .14f, "SFX_Rock_Throw", "SFX_Impact_Surface", .28f);
 
