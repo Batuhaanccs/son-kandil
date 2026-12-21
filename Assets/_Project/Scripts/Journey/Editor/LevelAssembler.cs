@@ -24,7 +24,7 @@ namespace SonKandil.Journey.EditorTools
         [Serializable] public class Meta
         {
             public string name, numeral, title, epigraph, next, mesh, music;
-            public RockPlan rock; public SkyPlan sky; public SunPlan sun; public FogPlan fog; public AmbientPlan ambient; public float killY;
+            public RockPlan rock; public SkyPlan sky; public SunPlan sun; public FogPlan fog; public AmbientPlan ambient; public float killY; public int arms;
         }
         [Serializable] public class RockPlan { public string name, wall, floor, masonry, masonryFloor; public float[] scale, tint; }
         [Serializable] public class SkyPlan { public string name, painting; public float[] zenith, ground; }
@@ -38,6 +38,7 @@ namespace SonKandil.Journey.EditorTools
             public float x, y, z, yaw, w, h, d, hgt, s, seconds, damage, rx, ry, rz;
             public bool open, big, auto;
             public string[] seals, rewards;
+            public float[] color;
             public Point[] points;
         }
 
@@ -110,7 +111,7 @@ namespace SonKandil.Journey.EditorTools
             lampGo.transform.localPosition = new Vector3(-.4f, .05f, .7f);
             var glow = lampGo.AddComponent<Light>();
             glow.type = LightType.Point;
-            glow.color = new Color(1f, .64f, .3f);
+            glow.color = new Color(1f, .73f, .45f);
             glow.shadows = LightShadows.None;
             glow.cullingMask = ~0;
             var lamp = lampGo.AddComponent<HandLamp>();
@@ -162,6 +163,11 @@ namespace SonKandil.Journey.EditorTools
             var director = rig.GetComponentInChildren<JourneyDirector>();
             var music = rig.GetComponentInChildren<JourneyMusic>();
             Transform player = context.Player;
+
+            // Weapons in hand when a chapter is entered on its own; arriving from the last one replaces them.
+            var arsenal = player.GetComponent<Arsenal>();
+            F.Set(arsenal, "startingArms", Mathf.Max(1, m.arms));
+            PrefabUtility.RecordPrefabInstancePropertyModifications(arsenal);
 
             // Rock.
             var level = new GameObject("Level");
@@ -228,6 +234,9 @@ namespace SonKandil.Journey.EditorTools
                     case "text":
                         F.Set(Zone<Inscription>(i, at, turn, Group("Tales")), "text", i.text, "seconds", i.seconds > 0f ? i.seconds : 5f);
                         break;
+                    case "light": Glow(i, at, Group("Lights")); break;
+                    case "panel": Panel(i, at, turn, Group("Murals")); break;
+                    case "water": Water(i, at, Group("Water")); break;
                     case "secret": secrets.Add(Zone<SecretPlace>(i, at, turn, Group("Secrets"))); break;
                     case "exit": F.Set(Zone<ChapterExit>(i, at, turn, Group("Flow")), "director", director); break;
                     case "hurt":
@@ -371,6 +380,51 @@ namespace SonKandil.Journey.EditorTools
                 }
             float flame = i.kind switch { "torch" => 2.05f, "brazier" => 1.15f, "chandelier" => .4f, _ => 0f };
             if (flame > 0f) Fire(parent, at + Vector3.up * flame * s, i.kind == "torch" ? 1f : 1.7f);
+        }
+
+        /// <summary>Coloured light without a source: wet stone, gold, a holy place.</summary>
+        private static void Glow(Item i, Vector3 at, Transform parent)
+        {
+            var light = new GameObject("Glow").AddComponent<Light>();
+            light.transform.SetParent(parent, false);
+            light.transform.position = at;
+            light.type = LightType.Point;
+            light.color = C(i.color);
+            light.intensity = i.s;
+            light.range = i.d;
+            light.shadows = LightShadows.None;
+        }
+
+        /// <summary>A mural. Its own faint light keeps the tale readable in the dark.</summary>
+        private static void Panel(Item i, Vector3 at, Quaternion turn, Transform parent)
+        {
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
+            quad.name = i.kind;
+            quad.transform.SetParent(parent, false);
+            quad.transform.SetPositionAndRotation(at, turn);
+            quad.transform.localScale = new Vector3(i.w, i.h, 1f);
+            quad.GetComponent<MeshRenderer>().sharedMaterial = F.Mat("Mural_" + i.kind, "Universal Render Pipeline/Simple Lit", m =>
+            {
+                var picture = F.Load<Texture2D>(F.Art + i.kind + ".png");
+                m.SetTexture("_BaseMap", picture);
+                m.SetTexture("_EmissionMap", picture);
+                m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                m.SetColor("_EmissionColor", Color.white * i.s);
+            });
+        }
+
+        private static void Water(Item i, Vector3 at, Transform parent)
+        {
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
+            quad.name = "Water";
+            quad.transform.SetParent(parent, false);
+            quad.transform.SetPositionAndRotation(at, Quaternion.Euler(90f, 0f, 0f));
+            quad.transform.localScale = new Vector3(i.w, i.d, 1f);
+            quad.GetComponent<MeshRenderer>().sharedMaterial = F.Mat("Water", "SonKandil/Still Water", _ => { });
         }
 
         private static void Fire(Transform parent, Vector3 at, float size)

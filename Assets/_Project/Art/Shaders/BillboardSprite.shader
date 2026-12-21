@@ -18,6 +18,7 @@ Shader "SonKandil/Billboard Sprite"
         [Toggle(_OMIT_ATLAS_REGION)] _Omit ("Replace painted prop with projectile", Float) = 0
         _OmitRect ("Prop bounds in atlas UV (min XY, max XY)", Vector) = (0,0,0,0)
         _MinLight ("Minimum Light", Range(0,1)) = 0
+        _MaxLight ("Maximum Light", Range(0.5,16)) = 16
         _Wrap ("Diffuse Wrap", Range(0,1)) = 0.5
         _FogEmissionKeep ("Emission Kept Through Fog", Range(0,1)) = 0.85
         [HDR] _FlashColor ("Hit Flash Color", Color) = (3,3,3,1)
@@ -55,6 +56,7 @@ Shader "SonKandil/Billboard Sprite"
             half _Cutoff;
             half _Wrap;
             half _MinLight;
+            half _MaxLight;
             half _FogEmissionKeep;
             half _RimStrength;
             half _DissolveWidth;
@@ -212,7 +214,7 @@ Shader "SonKandil/Billboard Sprite"
                 LIGHT_LOOP_END
                 #endif
 
-                half3 color = albedo.rgb * max(lighting, _MinLight);
+                half3 color = albedo.rgb * clamp(lighting, _MinLight, _MaxLight);
 
                 // Crisp 1-texel silhouette rim along top/side alpha edges so 2D sprites read clearly in fog
                 if (_RimStrength > 0.001h)
