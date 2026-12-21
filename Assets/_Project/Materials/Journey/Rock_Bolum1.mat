@@ -43,9 +43,9 @@ Material:
     m_Floats:
     - _AOPower: 1
     - _Ambient: 0
-    - _EmberThreshold: 0.45
+    - _EmberThreshold: 0.13
     m_Colors:
-    - _EmberColor: {r: 4, g: 1, b: 0.15, a: 1}
+    - _EmberColor: {r: 2.6, g: 0.55, b: 0.07, a: 1}
     - _Scale: {r: 7, g: 6, b: 3.5, a: 3.5}
     - _Tint: {r: 0.92, g: 0.86, b: 0.86, a: 1}
   m_BuildTextureStacks: []

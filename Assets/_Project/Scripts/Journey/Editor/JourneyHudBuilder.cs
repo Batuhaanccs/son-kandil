@@ -178,7 +178,7 @@ namespace SonKandil.Journey.EditorTools
             int[] cells = { 12, 13, 14, 15, 8 };
             var slots = new RawImage[arsenal.Arms.Count];
             for (int i = 0; i < slots.Length; i++)
-                slots[i] = Picture(Rect("Slot" + (i + 1), hudRoot, br, br, new Vector2(-276f - (slots.Length - 1 - i) * 78f, 34f), new Vector2(74f, 74f)), "pickups", Cell(cells[i]));
+                slots[i] = Picture(Rect("Slot" + (i + 1), hudRoot, new Vector2(.5f, 0f), new Vector2(.5f, 0f), new Vector2((i - (slots.Length - 1) * .5f) * 104f, 22f), new Vector2(96f, 96f)), "pickups", Cell(cells[i]));
 
             RawImage sun = Picture(Rect("SunKey", hudRoot, br, br, new Vector2(-34f, 222f), new Vector2(76f, 76f)), "pickups", Cell(10));
             RawImage skull = Picture(Rect("SkullKey", hudRoot, br, br, new Vector2(-114f, 222f), new Vector2(76f, 76f)), "pickups", Cell(11));

@@ -11,8 +11,8 @@ Shader "SonKandil/Carved Rock"
         _MasonryFloorTex ("Masonry floor", 2D) = "grey" {}
         _Tint ("Tint", Color) = (1,1,1,1)
         _Scale ("Metres per tile (wall, floor, masonry, masonry floor)", Vector) = (4,4,4,4)
-        [HDR] _EmberColor ("Ember colour", Color) = (4,1,0.15,1)
-        _EmberThreshold ("Ember threshold", Range(0,1)) = 0.45
+        [HDR] _EmberColor ("Ember colour", Color) = (2.6,0.55,0.07,1)
+        _EmberThreshold ("Ember threshold", Range(0,1)) = 0.13
         _AOPower ("Occlusion strength", Range(0,2)) = 1
         _Ambient ("Extra ambient", Range(0,1)) = 0.0
     }
@@ -120,7 +120,7 @@ Shader "SonKandil/Carved Rock"
 
                 half3 color = albedo * light;
                 // Ember veins glow in the dark joints of the texture.
-                half vein = saturate((_EmberThreshold - dot(albedo, 0.333h)) * 6) * i.color.b;
+                half vein = saturate((_EmberThreshold - dot(albedo, 0.333h)) * 14) * smoothstep(0.35h, 0.9h, i.color.b);
                 half pulse = 0.75h + 0.25h * sin(_Time.y * 1.7 + i.positionWS.x * 0.7 + i.positionWS.z * 0.9);
                 color = MixFog(color, i.fog) + _EmberColor.rgb * vein * pulse * ComputeFogIntensity(i.fog);
                 return half4(color, 1);

@@ -62,6 +62,14 @@ namespace SonKandil.Journey
             PlayerVelocity = Vector3.Lerp(PlayerVelocity, Vector3.ClampMagnitude(v, 14f), 1f - Mathf.Exp(-8f * Time.deltaTime));
         }
 
+        private void Awake()
+        {
+            // Shots skip everything under the shooter's root, so the creatures (born under this object)
+            // and pooled things must not share it with the player.
+            transform.SetParent(null, true);
+            pool.transform.SetParent(null, true);
+        }
+
         public Fiend Spawn(FiendData data, Vector3 position, Quaternion rotation, bool alerted)
         {
             Fiend fiend = Instantiate(data.prefab, position, rotation, transform);
