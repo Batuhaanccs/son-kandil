@@ -1,0 +1,144 @@
+using System;
+using System.Collections.Generic;
+using SonKandil.Combat;
+using SonKandil.Core.Audio;
+using SonKandil.Core.Events;
+using SonKandil.Core.Noise;
+using SonKandil.Core.Pooling;
+using UnityEngine;
+
+namespace SonKandil.Journey
+{
+    /// <summary>
+    /// The services a chapter shares: who the player is, pools, channels and the attack tokens that
+    /// keep a crowd from striking on the same frame. Handed to creatures when they are spawned, so
+    /// nothing has to search the scene.
+    /// </summary>
+    [DefaultExecutionOrder(-50)]
+    public sealed class JourneyContext : MonoBehaviour
+    {
+        [Header("Player")]
+        [SerializeField] private Transform player;
+        [SerializeField] private Health playerHealth;
+        [SerializeField] private HandLamp lamp;
+
+        [Header("Services")]
+        [SerializeField] private PrefabPool pool;
+        [SerializeField] private SoundEventChannel sound;
+        [SerializeField] private ScreenShakeEventChannel shake;
+        [SerializeField] private NoiseEventChannel noise;
+        [SerializeField] private EmberMote emberPrefab;
+        [SerializeField] private Pickup[] dropPrefabs = Array.Empty<Pickup>();
+
+        [Header("Fairness")]
+        [Tooltip("How many creatures may wind up a melee strike / a ranged shot at the same time.")]
+        [SerializeField, Min(1)] private int meleeTokens = 3;
+        [SerializeField, Min(1)] private int rangedTokens = 3;
+
+        public Transform Player => player;
+        public Health PlayerHealth => playerHealth;
+        public HandLamp Lamp => lamp;
+        public PrefabPool Pool => pool;
+        public Vector3 PlayerChest => player.position + Vector3.up * 1.15f;
+        public Vector3 PlayerVelocity { get; private set; }
+        public int Alive => _alive.Count;
+        public IReadOnlyList<Fiend> Fiends => _alive;
+
+        public event Action<Fiend> FiendDied;
+        public event Action<Fiend> FiendSpawned;
+
+        private readonly List<Fiend> _alive = new();
+        private readonly HashSet<Fiend> _meleeHolders = new(), _rangedHolders = new();
+        private Vector3 _lastPlayer;
+
+        private void OnEnable() => _lastPlayer = player.position;
+
+        private void LateUpdate()
+        {
+            if (Time.deltaTime <= 0f) return;
+            Vector3 v = (player.position - _lastPlayer) / Time.deltaTime;
+            _lastPlayer = player.position;
+            // Smoothed, so ranged creatures lead a steady run but not a single dash frame.
+            PlayerVelocity = Vector3.Lerp(PlayerVelocity, Vector3.ClampMagnitude(v, 14f), 1f - Mathf.Exp(-8f * Time.deltaTime));
+        }
+
+        public Fiend Spawn(FiendData data, Vector3 position, Quaternion rotation, bool alerted)
+        {
+            Fiend fiend = Instantiate(data.prefab, position, rotation, transform);
+            fiend.name = data.name;
+            fiend.Initialise(this, data, alerted);
+            _alive.Add(fiend);
+            FiendSpawned?.Invoke(fiend);
+            return fiend;
+        }
+
+        public void ReportDeath(Fiend fiend)
+        {
+            if (!_alive.Remove(fiend)) return;
+            ReleaseToken(fiend);
+            FiendDied?.Invoke(fiend);
+        }
+
+        /// <summary>Removes every creature without a death (checkpoint reload).</summary>
+        public void ClearFiends()
+        {
+            foreach (Fiend f in _alive) if (f != null) Destroy(f.gameObject);
+            _alive.Clear();
+            _meleeHolders.Clear();
+            _rangedHolders.Clear();
+        }
+
+        public bool TryTakeToken(Fiend fiend, bool ranged)
+        {
+            HashSet<Fiend> set = ranged ? _rangedHolders : _meleeHolders;
+            if (set.Contains(fiend)) return true;
+            if (set.Count >= (ranged ? rangedTokens : meleeTokens)) return false;
+            set.Add(fiend);
+            return true;
+        }
+
+        public void ReleaseToken(Fiend fiend)
+        {
+            _meleeHolders.Remove(fiend);
+            _rangedHolders.Remove(fiend);
+        }
+
+        public void DropEmbers(Vector3 from, int count, float flameEach)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                EmberMote mote = pool.Spawn(emberPrefab, from, Quaternion.identity);
+                mote.Launch(lamp, flameEach);
+            }
+        }
+
+        public void DropItem(PickupKind kind, Vector3 from)
+        {
+            foreach (Pickup p in dropPrefabs)
+            {
+                if (p.Kind != kind) continue;
+                Pickup item = Instantiate(p, from, Quaternion.identity, transform);
+                item.Toss();
+                return;
+            }
+        }
+
+        public void Play(SoundCue cue, Vector3 at, float volume = 1f)
+        {
+            if (cue != null && sound != null) sound.Play(cue, at, volume);
+        }
+
+        public void Shake(Vector3 at, float strength, bool global = false)
+        {
+            if (shake != null) shake.Raise(new ScreenShakeRequest(at, strength, global));
+        }
+
+        public void MakeNoise(Vector3 at, float radius, GameObject source)
+        {
+            if (noise != null) noise.Raise(new NoiseEvent(at, radius, NoiseType.Gunshot, source));
+        }
+
+        public PooledObject Effect(PooledObject prefab, Vector3 at, Quaternion rotation) =>
+            prefab != null ? pool.Spawn(prefab, at, rotation) : null;
+    }
+}
