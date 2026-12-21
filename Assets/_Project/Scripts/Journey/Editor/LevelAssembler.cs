@@ -124,6 +124,8 @@ namespace SonKandil.Journey.EditorTools
                 "dropPrefabs", new UnityEngine.Object[] { P("Vigor"), P("Bullets"), P("Shells"), P("Bolts"), P("Bombs"), P("Storm") });
 
             var arsenal = player.gameObject.AddComponent<Arsenal>();
+            F.Set(context, "arsenal", arsenal);
+            F.Set(player.gameObject.AddComponent<FallGuard>(), "motor", motor, "health", health);
             F.Set(arsenal, "input", input, "context", context, "owner", health, "motor", motor, "look", look, "cameraEffects", effects, "viewmodel", viewmodel,
                 "aim", eye, "arms", order, "lightning", F.Load<GameObject>("Assets/_Project/Prefabs/Effects/FX_Tracer.prefab").GetComponent<TracerEffect>());
             JourneyArms arms = JourneyArmsBuilder.Build(viewmodel, motor, order, lamp, glow);

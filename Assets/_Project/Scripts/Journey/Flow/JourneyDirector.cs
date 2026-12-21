@@ -23,6 +23,8 @@ namespace SonKandil.Journey
             public List<PickupKind> Keys;
             public (bool[], Dictionary<PickupKind, int>, int) Arms;
             public readonly HashSet<Encounter> Won = new();
+            /// <summary>Set when the player wakes in the middle of this fight.</summary>
+            public Encounter Fight;
         }
 
         [SerializeField] private JourneyContext context;
@@ -53,6 +55,7 @@ namespace SonKandil.Journey
         public event Action<JourneyPhase> PhaseChanged;
         public event Action<string> Told;
 
+        private Coroutine _landing;
         private Memory _memory;
         private int _kills, _deaths;
         private float _seconds;
@@ -64,7 +67,7 @@ namespace SonKandil.Journey
             input.PausePressed += TogglePause;
             foreach (Hearth h in hearths) h.Lit += OnHearthLit;
             foreach (SecretPlace s in secrets) s.Discovered += OnSecret;
-            foreach (Encounter e in encounters) e.Won += OnEncounterWon;
+            foreach (Encounter e in encounters) { e.Won += OnEncounterWon; e.Began += OnEncounterBegan; }
         }
 
         private void OnDisable()
@@ -74,7 +77,7 @@ namespace SonKandil.Journey
             input.PausePressed -= TogglePause;
             foreach (Hearth h in hearths) h.Lit -= OnHearthLit;
             foreach (SecretPlace s in secrets) s.Discovered -= OnSecret;
-            foreach (Encounter e in encounters) e.Won -= OnEncounterWon;
+            foreach (Encounter e in encounters) { e.Won -= OnEncounterWon; e.Began -= OnEncounterBegan; }
             Time.timeScale = 1f;
         }
 
@@ -133,6 +136,23 @@ namespace SonKandil.Journey
             Told?.Invoke("Ocak uyandı");
         }
 
+        private void OnEncounterBegan(Encounter e)
+        {
+            if (!e.IsMilestone || e == _memory?.Fight) return;
+            if (_landing != null) StopCoroutine(_landing);
+            _landing = StartCoroutine(RememberOnLanding(e));
+        }
+
+        // Someone who leaps into the sinkhole starts the fight in mid-air.
+        private IEnumerator RememberOnLanding(Encounter fight)
+        {
+            while (!motor.IsGrounded) yield return null;
+            _landing = null;
+            if (Phase != JourneyPhase.Playing || fight.Cleared) yield break;
+            Remember(motor.transform.position, motor.transform.eulerAngles.y);
+            _memory.Fight = fight;
+        }
+
         // A won fight is never repeated, but the player wakes where the last hearth burns.
         private void OnEncounterWon(Encounter e) => _memory.Won.Add(e);
         private void OnSecret(SecretPlace s) => Told?.Invoke("Gizli bir yer buldun");
@@ -149,6 +169,7 @@ namespace SonKandil.Journey
         public void Rise()
         {
             if (Phase != JourneyPhase.Fallen) return;
+            if (_landing != null) { StopCoroutine(_landing); _landing = null; }
             context.ClearFiends();
             foreach (Encounter e in encounters) e.Prepare(_memory.Won.Contains(e));
             arsenal.Restore(_memory.Arms);
@@ -158,6 +179,7 @@ namespace SonKandil.Journey
             motor.Warp(_memory.Position);
             look.SetYaw(_memory.Yaw);
             Enter(JourneyPhase.Playing);
+            if (_memory.Fight != null) _memory.Fight.Begin();
         }
 
         public void TogglePause()

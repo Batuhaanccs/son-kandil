@@ -330,6 +330,7 @@ namespace SonKandil.Journey
             Context.Effect(deathEffect, Muzzle, Quaternion.identity);
             Context.DropEmbers(Muzzle, IsBurning ? Data.embers * 2 : Data.embers, Data.emberFlame);
             if (_executed) Context.DropItem(PickupKind.Vigor, Muzzle);
+            else if (Context.TryGetNeed(out PickupKind need)) Context.DropItem(need, Muzzle);
             else if (UnityEngine.Random.value < Data.dropChance) Context.DropItem(Data.drop, Muzzle);
             Context.ReportDeath(this);
         }

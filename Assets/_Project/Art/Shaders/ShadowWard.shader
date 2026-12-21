@@ -4,7 +4,7 @@ Shader "SonKandil/Shadow Ward"
     Properties
     {
         _Dark ("Dark", Color) = (0.015,0.005,0.03,1)
-        [HDR] _Edge ("Glow", Color) = (1.6,0.12,0.9,1)
+        [HDR] _Edge ("Glow", Color) = (0.75,0.06,0.30,1)
         [HDR] _Burn ("Burning edge", Color) = (5,1.7,0.3,1)
         _Dissolve ("Dissolve", Range(0,1)) = 0
     }
@@ -48,7 +48,11 @@ Shader "SonKandil/Shadow Ward"
                 clip(n + hem * .8 - .42);
                 float d = _Dissolve * 1.25;
                 clip(n - d + .06);
-                half3 c = lerp(_Dark.rgb, _Edge.rgb, step(.66, n) * .55 + step(.74, n) * .45);
+                // Smoke bands with thin glowing seams, like a curtain of coal about to catch.
+                float seam = abs(n - .60);
+                half3 c = _Dark.rgb * (1 + 3 * step(.5, n));
+                c = lerp(c, _Edge.rgb * .22, step(seam, .055));
+                c = lerp(c, _Edge.rgb, step(seam, .018));
                 c = lerp(c, _Burn.rgb, (d > 0) * step(n, d + .08));
                 return half4(c, 1);
             }

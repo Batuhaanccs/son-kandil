@@ -28,6 +28,8 @@ namespace SonKandil.Journey
         [SerializeField] private SoundCue startCue, clearCue, arrivalCue;
 
         public string Id => id;
+        /// <summary>A fight that shuts or opens a way is worth a checkpoint of its own.</summary>
+        public bool IsMilestone => seals.Length > 0 || rewards.Length > 0;
         public bool Started { get; private set; }
         public bool Cleared { get; private set; }
         public int CreatureCount => points.Length;

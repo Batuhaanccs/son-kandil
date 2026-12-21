@@ -24,6 +24,8 @@ namespace SonKandil.Journey
 
         [Header("Services")]
         [SerializeField] private PrefabPool pool;
+        [SerializeField] private Arsenal arsenal;
+        [SerializeField, Range(0, 1)] private float needDropChance = .55f;
         [SerializeField] private SoundEventChannel sound;
         [SerializeField] private ScreenShakeEventChannel shake;
         [SerializeField] private NoiseEventChannel noise;
@@ -118,6 +120,13 @@ namespace SonKandil.Journey
                 EmberMote mote = pool.Spawn(emberPrefab, from, Quaternion.identity);
                 mote.Launch(lamp, flameEach);
             }
+        }
+
+        /// <summary>Ammunition the player is short of; creatures drop it more readily than anything else.</summary>
+        public bool TryGetNeed(out PickupKind kind)
+        {
+            kind = default;
+            return UnityEngine.Random.value < needDropChance && arsenal.TryGetNeed(out kind);
         }
 
         public void DropItem(PickupKind kind, Vector3 from)

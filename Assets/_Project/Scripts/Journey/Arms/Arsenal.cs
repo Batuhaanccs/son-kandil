@@ -21,6 +21,10 @@ namespace SonKandil.Journey
         [SerializeField] private PlayerCameraEffects cameraEffects;
         [SerializeField] private WeaponViewmodel viewmodel;
         [SerializeField] private Transform aim;
+        [Tooltip("Below this share of its maximum a weapon asks fallen creatures for ammunition.")]
+        [SerializeField, Range(0, 1)] private float lowShare = .22f;
+        [Tooltip("Every owned weapon wakes at a hearth with at least this share.")]
+        [SerializeField, Range(0, 1)] private float wakeShare = .3f;
         [Tooltip("All weapons, in slot order.")]
         [SerializeField] private ArmData[] arms = Array.Empty<ArmData>();
         [SerializeField, Min(0)] private int startingArms = 1;
@@ -225,6 +229,22 @@ namespace SonKandil.Journey
             return true;
         }
 
+        /// <summary>The owned weapon that is closest to running dry, if any is.</summary>
+        public bool TryGetNeed(out PickupKind kind)
+        {
+            kind = default;
+            float worst = lowShare;
+            for (int i = 0; i < arms.Length; i++)
+            {
+                if (!Owns(i)) continue;
+                float share = AmmoOf(arms[i].ammo) / (float)arms[i].maxAmmo;
+                if (share >= worst) continue;
+                worst = share;
+                kind = arms[i].ammo;
+            }
+            return worst < lowShare;
+        }
+
         public void Select(int slot)
         {
             if (!Owns(slot) || slot == _current) return;
@@ -262,6 +282,9 @@ namespace SonKandil.Journey
             _owned = (bool[])s.owned.Clone();
             _ammo.Clear();
             foreach (KeyValuePair<PickupKind, int> p in s.ammo) _ammo[p.Key] = p.Value;
+            // Waking with empty hands would only repeat the defeat.
+            for (int i = 0; i < arms.Length; i++)
+                if (Owns(i)) _ammo[arms[i].ammo] = Mathf.Max(AmmoOf(arms[i].ammo), Mathf.CeilToInt(arms[i].maxAmmo * wakeShare));
             _current = -1;
             Select(s.current);
             Changed?.Invoke();
