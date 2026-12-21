@@ -26,9 +26,9 @@ namespace SonKandil.UI
         [SerializeField] private Entry[] nights =
         {
             new Entry { title = "Birinci Gece", subtitle = "Kervanın peşinde Karakoncoloslar var." },
-            new Entry { title = "İkinci Gece", subtitle = "Ustalar yolda. Gulyabani kum tepelerinden iniyor." },
-            new Entry { title = "Üçüncü Gece", subtitle = "Kadınlar yolda. Al karısı su başında bekliyor." },
-            new Entry { title = "Dördüncü Gece", subtitle = "Askerler dönüyor. Bozkır bu gece hiç susmuyor." },
+            new Entry { title = "İkinci Gece", subtitle = "Külkurtlar izini aldı. Açıkta kalma." },
+            new Entry { title = "Üçüncü Gece", subtitle = "Boynuzlu koçbaşları kapıya yürüyor." },
+            new Entry { title = "Dördüncü Gece", subtitle = "Köz küplerini kapıya varmadan vur." },
             new Entry { title = "Beşinci Gece", subtitle = "Son kervan yolda. Dağın ardında tek bir göz açıldı." }
         };
 
@@ -119,7 +119,12 @@ namespace SonKandil.UI
                     line = "İki Tepegöz yolda. İkincisi geriden geliyor.";
                 else if (run != null && template == run.nights.Length - 1)
                     line = "Dağın ardında tek bir göz açıldı.";
-                Show($"Sonsuz · Gece {i + 1}", line);
+                int columns = run != null ? run.ColumnCount(i, true) : 0;
+                if (columns > 0)
+                    line = run.HasTwinGiants(i, true) ? $"İki Tepegöz ve {columns} ek kol." : $"Kuşatma başladı. {columns} ek kol yolda.";
+                if (gate != null && gate.ArmorReduction > 0f)
+                    Show($"Sonsuz · Gece {i + 1}", $"Zırh %{gate.ArmorReduction * 100f:0}  ·  {line}");
+                else Show($"Sonsuz · Gece {i + 1}", line);
             }
             else
             {

@@ -35,16 +35,23 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cutoff: 0.5
+    - _Dissolve: 0
+    - _DissolveWidth: 0.12
+    - _EyeBoost: 1
     - _Flash: 0
     - _FogEmissionKeep: 0.85
     - _Frame: 0
+    - _MinLight: 0.21
     - _Omit: 1
+    - _RimStrength: 0
     - _Wrap: 0.5
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _DissolveColor: {r: 3.4, g: 1.05, b: 0.18, a: 1}
     - _EmissionColor: {r: 1.5462, g: 1.1285999, b: 1.8, a: 1}
     - _FlashColor: {r: 3, g: 3, b: 3, a: 1}
     - _Frames: {r: 4, g: 2, b: 0, a: 0}
     - _OmitRect: {r: 0.42382812, g: 0.34765625, b: 0.47851562, a: 0.453125}
+    - _RimColor: {r: 0.72, g: 0.78, b: 0.95, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

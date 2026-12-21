@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d079c5e70d52457890961ec5d22faf06, type: 3}
+  m_Name: Blessing_SicakFisek1
+  m_EditorClassIdentifier: SonKandil.Economy::SonKandil.Economy.ShotBlessing
+  displayName: "S\u0131cak Fi\u015Fek"
+  description: "Silahla \xF6ld\xFCrd\xFC\u011F\xFCn her 3 d\xFC\u015Fman i\xE7in
+    hazneye 1 fi\u015Fek d\xF6ner."
+  flavour: "Her at\u0131\u015Fta en fazla bir fi\u015Fek."
+  weight: 1.15
+  maxTakes: 1
+  kind: 1
+  rank: 1
+  firstDawn: 1
+  killsPerRound: 3
+  radius: 5
+  damageFraction: 0.45
+  retention: 0.75
+  pelletLimit: 4

@@ -22,6 +22,7 @@ namespace SonKandil.UI
         [SerializeField] private TMP_Text reserveText;
         [SerializeField] private Color shotColor = new Color32(255, 196, 101, 255);
         [SerializeField, Min(0)] private float shotSeconds = .09f;
+        [SerializeField, Min(.1f)] private float recoverySeconds = .75f;
         [SerializeField] private float numberSize = 64, reloadSize = 36;
         [SerializeField] private Color altHintColor = new Color32(228, 186, 106, 232);
 
@@ -31,6 +32,8 @@ namespace SonKandil.UI
         private WeaponData _currentWeapon;
         private int _magazine = -1;
         private float _flash;
+        private float _recovery;
+        private string _slotStrip;
 
         private void Awake()
         {
@@ -100,6 +103,7 @@ namespace SonKandil.UI
             if (weapon != null) _seenUnlocked.Add(weapon);
             _magazine = -1;
             _flash = 0;
+            _recovery = 0;
             if (weaponNameText != null) weaponNameText.text = weapon != null ? weapon.displayName : string.Empty;
             RefreshHints();
         }
@@ -137,14 +141,20 @@ namespace SonKandil.UI
                     else if (unlocked) sb.Append($"<color=#CBBBA0>{i + 1}</color>");
                     else sb.Append($"<color=#5A4F44>{i + 1}</color>");
                 }
-                _slotsText.text = sb.ToString();
+                _slotStrip = sb.ToString();
+                _slotsText.text = _slotStrip;
             }
         }
 
         private void OnAmmo(AmmoState state)
         {
             if (ammoText == null) return;
-            bool shot = !state.Reloading && state.Magazine < _magazine;
+            bool shot = !state.Reloading && (state.Magazine < _magazine || state.Recovered);
+            if (state.Recovered && _slotsText != null)
+            {
+                _recovery = recoverySeconds;
+                _slotsText.text = _slotStrip + "   <color=#A9E7A0>+1 fişek</color>";
+            }
             _magazine = state.Magazine;
             _flash = shot ? shotSeconds : 0;
             ammoText.fontSize = state.Reloading ? reloadSize : numberSize;
@@ -162,6 +172,11 @@ namespace SonKandil.UI
 
         private void Update()
         {
+            if (_recovery > 0f)
+            {
+                _recovery -= Time.deltaTime;
+                if (_recovery <= 0f) _slotsText.text = _slotStrip;
+            }
             if (_flash <= 0) return;
             _flash -= Time.deltaTime;
             if (_flash <= 0) ammoText.color = RestColor;

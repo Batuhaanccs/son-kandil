@@ -47,7 +47,8 @@ namespace SonKandil.Waves
         private struct ScheduledSpawn
         {
             public float Time;
-            public int Group;
+            public NightData.SpawnGroup Group;
+            public int Approach;
         }
 
         private readonly List<ScheduledSpawn> _schedule = new();
@@ -171,7 +172,23 @@ namespace SonKandil.Waves
                 for (int k = 0; k < count; k++)
                 {
                     float t = group.startTime + (count > 1 ? group.spreadDuration * k / (count - 1) : 0f);
-                    _schedule.Add(new ScheduledSpawn { Time = t, Group = g });
+                    _schedule.Add(new ScheduledSpawn { Time = t, Group = group, Approach = -1 });
+                }
+            }
+            int columns = run.ColumnCount(_nightIndex, _endless);
+            for (int c = 0; c < columns && spawnPoints.Length > 0; c++)
+            {
+                float phase = columns == 1 ? .5f : c / (columns - 1f);
+                float time = _night.duration * Mathf.Lerp(run.firstColumn, run.lastColumn, phase);
+                int approach = (c + _nightIndex) % spawnPoints.Length;
+                foreach (var group in run.column)
+                {
+                    int count = Mathf.RoundToInt(group.count * _level.enemyMultiplier);
+                    for (int k = 0; k < count && time < _night.duration; k++)
+                    {
+                        _schedule.Add(new ScheduledSpawn { Time = time, Group = group, Approach = approach });
+                        time += run.columnSpacing;
+                    }
                 }
             }
             _schedule.Sort((a, b) => a.Time.CompareTo(b.Time));
@@ -184,8 +201,8 @@ namespace SonKandil.Waves
 
             while (_nextSpawn < _schedule.Count && _schedule[_nextSpawn].Time <= _elapsed)
             {
-                SpawnOne(_night.groups[_schedule[_nextSpawn].Group]);
-                _nextSpawn++;
+                ScheduledSpawn spawn = _schedule[_nextSpawn++];
+                SpawnOne(spawn.Group, spawn.Approach);
             }
 
             while (_nextElite < _eliteSchedule.Count && _eliteSchedule[_nextElite].time <= _elapsed)
@@ -197,10 +214,10 @@ namespace SonKandil.Waves
             else PublishProgress();
         }
 
-        private void SpawnOne(in NightData.SpawnGroup group)
+        private void SpawnOne(in NightData.SpawnGroup group, int approach = -1)
         {
             if (spawnPoints.Length == 0 || group.prefab == null || group.enemy == null) return;
-            int index = group.spawnPoints != null && group.spawnPoints.Length > 0
+            int index = approach >= 0 ? approach : group.spawnPoints != null && group.spawnPoints.Length > 0
                 ? group.spawnPoints[Random.Range(0, group.spawnPoints.Length)]
                 : Random.Range(0, spawnPoints.Length);
             Transform p = spawnPoints[Mathf.Clamp(index, 0, spawnPoints.Length - 1)];

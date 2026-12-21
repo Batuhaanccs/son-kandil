@@ -11,7 +11,7 @@ namespace SonKandil.UI
         public void Show(Blessing blessing)
         {
             title.text = blessing.displayName;
-            effect.text = blessing.description;
+            effect.text = blessing.Effect;
             story.text = blessing.flavour;
         }
     }

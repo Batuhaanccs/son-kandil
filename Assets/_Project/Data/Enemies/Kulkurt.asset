@@ -10,30 +10,34 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c04f15691ff91584bb84b69a76aacbb6, type: 3}
-  m_Name: KayaKarakoncolos
+  m_Name: Kulkurt
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Horde.EnemyData
-  displayName: Kaya-Karakoncolos
-  maxHealth: 105
-  moveSpeed: 2.15
-  speedVariance: 0.1
-  acceleration: 10
-  radius: 0.48
-  separationStrength: 3.2
-  aggroRadius: 7.5
-  loseAggroRadius: 11
-  attackDamage: 15
-  attackRange: 1.3
-  attackCooldown: 1.5
-  attackWindup: 0.38
-  goldReward: 5
-  scale: 1.28
-  shoveResistance: 0.45
-  deathDuration: 0.75
+  displayName: "K\xFClkurt"
+  maxHealth: 24
+  moveSpeed: 4.3
+  speedVariance: 0.14
+  acceleration: 18
+  radius: 0.3
+  separationStrength: 2.2
+  aggroRadius: 13
+  loseAggroRadius: 18
+  attackDamage: 5
+  attackRange: 1.05
+  attackCooldown: 0.8
+  attackWindup: 0.18
+  siegeDamageScale: 0.65
+  pursuitSpeedScale: 1.42
+  goldReward: 2
+  scale: 0.85
+  shoveResistance: 0
+  deathDuration: 0.55
   deathBlastRadius: 0
   deathBlastDamage: 0
   deathBlastKnockback: 8
   deathBlastPlayerScale: 0.35
-  walkFps: 6
+  deathBlastGateDamage: 38
+  deathBlastAllyScale: 0.12
+  walkFps: 11
   walkFrames: 00000000010000000200000003000000
   attackFrames: 0400000005000000
   deathFrames: 0600000007000000

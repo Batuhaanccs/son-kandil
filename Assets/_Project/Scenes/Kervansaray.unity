@@ -107040,6 +107040,37 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
+--- !u!1 &630138802
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 630138803}
+  m_Layer: 0
+  m_Name: Reserve_2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &630138803
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 630138802}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: 0.025000095, z: -16.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 632567810}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &631167273
 GameObject:
   m_ObjectHideFlags: 0
@@ -107615,6 +107646,9 @@ Transform:
   - {fileID: 110991401}
   - {fileID: 2106829962}
   - {fileID: 1506780408}
+  - {fileID: 892267593}
+  - {fileID: 1433823569}
+  - {fileID: 630138803}
   m_Father: {fileID: 1869214735}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &633799427
@@ -115622,6 +115656,15 @@ MonoBehaviour:
   effectPool: {fileID: 424055487}
   muzzleSmoke: {fileID: 4932868606006895042, guid: 0d58d35f88e16b647845842c8a7a79ff, type: 3}
   stateChannel: {fileID: 11400000, guid: 68bf35865b87be641b98989288064af8, type: 2}
+  reservePosts:
+  - {fileID: 892267593}
+  - {fileID: 1433823569}
+  - {fileID: 630138803}
+  firstReinforcement: 6
+  reinforcementInterval: 10
+  platingInterval: 5
+  platingStep: 0.02
+  maxPlating: 0.4
 --- !u!1 &676316745
 GameObject:
   m_ObjectHideFlags: 0
@@ -137254,13 +137297,11 @@ MonoBehaviour:
   killColor: {r: 1, g: 0.25, b: 0.2, a: 1}
   punchScale: 1.4
   killPunchScale: 1.8
-  hitClip: {fileID: 0}
-  criticalClip: {fileID: 0}
-  killClip: {fileID: 0}
-  hitVolume: 0.42
-  criticalVolume: 0.58
-  killVolume: 0.65
-  minSoundInterval: 0.045
+  sounds: {fileID: 11400000, guid: d407e5409ca68b147890fb76fcf80eed, type: 2}
+  hitCue: {fileID: 11400000, guid: a6d7a99b1f2c713418134867bc9120ed, type: 2}
+  criticalCue: {fileID: 11400000, guid: 09dfa659a4498634fbc134fb5b27d5d6, type: 2}
+  killCue: {fileID: 11400000, guid: fa9aaba3419b9ba46ba40d4d92ee3ac2, type: 2}
+  minSoundInterval: 0.1
 --- !u!114 &825268482
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -145770,6 +145811,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 891272765}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &892267592
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 892267593}
+  m_Layer: 0
+  m_Name: Reserve_0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &892267593
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 892267592}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: -1.55, y: 0.025000095, z: -15.75}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 632567810}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &892462750
 GameObject:
   m_ObjectHideFlags: 0
@@ -201157,6 +201229,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 64fa8e23d2b3a224eb86d998c577a3ff, type: 2}
   - {fileID: 11400000, guid: ce7679762434c22429e2c225b0397bbb, type: 2}
   - {fileID: 11400000, guid: 814135be3f794c04aa415d5c5a4afff2, type: 2}
+  - {fileID: 11400000, guid: 30e5e21f1235b95428ad77935e34b70f, type: 2}
+  - {fileID: 11400000, guid: a5172a2c4683f554db093bc4a8563fd1, type: 2}
+  - {fileID: 11400000, guid: 5bf24dfd3e2751e4781163588d84767b, type: 2}
+  - {fileID: 11400000, guid: 7fb93a8c2a74807408baced702755397, type: 2}
+  - {fileID: 11400000, guid: d6a3b9e1fab81ca4e9863cfdc153ac02, type: 2}
+  - {fileID: 11400000, guid: 04288f98463d1674caa864a3e80c411e, type: 2}
   supplies:
   - {fileID: 11400000, guid: 3c1a060f44a0b094f983ff2d5784562c, type: 2}
   - {fileID: 11400000, guid: beec5d115a24e7d45b13abb36ad93f0d, type: 2}
@@ -222627,6 +222705,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ee26b95717392b844bfcbfd3956abdbe, type: 3}
   m_PrefabInstance: {fileID: 1432223071}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1433823568
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1433823569}
+  m_Layer: 0
+  m_Name: Reserve_1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1433823569
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1433823568}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 1.55, y: 0.025000095, z: -15.75}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 632567810}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1434044480
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -275912,11 +276021,11 @@ MonoBehaviour:
   - title: Birinci Gece
     subtitle: "Kervan\u0131n pe\u015Finde Karakoncoloslar var."
   - title: "\u0130kinci Gece"
-    subtitle: Ustalar yolda. Gulyabani kum tepelerinden iniyor.
+    subtitle: "K\xFClkurtlar izini ald\u0131. A\xE7\u0131kta kalma."
   - title: "\xDC\xE7\xFCnc\xFC Gece"
-    subtitle: "Kad\u0131nlar yolda. Al kar\u0131s\u0131 su ba\u015F\u0131nda bekliyor."
+    subtitle: "Boynuzlu ko\xE7ba\u015Flar\u0131 kap\u0131ya y\xFCr\xFCyor."
   - title: "D\xF6rd\xFCnc\xFC Gece"
-    subtitle: "Askerler d\xF6n\xFCyor. Bozk\u0131r bu gece hi\xE7 susmuyor."
+    subtitle: "K\xF6z k\xFCplerini kap\u0131ya varmadan vur."
   - title: "Be\u015Finci Gece"
     subtitle: "Son kervan yolda. Da\u011F\u0131n ard\u0131nda tek bir g\xF6z a\xE7\u0131ld\u0131."
   fadeInSeconds: 0.15
@@ -297332,6 +297441,7 @@ MonoBehaviour:
   reserveText: {fileID: 575069965}
   shotColor: {r: 1, g: 0.76862746, b: 0.39607844, a: 1}
   shotSeconds: 0.09
+  recoverySeconds: 0.75
   numberSize: 64
   reloadSize: 36
   altHintColor: {r: 0.89411765, g: 0.7294118, b: 0.41568628, a: 0.9098039}
@@ -323509,6 +323619,15 @@ MonoBehaviour:
   arrivedCount: {fileID: 11400000, guid: bdeae5a3498ec7544b3c71590ccd2752, type: 2}
   rescuedCount: {fileID: 11400000, guid: a6cde5534935b9f4da6daa9222b56b70, type: 2}
   lostCount: {fileID: 11400000, guid: be371de9852f89446a7186af7d867db6, type: 2}
+  courtyardWalk:
+    limit: 3
+    pace: 1.1
+    restSeconds: 3.5
+    greetingDistance: 1.65
+    routes:
+    - {x: -7, y: 3.5, z: -6, w: -9}
+    - {x: 6.8, y: -6.8, z: 7.7, w: 4.6}
+    - {x: 3.6, y: 8, z: -5, w: 10.5}
 --- !u!4 &2064328550
 Transform:
   m_ObjectHideFlags: 0

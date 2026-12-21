@@ -22,6 +22,7 @@ namespace SonKandil.Waves
         [Tooltip("A named traveler lost once sets out again the next night, this many seconds after nightfall.")]
         [SerializeField, Min(0f)] private float retryDelaySeconds = 8f;
         [SerializeField] private IntEventChannel arrivedCount, rescuedCount, lostCount;
+        [SerializeField] private CourtyardWalk courtyardWalk = new();
 
         private readonly List<TravelerBrain> _active = new();
         private readonly List<CaravanSchedule.Entry> _queue = new();
@@ -45,6 +46,7 @@ namespace SonKandil.Waves
         private void OnDisable()
         {
             if (stateChannel != null) stateChannel.Raised -= OnState;
+            courtyardWalk.Close();
             Clear();
         }
 
@@ -52,6 +54,7 @@ namespace SonKandil.Waves
         {
             if (change.Paused || change.Previous == change.Current) return;
             _running = false;
+            courtyardWalk.Close(change.Current == GameState.MainMenu || change.Previous is GameState.Boot or GameState.MainMenu);
             switch (change.Current)
             {
                 case GameState.Prep:
@@ -67,6 +70,7 @@ namespace SonKandil.Waves
                         if (rescuedCount != null) rescuedCount.Raise(0);
                         if (lostCount != null) lostCount.Raise(0);
                     }
+                    else courtyardWalk.Open(prefab, change.NightIndex);
                     break;
                 case GameState.Night:
                     Begin(change);
@@ -135,6 +139,7 @@ namespace SonKandil.Waves
 
         private void Update()
         {
+            if (courtyardWalk.Active) courtyardWalk.Tick(context && context.player ? context.player.Value : null);
             if (!_running || Time.deltaTime <= 0f) return;
             while (_running && _index < _queue.Count && Time.time - _start >= _queue[_index].seconds)
                 Spawn(_queue[_index++]);
@@ -171,6 +176,7 @@ namespace SonKandil.Waves
             t.Finished -= OnFinished;
             if (rescued)
             {
+                courtyardWalk.Remember(t);
                 Rescued++;
                 if (rescuedCount != null) rescuedCount.Raise(Rescued);
                 if (travelerRescued != null) travelerRescued.Raise(t);

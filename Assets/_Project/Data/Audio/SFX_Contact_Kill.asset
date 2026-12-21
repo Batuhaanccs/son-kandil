@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dd393dd752a3634c9c8048971c34cc9, type: 3}
+  m_Name: SFX_Contact_Kill
+  m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Audio.SoundCue
+  clips:
+  - {fileID: 8300000, guid: 0fc99e8e6d00da8469623f90ee0a8d07, type: 3}
+  - {fileID: 8300000, guid: f95efd9b9f91451409134d0e2a8b0c43, type: 3}
+  - {fileID: 8300000, guid: 536702e24fd423a4b8fda645473dd026, type: 3}
+  output: {fileID: 2007192816325235415, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  volume: {x: 0.315, y: 0.34}
+  pitch: {x: 0.966, y: 1.028}
+  spatialBlend: 0
+  minDistance: 2
+  maxDistance: 40
+  minInterval: 0
+  priority: 108
+  ignorePause: 0

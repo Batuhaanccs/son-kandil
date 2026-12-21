@@ -67,6 +67,7 @@ namespace SonKandil.Economy
 
         private bool Eligible(Blessing b) => b != null && b.weight > 0f &&
             (b.maxTakes == 0 || Taken(b) < b.maxTakes) &&
+            b.Available(stateChannel.Last.NightIndex + 1, stateChannel.Last.Endless) &&
             shop != null && shop.Context != null && b.CanApply(shop.Context);
 
         private void Collect(Blessing[] source, List<Blessing> candidates)

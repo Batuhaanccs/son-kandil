@@ -40,3 +40,37 @@ MonoBehaviour:
   maxSwarmMultiplier: 1.6
   healthGrowthPerCycle: 0.15
   maxHealthMultiplier: 2.5
+  siegeInterval: 10
+  maxColumns: 10
+  firstColumn: 0.18
+  lastColumn: 0.76
+  columnSpacing: 0.45
+  column:
+  - enemy: {fileID: 11400000, guid: 5a60abdbf6c60e641bb934f0e1bcafed, type: 2}
+    prefab: {fileID: 7746421075195785666, guid: 22055c136aa84f845ad0bb263cad5c1f, type: 3}
+    count: 1
+    startTime: 0
+    spreadDuration: 0
+    spawnPoints: 
+  - enemy: {fileID: 11400000, guid: 2d34318acb77e18439cad20781f93d3e, type: 2}
+    prefab: {fileID: 7746421075195785666, guid: d9c7ac679ddbe0e409b567b1a350ad83, type: 3}
+    count: 1
+    startTime: 0
+    spreadDuration: 0
+    spawnPoints: 
+  - enemy: {fileID: 11400000, guid: d25ba58f33a07954196d52930db1fa70, type: 2}
+    prefab: {fileID: 7746421075195785666, guid: c887eb662b349c845b612f6dae4e7599, type: 3}
+    count: 2
+    startTime: 0
+    spreadDuration: 0
+    spawnPoints: 
+  - enemy: {fileID: 11400000, guid: df23f792ed1768044b6590dcf34e38a0, type: 2}
+    prefab: {fileID: 7746421075195785666, guid: 1b26a9a92a885cd4285f5c63ff20a5e8, type: 3}
+    count: 2
+    startTime: 0
+    spreadDuration: 0
+    spawnPoints: 
+  twinStartCycle: 1
+  secondArrival: 0.49
+  approachSeparation: 14
+  gateSeparation: 3

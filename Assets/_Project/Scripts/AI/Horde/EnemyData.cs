@@ -33,6 +33,10 @@ namespace SonKandil.AI.Horde
         [Tooltip("Delay between starting the attack animation and the hit landing.")]
         [Min(0)] public float attackWindup = 0.25f;
 
+        [Tooltip("Multipliers for breaching a gate and closing on a fleeing player.")]
+        [Min(0)] public float siegeDamageScale = 1f;
+        [Min(1)] public float pursuitSpeedScale = 1f;
+
         [Header("Reward")]
         [Tooltip("Gold for killing one (sunlight deaths at dawn pay nothing). Paid at dawn, times the kandil's reward multiplier.")]
         [Min(0)] public int goldReward = 1;
@@ -49,8 +53,14 @@ namespace SonKandil.AI.Horde
         [Min(0f)] public float deathBlastRadius;
         [Min(0f)] public float deathBlastDamage;
         [Min(0f)] public float deathBlastKnockback = 8f;
-        [Tooltip("Fraction of death blast damage applied to the player or gate when right next to it.")]
+        [Tooltip("Fraction of death blast damage applied to the player when right next to it.")]
         [Range(0f, 1f)] public float deathBlastPlayerScale = 0.35f;
+        [Min(0)] public float deathBlastGateDamage = 38f;
+        [Range(0, 1)] public float deathBlastAllyScale = 0.12f;
+
+        public float BlastAt(float distance, float peak) =>
+            deathBlastRadius <= 0f ? 0f : peak * Mathf.Clamp01(1f - distance / deathBlastRadius);
+
         [Tooltip("Flipbook frames per second while walking.")]
         [Min(0)] public float walkFps = 8f;
         public int[] walkFrames = { 0, 1, 2, 3 };

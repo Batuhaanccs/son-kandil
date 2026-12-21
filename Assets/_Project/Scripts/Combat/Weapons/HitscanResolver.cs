@@ -28,7 +28,8 @@ namespace SonKandil.Combat
         public static void Unregister(IShotInterceptor target) => Interceptors.Remove(target);
 
         public static ShotResult Fire(Vector3 origin, Vector3 direction, WeaponData data, GameObject source,
-            float damageMultiplier = 1f, int extraPenetration = 0, List<Vector3> damagePoints = null)
+            float damageMultiplier = 1f, int extraPenetration = 0, List<Vector3> damagePoints = null,
+            ShotBlessings blessings = null)
         {
             var result = new ShotResult { EndPoint = origin + direction * data.range, Normal = -direction };
             damagePoints?.Clear();
@@ -74,7 +75,9 @@ namespace SonKandil.Combat
                     if (!target.CanTakeDamage || !DamagedOwners.Add(target.OwnerId)) continue;
 
                     float falloff = data.damageFalloff.Evaluate(hit.distance / data.range);
-                    target.TakeDamage(new DamageInfo(data.damage * damageMultiplier * falloff, data.damageType, hit.point, direction, source));
+                    float damage = data.damage * damageMultiplier * falloff;
+                    target.TakeDamage(new DamageInfo(damage, data.damageType, hit.point, direction, source));
+                    blessings?.RecordHit(hit.collider, hit.point, damage);
                     PushRigidbody(hit, direction, data.impactForce);
 
                     result.HitDamageable = true;

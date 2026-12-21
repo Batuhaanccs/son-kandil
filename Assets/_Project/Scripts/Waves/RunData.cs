@@ -21,6 +21,22 @@ namespace SonKandil.Waves
         [Min(0f)] public float healthGrowthPerCycle = 0.15f;
         [Min(1f)] public float maxHealthMultiplier = 2.5f;
 
+        [Header("Endless siege columns")]
+        [Min(1)] public int siegeInterval = 10;
+        [Min(1)] public int maxColumns = 10;
+        [Range(0f, .5f)] public float firstColumn = .18f;
+        [Range(.5f, .9f)] public float lastColumn = .76f;
+        [Min(0f)] public float columnSpacing = .45f;
+        [Tooltip("Members in arrival order. Each column enters through a single approach.")]
+        public NightData.SpawnGroup[] column = Array.Empty<NightData.SpawnGroup>();
+
+        public int ColumnCount(int nightIndex, bool endless)
+        {
+            int number = nightIndex + 1;
+            if (!endless || column.Length == 0 || number % siegeInterval != 0) return 0;
+            return Mathf.Min(maxColumns, number / siegeInterval);
+        }
+
         [Header("Twin giants")]
         [Min(1)] public int twinStartCycle = 1;
         [Range(.25f, .85f)] public float secondArrival = .49f;
