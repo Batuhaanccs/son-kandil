@@ -21,6 +21,8 @@ namespace SonKandil.Player
         [SerializeField] private SonKandil.Core.Audio.SoundEventChannel soundChannel;
         [SerializeField] private SonKandil.Core.Audio.SoundCue dashCue;
         [SerializeField] private LayerMask targets;
+        [Tooltip("Dash on the sprint key instead of the shove key (the journey uses the shove key for the blade).")]
+        [SerializeField] private bool useSprintKey;
 
         [Header("Dash")]
         [SerializeField, Min(0.5f)] private float distance = 4f;
@@ -68,11 +70,16 @@ namespace SonKandil.Player
             _normalExclude = _controller.excludeLayers;
         }
 
-        private void OnEnable() => input.ShovePressed += OnDashPressed;
+        private void OnEnable()
+        {
+            if (useSprintKey) input.SprintPressed += OnDashPressed;
+            else input.ShovePressed += OnDashPressed;
+        }
 
         private void OnDisable()
         {
             input.ShovePressed -= OnDashPressed;
+            input.SprintPressed -= OnDashPressed;
             if (_graceRunning && _ownsInvulnerability) _health.Invulnerable = false;
             _graceRunning = false;
             _controller.excludeLayers = _normalExclude;
