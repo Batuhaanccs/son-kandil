@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Enemy_Kocbasi
+  m_Name: Enemy_KilBarak
   m_Shader: {fileID: 4800000, guid: 27fdaf705456f4d4da4563349f87774d, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -47,7 +47,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _DissolveColor: {r: 3.4, g: 1.05, b: 0.18, a: 1}
-    - _EmissionColor: {r: 1.8, g: 0.08, b: 0.02, a: 1}
+    - _EmissionColor: {r: 1.4, g: 0.26, b: 0.03, a: 1}
     - _FlashColor: {r: 3, g: 3, b: 3, a: 1}
     - _Frames: {r: 4, g: 2, b: 0, a: 0}
     - _OmitRect: {r: 0, g: 0, b: 0, a: 0}

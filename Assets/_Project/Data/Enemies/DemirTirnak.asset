@@ -10,10 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c04f15691ff91584bb84b69a76aacbb6, type: 3}
-  m_Name: Kulkurt
+  m_Name: DemirTirnak
   m_EditorClassIdentifier: SonKandil.AI::SonKandil.AI.Horde.EnemyData
-  displayName: "K\xFClkurt"
-  maxHealth: 24
+  displayName: "Demir T\u0131rnak"
+  maxHealth: 30
+  bodyBulletResistance: 0
+  disguise: {fileID: 2100000, guid: eb0ec21f175603c49904522904d33201, type: 2}
+  revealDistance: 14
+  disguisedSpeed: 0.72
   moveSpeed: 4.3
   speedVariance: 0.14
   acceleration: 18
@@ -26,9 +30,13 @@ MonoBehaviour:
   attackCooldown: 0.8
   attackWindup: 0.18
   siegeDamageScale: 0.65
-  pursuitSpeedScale: 1.42
+  pursuitSpeedScale: 1.33
+  breathesFire: 0
+  breathDuration: 0.22
+  breathParticles: 18
+  breathSpread: 0.12
   goldReward: 2
-  scale: 0.85
+  scale: 1.08
   shoveResistance: 0
   deathDuration: 0.55
   deathBlastRadius: 0
@@ -37,7 +45,7 @@ MonoBehaviour:
   deathBlastPlayerScale: 0.35
   deathBlastGateDamage: 38
   deathBlastAllyScale: 0.12
-  walkFps: 11
+  walkFps: 9
   walkFrames: 00000000010000000200000003000000
   attackFrames: 0400000005000000
   deathFrames: 0600000007000000

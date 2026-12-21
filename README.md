@@ -51,7 +51,7 @@ Shoot a thrown rock before it lands to break it in midair, staggering Tepegöz a
 
 ## Swarm archetypes and Kandil Har
 
-The first night introduces **Karakoncolos**. **Külkurt** picks up speed when chasing a player on open ground. **Koçbaşı** ignores distractions and pounds the gate. Shoot **Köz Küpü** before it gets close. Its blast fades over 3.6 metres, threatens the gate most and can set off powder barrels.
+The first night introduces **Karakoncolos**. **Demir Tırnak** takes its shape until wounded or near the gate or player. **Kıl Barak** wears sand and glue armour inspired by the Oğuzname. Aim for the head or burn off the coating. **Evren** breathes fire. Its death blast fades over 3.6 metres, threatens the gate most and can set off nearby powder barrels. The watch book distinguishes the folklore motifs from their combat adaptations.
 
 Up to three rescued powder hands walk the courtyard between watches. Dawn gifts include **Seken Kurşun** for ricochets and **Sıcak Fişek** for ammunition on kills. In *Sonsuz*, higher tiers unlock over time. Gate plating starts on night six and additional guard posts open on nights 6, 16 and 26. Every tenth night brings extra siege columns from rotating approaches, up to ten columns on night 100.
 

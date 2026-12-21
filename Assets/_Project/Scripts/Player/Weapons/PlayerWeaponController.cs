@@ -233,8 +233,9 @@ namespace SonKandil.Player
                     damageMultiplier, slot.ExtraPenetration, _damagePoints, volley);
                 SpawnShotEffects(data, shot, muzzle, _damagePoints);
             }
-            if (volley == null || !volley.FinishVolley(data, gameObject, effectPool)) return false;
-            slot.Magazine++;
+            int rounds = volley == null ? 0 : volley.FinishVolley(data, gameObject, effectPool);
+            if (rounds <= 0) return false;
+            slot.Magazine = Mathf.Min(slot.Magazine + rounds, data.magazineSize);
             return true;
         }
 
