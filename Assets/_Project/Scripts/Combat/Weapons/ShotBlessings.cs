@@ -63,10 +63,10 @@ namespace SonKandil.Combat
             if (!enemy.IsAlive) _kills++;
         }
 
-        /// <returns>Whether to put one round back in the firing weapon before checking for an empty magazine.</returns>
-        public bool FinishVolley(WeaponData data, GameObject shooter, PrefabPool effects)
+        /// <returns>Rounds to put back in the firing weapon before checking for an empty magazine.</returns>
+        public int FinishVolley(WeaponData data, GameObject shooter, PrefabPool effects)
         {
-            if (_struck.Count == 0) return false;
+            if (_struck.Count == 0) return 0;
             Vector3 from = _firstPoint;
             // One chain per trigger pull, even when both barrels fired. Never inherit a headshot multiplier.
             float damage = _firstDamage * _power * Mathf.Min(_pelletLimit, data.pellets);
@@ -86,11 +86,13 @@ namespace SonKandil.Combat
                 from = to;
                 damage *= _retention;
             }
-            if (RefundRank == 0) return false;
+            if (RefundRank == 0) return 0;
+            // The last rank promises one round per killing shot, however many fall to it.
+            if (_killsPerRound == 1) return _kills > 0 ? 1 : 0;
             _progress += _kills;
-            if (_progress < _killsPerRound) return false;
+            int rounds = _progress / _killsPerRound;
             _progress %= _killsPerRound;
-            return true;
+            return rounds;
         }
 
         private Health NearestVisible(Vector3 from, out Vector3 point)
