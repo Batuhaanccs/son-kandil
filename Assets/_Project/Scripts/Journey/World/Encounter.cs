@@ -33,6 +33,8 @@ namespace SonKandil.Journey
         public bool Started { get; private set; }
         public bool Cleared { get; private set; }
         public int CreatureCount => points.Length;
+        /// <summary>Creatures of this fight that fell since it was last prepared.</summary>
+        public int Slain { get; private set; }
         public event Action<Encounter> Began, Won;
 
         private readonly HashSet<Fiend> _mine = new();
@@ -49,6 +51,7 @@ namespace SonKandil.Journey
             Started = Cleared = alreadyCleared;
             foreach (SlidingDoor d in seals) d.SetOpen(true, true);
             foreach (SlidingDoor d in rewards) d.SetOpen(alreadyCleared, true);
+            Slain = alreadyCleared ? points.Length : 0;
             if (alreadyCleared) return;
             foreach (SpawnPoint p in points)
                 if (p.asleep) _mine.Add(context.Spawn(p.fiend, p.transform.position, p.transform.rotation, false));
@@ -101,6 +104,9 @@ namespace SonKandil.Journey
             Won?.Invoke(this);
         }
 
-        private void OnFiendDied(Fiend fiend) => _mine.Remove(fiend);
+        private void OnFiendDied(Fiend fiend)
+        {
+            if (_mine.Remove(fiend)) Slain++;
+        }
     }
 }

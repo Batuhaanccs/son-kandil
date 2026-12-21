@@ -57,13 +57,12 @@ namespace SonKandil.Journey
 
         private Coroutine _landing;
         private Memory _memory;
-        private int _kills, _deaths;
+        private int _deaths;
         private float _seconds;
 
         private void OnEnable()
         {
             context.PlayerHealth.Died += OnPlayerDied;
-            context.FiendDied += OnFiendDied;
             input.PausePressed += TogglePause;
             foreach (Hearth h in hearths) h.Lit += OnHearthLit;
             foreach (SecretPlace s in secrets) s.Discovered += OnSecret;
@@ -73,7 +72,6 @@ namespace SonKandil.Journey
         private void OnDisable()
         {
             context.PlayerHealth.Died -= OnPlayerDied;
-            context.FiendDied -= OnFiendDied;
             input.PausePressed -= TogglePause;
             foreach (Hearth h in hearths) h.Lit -= OnHearthLit;
             foreach (SecretPlace s in secrets) s.Discovered -= OnSecret;
@@ -156,7 +154,6 @@ namespace SonKandil.Journey
         // A won fight is never repeated, but the player wakes where the last hearth burns.
         private void OnEncounterWon(Encounter e) => _memory.Won.Add(e);
         private void OnSecret(SecretPlace s) => Told?.Invoke("Gizli bir yer buldun");
-        private void OnFiendDied(Fiend f) => _kills++;
 
         private void OnPlayerDied(DamageInfo info)
         {
@@ -194,9 +191,10 @@ namespace SonKandil.Journey
         {
             if (Phase == JourneyPhase.Finished) return;
             int total = 0, found = 0;
-            foreach (Encounter e in encounters) total += e.CreatureCount;
+            int slain = 0;
+            foreach (Encounter e in encounters) { total += e.CreatureCount; slain += e.Slain; }
             foreach (SecretPlace s in secrets) if (s.Found) found++;
-            Report = new ChapterReport(_kills, Mathf.Max(total, _kills), found, secrets.Length, satchel.Relics, _deaths, _seconds);
+            Report = new ChapterReport(slain, total, found, secrets.Length, satchel.Relics, _deaths, _seconds);
             JourneyCarryOver.Store(arsenal.Snapshot(), context.PlayerHealth.Current, satchel.Ward, satchel.Relics);
             Enter(JourneyPhase.Finished);
         }
@@ -204,7 +202,7 @@ namespace SonKandil.Journey
         public void Continue()
         {
             Time.timeScale = 1f;
-            if (HasNext) SceneManager.LoadScene(nextScene);
+            if (HasNext && Application.CanStreamedLevelBeLoaded(nextScene)) SceneManager.LoadScene(nextScene);
             else LeaveToMenu();
         }
 
