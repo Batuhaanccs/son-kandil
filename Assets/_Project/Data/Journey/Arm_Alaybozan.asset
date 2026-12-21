@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89816806502acf84ea243e0557742e18, type: 3}
+  m_Name: Arm_Alaybozan
+  m_EditorClassIdentifier: SonKandil.Journey::SonKandil.Journey.ArmData
+  displayName: Alaybozan
+  weapon: {fileID: 11400000, guid: 894381fec63219945a0cdd1ef3c56efd, type: 2}
+  ammo: 3
+  ammoPerShot: 1
+  maxAmmo: 60
+  worksTheAction: 1
+  viewPunch: 4
+  fovPunch: 5
+  selfPush: 3
+  shot: 0
+  shell: {fileID: 0}
+  shellSpeed: 26
+  shellLift: 3
+  chainJumps: 8
+  chainReach: 11
+  chainColor: {r: 1.2, g: 2.2, b: 3, a: 1}
+  fireCue: {fileID: 11400000, guid: 81a531031a637b4479f64484640c7fb4, type: 2}
+  workCue: {fileID: 0}

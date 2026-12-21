@@ -1,0 +1,176 @@
+// Son Kandil — triplanar rock for carved levels. No UVs: walls, floor and ceiling are projected from
+// world space and snapped to a fixed texel size. Vertex colour R = ambient occlusion, G = masonry blend,
+// B = ember veins. Lit by the main light and every additional light (with shadows) under Forward+.
+Shader "SonKandil/Carved Rock"
+{
+    Properties
+    {
+        _WallTex ("Wall", 2D) = "grey" {}
+        _FloorTex ("Floor", 2D) = "grey" {}
+        _MasonryTex ("Masonry (vertex G)", 2D) = "grey" {}
+        _MasonryFloorTex ("Masonry floor", 2D) = "grey" {}
+        _Tint ("Tint", Color) = (1,1,1,1)
+        _Scale ("Metres per tile (wall, floor, masonry, masonry floor)", Vector) = (4,4,4,4)
+        [HDR] _EmberColor ("Ember colour", Color) = (2.6,0.55,0.07,1)
+        _EmberThreshold ("Ember threshold", Range(0,1)) = 0.13
+        _AOPower ("Occlusion strength", Range(0,2)) = 1
+        _Ambient ("Extra ambient", Range(0,1)) = 0.0
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        TEXTURE2D(_WallTex); SAMPLER(sampler_WallTex);
+        TEXTURE2D(_FloorTex); TEXTURE2D(_MasonryTex); TEXTURE2D(_MasonryFloorTex);
+        CBUFFER_START(UnityPerMaterial)
+            float4 _WallTex_ST;
+            half4 _Tint;
+            float4 _Scale;
+            half4 _EmberColor;
+            half _EmberThreshold;
+            half _AOPower;
+            half _Ambient;
+        CBUFFER_END
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode"="UniversalForward" }
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                half4 color : COLOR;
+                float fog : TEXCOORD2;
+            };
+
+            Varyings Vert(Attributes v)
+            {
+                Varyings o;
+                o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
+                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.color = v.color;
+                o.fog = ComputeFogFactor(o.positionCS.z);
+                return o;
+            }
+
+            half3 Tri(TEXTURE2D_PARAM(wall, s), TEXTURE2D(ground), float3 p, float3 n, float wallScale, float groundScale)
+            {
+                // Hard-edged weights keep texels crisp instead of cross-fading three pictures.
+                float3 w = pow(abs(n), 8); w /= w.x + w.y + w.z;
+                half3 c = 0;
+                c += SAMPLE_TEXTURE2D(wall, s, p.zy / wallScale).rgb * w.x;
+                c += SAMPLE_TEXTURE2D(wall, s, p.xy / wallScale).rgb * w.z;
+                c += (n.y > 0 ? SAMPLE_TEXTURE2D(ground, s, p.xz / groundScale).rgb
+                              : SAMPLE_TEXTURE2D(wall, s, p.xz / wallScale).rgb) * w.y;
+                return c;
+            }
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                float3 n = normalize(i.normalWS);
+                half3 rock = Tri(TEXTURE2D_ARGS(_WallTex, sampler_WallTex), _FloorTex, i.positionWS, n, _Scale.x, _Scale.y);
+                half3 stone = Tri(TEXTURE2D_ARGS(_MasonryTex, sampler_WallTex), _MasonryFloorTex, i.positionWS, n, _Scale.z, _Scale.w);
+                half blend = step(0.5h, i.color.g + (dot(rock, 0.333h) - 0.35h) * 0.7h);
+                half3 albedo = lerp(rock, stone, blend) * _Tint.rgb;
+                half ao = pow(saturate(i.color.r), _AOPower);
+
+                InputData d = (InputData)0;
+                d.positionWS = i.positionWS;
+                d.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+
+                Light main = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                half3 light = main.color * saturate(dot(n, main.direction)) * main.shadowAttenuation;
+                light += (SampleSH(n) + _Ambient) * ao;
+
+                #if defined(_ADDITIONAL_LIGHTS)
+                uint count = GetAdditionalLightsCount();
+                #if USE_CLUSTER_LIGHT_LOOP
+                for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
+                {
+                    Light l = GetAdditionalLight(lightIndex, i.positionWS, half4(1,1,1,1));
+                    light += l.color * (saturate(dot(n, l.direction)) * l.distanceAttenuation * l.shadowAttenuation);
+                }
+                #endif
+                { InputData inputData = d;
+                LIGHT_LOOP_BEGIN(count)
+                    Light l = GetAdditionalLight(lightIndex, inputData.positionWS, half4(1,1,1,1));
+                    // Half-Lambert wrap: lamp light bends around carved corners.
+                    half w = saturate(dot(n, l.direction) * 0.75h + 0.25h);
+                    light += l.color * (w * l.distanceAttenuation * l.shadowAttenuation * lerp(0.55h, 1.0h, ao));
+                LIGHT_LOOP_END }
+                #endif
+
+                half3 color = albedo * light;
+                // Ember veins glow in the dark joints of the texture.
+                half vein = saturate((_EmberThreshold - dot(albedo, 0.333h)) * 14) * smoothstep(0.35h, 0.9h, i.color.b);
+                half pulse = 0.75h + 0.25h * sin(_Time.y * 1.7 + i.positionWS.x * 0.7 + i.positionWS.z * 0.9);
+                color = MixFog(color, i.fog) + _EmberColor.rgb * vein * pulse * ComputeFogIntensity(i.fog);
+                return half4(color, 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ColorMask 0
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            float3 _LightDirection, _LightPosition;
+            struct A { float4 p : POSITION; float3 n : NORMAL; };
+            float4 Vert(A v) : SV_POSITION
+            {
+                float3 ws = TransformObjectToWorld(v.p.xyz), n = TransformObjectToWorldNormal(v.n);
+                #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                float3 dir = normalize(_LightPosition - ws);
+                #else
+                float3 dir = _LightDirection;
+                #endif
+                float4 cs = TransformWorldToHClip(ApplyShadowBias(ws, n, dir));
+                #if UNITY_REVERSED_Z
+                cs.z = min(cs.z, UNITY_NEAR_CLIP_VALUE);
+                #else
+                cs.z = max(cs.z, UNITY_NEAR_CLIP_VALUE);
+                #endif
+                return cs;
+            }
+            half4 Frag() : SV_Target { return 0; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            ColorMask R
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            float4 Vert(float4 p : POSITION) : SV_POSITION { return TransformObjectToHClip(p.xyz); }
+            half4 Frag(float4 p : SV_POSITION) : SV_Target { return p.z; }
+            ENDHLSL
+        }
+    }
+}

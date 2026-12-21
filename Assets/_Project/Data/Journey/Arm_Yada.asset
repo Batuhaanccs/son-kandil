@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89816806502acf84ea243e0557742e18, type: 3}
+  m_Name: Arm_Yada
+  m_EditorClassIdentifier: SonKandil.Journey::SonKandil.Journey.ArmData
+  displayName: "Yada Ta\u015F\u0131"
+  weapon: {fileID: 11400000, guid: 84b01404b41b41446b6859307062ea0f, type: 2}
+  ammo: 6
+  ammoPerShot: 5
+  maxAmmo: 100
+  worksTheAction: 0
+  viewPunch: 3
+  fovPunch: 7
+  selfPush: 0
+  shot: 2
+  shell: {fileID: 0}
+  shellSpeed: 26
+  shellLift: 3
+  chainJumps: 8
+  chainReach: 11
+  chainColor: {r: 1.2, g: 2.2, b: 3, a: 1}
+  fireCue: {fileID: 11400000, guid: 79d28891774937f49b3bda1bdf48cc8e, type: 2}
+  workCue: {fileID: 0}

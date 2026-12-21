@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,6 +22,7 @@ namespace SonKandil.Input
         public event Action InteractPressed;
         public event Action ThrowPressed;
         public event Action ShovePressed;
+        public event Action SprintPressed;
         public event Action PausePressed;
         public event Action DebugTogglePressed;
         /// <summary>Zero-based weapon slot selected with the number keys.</summary>
@@ -41,7 +42,7 @@ namespace SonKandil.Input
         public bool InteractHeld { get; private set; }
 
         private SonKandilControls _controls;
-        private InputAction _volley, _autoFire, _survey, _flare;
+        private InputAction _volley, _autoFire, _survey, _flare, _slot4, _slot5;
         public event Action AutoFirePressed;
         public bool SurveyHeld => _survey != null && _survey.IsPressed();
         public bool Surveying { get; set; }
@@ -64,6 +65,10 @@ namespace SonKandil.Input
             _flare = new InputAction("KandilFlare", InputActionType.Button, "<Keyboard>/v");
             _flare.AddBinding("<Gamepad>/leftShoulder");
             _flare.performed += _ => FlarePressed?.Invoke();
+            _slot4 = new InputAction("Weapon4", InputActionType.Button, "<Keyboard>/4");
+            _slot4.performed += _ => WeaponSlotPressed?.Invoke(3);
+            _slot5 = new InputAction("Weapon5", InputActionType.Button, "<Keyboard>/5");
+            _slot5.performed += _ => WeaponSlotPressed?.Invoke(4);
         }
 
         private void OnDisable()
@@ -81,6 +86,8 @@ namespace SonKandil.Input
             _autoFire.Enable();
             _survey.Enable();
             _flare.Enable();
+            _slot4.Enable();
+            _slot5.Enable();
         }
 
         /// <summary>Menus: gameplay actions are off, only Pause stays live so Escape can close the menu.</summary>
@@ -107,6 +114,8 @@ namespace SonKandil.Input
             _autoFire?.Disable();
             _survey?.Disable();
             _flare?.Disable();
+            _slot4?.Disable();
+            _slot5?.Disable();
         }
 
         private void OnDestroy()
@@ -115,6 +124,8 @@ namespace SonKandil.Input
             _autoFire?.Dispose();
             _survey?.Dispose();
             _flare?.Dispose();
+            _slot4?.Dispose();
+            _slot5?.Dispose();
         }
 
         private void ResetHeldState()
@@ -134,7 +145,11 @@ namespace SonKandil.Input
             LookIsDelta = context.control?.device is Pointer;
         }
 
-        public void OnSprint(InputAction.CallbackContext context) => SprintHeld = context.ReadValueAsButton();
+        public void OnSprint(InputAction.CallbackContext context)
+        {
+            SprintHeld = context.ReadValueAsButton();
+            if (context.performed) SprintPressed?.Invoke();
+        }
 
         public void OnCrouch(InputAction.CallbackContext context) => CrouchHeld = context.ReadValueAsButton();
 

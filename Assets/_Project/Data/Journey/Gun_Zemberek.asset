@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d456ffff23b039d4aaeb52dc09550171, type: 3}
+  m_Name: Gun_Zemberek
+  m_EditorClassIdentifier: SonKandil.Combat::SonKandil.Combat.WeaponData
+  displayName: Zemberek
+  icon: {fileID: 0}
+  damage: 17
+  damageType: 0
+  pellets: 1
+  range: 90
+  damageFalloff:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: -0.100000024
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0.9
+      inSlope: -0.100000024
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  penetration: 1
+  impactForce: 10
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294952315
+  unlockedAtStart: 0
+  roundsPerMinute: 540
+  automatic: 0
+  magazineSize: 4
+  startingReserve: 16
+  maxReserve: 32
+  dawnRefillFraction: 0.5
+  reloadTime: 2
+  equipTime: 0.5
+  baseSpread: 1.1
+  movingSpreadMultiplier: 5
+  airborneSpreadMultiplier: 4
+  recoil: {x: 0.55, y: 0.35}
+  screenShake: 0.12
+  viewmodelKick: 0.12
+  noiseRadius: 16
+  altFireMode: 0
+  altFireIntervalMultiplier: 0.36
+  altFireSpreadMultiplier: 2.1
+  altFireDamageMultiplier: 0.88
+  altFireRecoilMultiplier: 1.2
+  altFireShockRange: 7.5
+  altFireShockAngle: 35
+  altFireShockForce: 13
+  altFireShockStun: 1.1
+  altFireSelfImpulse: 3.5
+  viewmodelPrefab: {fileID: 8061759576204118338, guid: 9a93e2725f132c44396596901f0bfece, type: 3}
+  impactEffect: {fileID: 4932868606006895042, guid: a9da8678099d66743842e5d8bf89fe7d, type: 3}
+  fleshImpactEffect: {fileID: 3957663502953614019, guid: ae8a993ac3e19b348a39c7f46660bd2e, type: 3}
+  tracerEffect: {fileID: 3181729403462102475, guid: 6b9ce59b8f671c548847a612a7b786e8, type: 3}
+  fireCue: {fileID: 11400000, guid: 8aa3991590d92824ca68680078a71480, type: 2}
+  fireSound: {fileID: 8300000, guid: f840f290b647a9a479c60a4c8949647c, type: 3}
+  reloadSound: {fileID: 8300000, guid: b33fc6f7e3c01c747af5fe4c69572db2, type: 3}
+  dryFireSound: {fileID: 8300000, guid: 77644a97abfdbac49a645495186fdffa, type: 3}
+  equipSound: {fileID: 8300000, guid: 9075101bea0f905409348b0a71101a6f, type: 3}

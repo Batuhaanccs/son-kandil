@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29280dc6c2d8c4b4bb8a63befaba7b9c, type: 3}
+  m_Name: Fiend_Abasi
+  m_EditorClassIdentifier: SonKandil.Journey::SonKandil.Journey.FiendData
+  displayName: "Abas\u0131"
+  lore: 
+  prefab: {fileID: 2184168555106966785, guid: 5d542ebd5b3f3c4478fefde39769e58a, type: 3}
+  maxHealth: 420
+  flinchDamage: 150
+  reelAt: 0.2
+  reelSeconds: 3
+  frontArmor: 0.3
+  sightRange: 26
+  sightAngle: 130
+  hearing: 1
+  memorySeconds: 4
+  alertRadius: 12
+  patrolSpeed: 1.6
+  chaseSpeed: 4.6
+  acceleration: 26
+  preferredDistance: 0
+  hover: 0
+  attack: 1
+  attackRange: 14
+  minimumRange: 0
+  windup: 0.7
+  strike: 0.65
+  recover: 0.75
+  cooldown: 1.6
+  damage: 30
+  areaRadius: 4.6
+  bolt: {fileID: 0}
+  boltCount: 1
+  boltSpread: 14
+  boltSpeed: 16
+  lead: 0.6
+  summon: {fileID: 0}
+  summonCount: 2
+  summonLimit: 14
+  embers: 8
+  emberFlame: 4
+  drop: 5
+  dropChance: 1
+  walkFrames: 00000000010000000200000003000000
+  windupFrame: 4
+  strikeFrame: 5
+  hurtFrame: 6
+  deadFrame: 7
+  framesPerMetre: 0.8
+  corpseSeconds: 6
+  alertCue: {fileID: 11400000, guid: cbb77555de6f8c9498a12fb10f1357d9, type: 2}
+  attackCue: {fileID: 11400000, guid: cbb77555de6f8c9498a12fb10f1357d9, type: 2}
+  hurtCue: {fileID: 0}
+  deathCue: {fileID: 11400000, guid: 54f8a1a5e768493478b7c7c65da43430, type: 2}
+  voiceVolume: 0.7

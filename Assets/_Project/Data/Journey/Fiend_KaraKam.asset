@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29280dc6c2d8c4b4bb8a63befaba7b9c, type: 3}
+  m_Name: Fiend_KaraKam
+  m_EditorClassIdentifier: SonKandil.Journey::SonKandil.Journey.FiendData
+  displayName: Kara Kam
+  lore: 
+  prefab: {fileID: 4110302249397589386, guid: ea49a00f230b2cc489ae83ca5ae61b02, type: 3}
+  maxHealth: 210
+  flinchDamage: 70
+  reelAt: 0.25
+  reelSeconds: 2.4
+  frontArmor: 0
+  sightRange: 34
+  sightAngle: 130
+  hearing: 1
+  memorySeconds: 4
+  alertRadius: 12
+  patrolSpeed: 1.6
+  chaseSpeed: 4
+  acceleration: 26
+  preferredDistance: 15
+  hover: 0
+  attack: 3
+  attackRange: 26
+  minimumRange: 0
+  windup: 0.9
+  strike: 0.25
+  recover: 0.35
+  cooldown: 5
+  damage: 10
+  areaRadius: 3
+  bolt: {fileID: 0}
+  boltCount: 1
+  boltSpread: 14
+  boltSpeed: 16
+  lead: 0.6
+  summon: {fileID: 11400000, guid: 233b8989cc3848944b4b4b0ba099300c, type: 2}
+  summonCount: 3
+  summonLimit: 14
+  embers: 6
+  emberFlame: 4
+  drop: 6
+  dropChance: 0.5
+  walkFrames: 00000000010000000200000003000000
+  windupFrame: 4
+  strikeFrame: 5
+  hurtFrame: 6
+  deadFrame: 7
+  framesPerMetre: 1.4
+  corpseSeconds: 6
+  alertCue: {fileID: 11400000, guid: d741a2d1b8b14234b94abb8579d447aa, type: 2}
+  attackCue: {fileID: 11400000, guid: d741a2d1b8b14234b94abb8579d447aa, type: 2}
+  hurtCue: {fileID: 0}
+  deathCue: {fileID: 11400000, guid: e3b4173eba7166c4ab84476f3eff9296, type: 2}
+  voiceVolume: 1

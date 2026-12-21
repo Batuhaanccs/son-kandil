@@ -1,0 +1,4 @@
+{
+    "name": "SonKandil.Journey",
+    "references": ["SonKandil.Core", "SonKandil.Combat", "SonKandil.Input", "SonKandil.Player", "SonKandil.AI", "SonKandil.Interaction", "Unity.InputSystem", "Unity.Cinemachine", "Unity.TextMeshPro", "UnityEngine.UI", "Unity.AI.Navigation"]
+}

@@ -1,0 +1,25 @@
+{
+    "name": "SonKandil.Journey.Editor",
+    "references": [
+        "SonKandil.Core",
+        "SonKandil.Combat",
+        "SonKandil.Journey",
+        "SonKandil.Player",
+        "SonKandil.Input",
+        "SonKandil.AI",
+        "SonKandil.Interaction",
+        "SonKandil.Rendering",
+        "SonKandil.Audio",
+        "Unity.AI.Navigation",
+        "Unity.Cinemachine",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.InputSystem",
+        "SonKandil.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}
