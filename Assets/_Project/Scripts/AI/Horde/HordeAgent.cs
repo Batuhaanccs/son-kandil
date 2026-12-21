@@ -85,7 +85,8 @@ namespace SonKandil.AI.Horde
             Health.BulletResistance = data.bodyBulletResistance;
             Health.SetMax(data.maxHealth);
             Disguised = data.disguise != null && spriteRenderer != null;
-            if (Disguised) spriteRenderer.sharedMaterial = data.disguise;
+            // Always assign: a pooled agent may come back still wearing its previous disguise.
+            if (spriteRenderer != null) spriteRenderer.sharedMaterial = Disguised ? data.disguise : _trueForm;
             if (breath != null) breath.Clear();
             Speed = data.moveSpeed * (1f + UnityEngine.Random.Range(-data.speedVariance, data.speedVariance));
             State = AgentState.Moving;

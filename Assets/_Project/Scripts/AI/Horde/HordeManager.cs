@@ -57,6 +57,8 @@ namespace SonKandil.AI.Horde
         [SerializeField] private PooledObject deathBlastEffect;
         [SerializeField] private ScreenShakeEventChannel screenShakeChannel;
         [SerializeField] private LayerMask blastBarrelMask = ~0;
+        [Tooltip("Layers that stop fire breath aimed at the player (Environment, Gate).")]
+        [SerializeField] private LayerMask breathBlockers = (1 << 6) | (1 << 12);
 
         private bool _kandilSnuffed;
         private bool _eclipseFrenzy;
@@ -280,6 +282,10 @@ namespace SonKandil.AI.Horde
                 Vector3 toTarget = targetPoint - pos;
                 toTarget.y = 0f;
                 float distToTarget = toTarget.magnitude;
+                // A blocked breath keeps walking around the wall instead of burning through it.
+                bool breathBlocked = data.breathesFire && a.ChasingPlayer && distToTarget <= data.attackRange * 1.3f &&
+                    Physics.Linecast(pos + Vector3.up * a.AimHeight, playerPos + Vector3.up, breathBlockers,
+                        QueryTriggerInteraction.Ignore);
                 if (a.Disguised && (distToTarget <= data.revealDistance ||
                     playerDist2 <= data.revealDistance * data.revealDistance || a.Health.Current < a.Health.Max))
                 {
@@ -288,7 +294,7 @@ namespace SonKandil.AI.Horde
                 }
 
                 if (a.HasAttackSlot && a.State != HordeAgent.AgentState.Attacking &&
-                    (a.StunTimer > 0f || target == null || a.AttackingPlayer != a.ChasingPlayer || distToTarget > data.attackRange * 1.3f))
+                    (a.StunTimer > 0f || target == null || breathBlocked || a.AttackingPlayer != a.ChasingPlayer || distToTarget > data.attackRange * 1.3f))
                     ReleaseSlot(a, ref siegeAttackers, ref playerAttackers);
 
                 a.AttackCooldown -= dt;
@@ -308,7 +314,7 @@ namespace SonKandil.AI.Horde
                     if (!a.AttackLanded && a.StateTimer >= data.attackWindup)
                     {
                         a.AttackLanded = true;
-                        if (target != null && target.CanTakeDamage && a.AttackingPlayer == a.ChasingPlayer &&
+                        if (target != null && target.CanTakeDamage && !breathBlocked && a.AttackingPlayer == a.ChasingPlayer &&
                             distToTarget <= data.attackRange * 1.3f)
                         {
                             if (data.breathesFire)
@@ -325,7 +331,7 @@ namespace SonKandil.AI.Horde
                     if (a.StateTimer >= data.attackWindup + 0.2f) a.State = HordeAgent.AgentState.Moving;
                     a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.zero, data.acceleration * dt);
                 }
-                else if (target != null && distToTarget <= data.attackRange && TryHoldSlot(a, ref siegeAttackers, ref playerAttackers))
+                else if (target != null && !breathBlocked && distToTarget <= data.attackRange && TryHoldSlot(a, ref siegeAttackers, ref playerAttackers))
                 {
                     if (a.AttackCooldown <= 0f)
                     {
@@ -336,7 +342,7 @@ namespace SonKandil.AI.Horde
                     }
                     a.Velocity = Vector3.MoveTowards(a.Velocity, Vector3.zero, data.acceleration * dt);
                 }
-                else if (target != null && distToTarget <= data.attackRange)
+                else if (target != null && !breathBlocked && distToTarget <= data.attackRange)
                 {
                     // No free slot: hold position but keep jostling so the crowd spreads out behind the front row.
                     Vector3 separation = _hash.Separation(i, data.radius * 2f) * data.separationStrength;
