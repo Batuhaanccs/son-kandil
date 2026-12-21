@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29280dc6c2d8c4b4bb8a63befaba7b9c, type: 3}
+  m_Name: Fiend_Kormos
+  m_EditorClassIdentifier: SonKandil.Journey::SonKandil.Journey.FiendData
+  displayName: "K\xF6rm\xF6s"
+  lore: 
+  prefab: {fileID: 1284225283020673165, guid: c5d27abdf546d1e4e9c811eeb9dc3d17, type: 3}
+  maxHealth: 44
+  flinchDamage: 18
+  reelAt: 0.25
+  reelSeconds: 2.4
+  frontArmor: 0
+  sightRange: 34
+  sightAngle: 130
+  hearing: 1
+  memorySeconds: 4
+  alertRadius: 12
+  patrolSpeed: 1.6
+  chaseSpeed: 5.4
+  acceleration: 26
+  preferredDistance: 10
+  hover: 1.7
+  attack: 2
+  attackRange: 24
+  minimumRange: 0
+  windup: 0.55
+  strike: 0.25
+  recover: 0.35
+  cooldown: 1.6
+  damage: 11
+  areaRadius: 3
+  bolt: {fileID: 4025349750802829529, guid: aea48b7b18eabf04791942322d685bbe, type: 3}
+  boltCount: 1
+  boltSpread: 14
+  boltSpeed: 17
+  lead: 0.6
+  summon: {fileID: 0}
+  summonCount: 2
+  summonLimit: 14
+  embers: 2
+  emberFlame: 4
+  drop: 2
+  dropChance: 0.35
+  walkFrames: 00000000010000000200000003000000
+  windupFrame: 4
+  strikeFrame: 5
+  hurtFrame: 6
+  deadFrame: 7
+  framesPerMetre: 1.4
+  corpseSeconds: 6
+  alertCue: {fileID: 11400000, guid: 768d438531194ec458a7eb17c230ad9f, type: 2}
+  attackCue: {fileID: 11400000, guid: 768d438531194ec458a7eb17c230ad9f, type: 2}
+  hurtCue: {fileID: 0}
+  deathCue: {fileID: 11400000, guid: 311b045d04b282a47b684f8bc13f89c4, type: 2}
+  voiceVolume: 0.6

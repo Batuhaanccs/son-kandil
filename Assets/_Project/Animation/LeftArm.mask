@@ -1,0 +1,155 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: LeftArm
+  m_Mask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+  m_Elements:
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsMesh
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/elbowIK.L
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/elbowIK.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/handIK.L
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/handIK.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/camera
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/Kandil
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/Kandil/Kandil_Flame
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/Kandil/Kandil_Ring
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.01.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.01.L/f_index.01.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.01.L/f_index.01.L/f_index.02.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.01.L/f_index.01.L/f_index.02.L/f_index.03.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.01.L/thumb.01.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.01.L/thumb.01.L/thumb.02.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.01.L/thumb.01.L/thumb.02.L/thumb.03.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.02.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.02.L/f_middle.01.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.02.L/f_middle.01.L/f_middle.02.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.02.L/f_middle.01.L/f_middle.02.L/f_middle.03.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.03.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.03.L/f_ring.01.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.03.L/f_ring.01.L/f_ring.02.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.03.L/f_ring.01.L/f_ring.02.L/f_ring.03.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.04.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.04.L/f_pinky.01.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.04.L/f_pinky.01.L/f_pinky.02.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/hand.L/palm.04.L/f_pinky.01.L/f_pinky.02.L/f_pinky.03.L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.L/upper_arm.L/forearm.L/Sleeve_L
+    m_Weight: 1
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Alaybozan
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Alaybozan/Gun_Alaybozan_Muzzle
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Humbara
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Humbara/Gun_Humbara_Muzzle
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Kubur
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Kubur/Gun_Kubur_Muzzle
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Yada
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Yada/Gun_Yada_Muzzle
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Yatagan
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Yatagan/Gun_Yatagan_Muzzle
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Zemberek
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/Gun_Zemberek/Gun_Zemberek_Muzzle
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.01.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.01.R/f_index.01.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.01.R/f_index.01.R/f_index.02.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.01.R/f_index.01.R/f_index.02.R/f_index.03.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.01.R/thumb.01.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.01.R/thumb.01.R/thumb.02.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.01.R/thumb.01.R/thumb.02.R/thumb.03.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.02.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.02.R/f_middle.01.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.02.R/f_middle.01.R/f_middle.02.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.02.R/f_middle.01.R/f_middle.02.R/f_middle.03.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.03.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.03.R/f_ring.01.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.03.R/f_ring.01.R/f_ring.02.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.03.R/f_ring.01.R/f_ring.02.R/f_ring.03.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.04.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.04.R/f_pinky.01.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.04.R/f_pinky.01.R/f_pinky.02.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/hand.R/palm.04.R/f_pinky.01.R/f_pinky.02.R/f_pinky.03.R
+    m_Weight: 0
+  - m_Path: Player/CameraRoot/ViewmodelPivot/FP_JourneyArms/ArmsRig/root/shoulder.R/upper_arm.R/forearm.R/Sleeve_R
+    m_Weight: 0

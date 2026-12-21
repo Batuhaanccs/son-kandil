@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89816806502acf84ea243e0557742e18, type: 3}
+  m_Name: Arm_Humbara
+  m_EditorClassIdentifier: SonKandil.Journey::SonKandil.Journey.ArmData
+  displayName: Humbara
+  weapon: {fileID: 11400000, guid: 59452ef3147e04449b7ab9447fd58a41, type: 2}
+  ammo: 5
+  ammoPerShot: 1
+  maxAmmo: 30
+  worksTheAction: 1
+  viewPunch: 4
+  fovPunch: 4
+  selfPush: 0
+  shot: 1
+  shell: {fileID: 1584623635928376861, guid: 982bd92981626174c8d481df3ecbb4d1, type: 3}
+  shellSpeed: 26
+  shellLift: 3
+  chainJumps: 8
+  chainReach: 11
+  chainColor: {r: 1.2, g: 2.2, b: 3, a: 1}
+  fireCue: {fileID: 11400000, guid: 07b57f578625ab943856c4dc70fd9a45, type: 2}
+  workCue: {fileID: 0}
