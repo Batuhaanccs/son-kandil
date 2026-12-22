@@ -25,6 +25,9 @@ Shader "SonKandil/Billboard Sprite"
         _FlashKeep ("Drawing Kept In Flash", Range(0,1)) = 0
         _RimStrength ("Edge Rim Strength", Range(0,1)) = 0.22
         _RimColor ("Edge Rim Tint", Color) = (0.72, 0.78, 0.95, 1)
+        _OutlineColor ("Silhouette Line (alpha = strength, off by default)", Color) = (1, 0.86, 0.62, 0)
+        _OutlineFar ("Silhouette Line: near, full (metres)", Vector) = (6, 24, 0, 0)
+        _FarLift ("Brighter When Far", Range(0,2)) = 0
         [HDR] _DissolveColor ("Dissolve Ember Color", Color) = (3.4, 1.05, 0.18, 1)
         _DissolveWidth ("Dissolve Edge Width", Range(0.02, 0.3)) = 0.12
         // Per-instance (set from script via MaterialPropertyBlock)
@@ -53,6 +56,9 @@ Shader "SonKandil/Billboard Sprite"
             half4 _FlashColor;
             half _FlashKeep;
             half4 _RimColor;
+            half4 _OutlineColor;
+            float4 _OutlineFar;
+            half _FarLift;
             half4 _DissolveColor;
             float4 _Frames;
             float4 _OmitRect;
@@ -269,7 +275,30 @@ Shader "SonKandil/Billboard Sprite"
                     color += rimLight * _RimColor.rgb * (edge * _RimStrength);
                 }
 
+                // Far away a figure is a handful of pixels: it is lifted off the rock behind it and drawn round with a pale line,
+                // never thinner than one pixel of the screen.
+                half away = 0;
+                if (_OutlineColor.a > 0.001h)
+                {
+                    away = (half)smoothstep(_OutlineFar.x, _OutlineFar.y, distance(input.positionWS, GetCameraPositionWS()));
+                    color *= 1.0h + _FarLift * away;
+                }
+
                 color = MixFog(color, input.fogFactor);
+
+                if (_OutlineColor.a > 0.001h)
+                {
+                    float2 cells = max(_Frames.xy, 1), lo = floor(input.uv * cells) / cells, hi = lo + 1.0 / cells;
+                    float2 w = max(_BaseMap_TexelSize.xy, fwidth(input.localUV) / cells);
+                    float2 u0 = input.uv + float2(0, w.y), u1 = input.uv - float2(0, w.y), u2 = input.uv + float2(w.x, 0), u3 = input.uv - float2(w.x, 0);
+                    half solid = 1;
+                    solid = min(solid, u0.y < hi.y ? SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, u0, 0).a : 0);
+                    solid = min(solid, u1.y > lo.y ? SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, u1, 0).a : 1);
+                    solid = min(solid, u2.x < hi.x ? SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, u2, 0).a : 0);
+                    solid = min(solid, u3.x > lo.x ? SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, u3, 0).a : 0);
+                    half lineHere = step(solid, _Cutoff) * _OutlineColor.a * lerp(0.3h, 1.0h, away) * (1.0h - dissolve);
+                    color = lerp(color, _OutlineColor.rgb, lineHere);
+                }
 
                 // Glowing eyes: added after fog using ComputeFogIntensity so Exp/Exp2 fog preserves eye glow.
                 half eyeBoost = max(0.0h, (half)UNITY_ACCESS_INSTANCED_PROP(PerInstance, _EyeBoost));

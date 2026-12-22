@@ -119,6 +119,7 @@ namespace SonKandil.Journey.EditorTools
                 "V_Stone" => (new Color(.13f, .11f, .15f), new Color(.02f, .01f, .03f), new Color(.6f, .6f, .8f), .5f),
                 "V_Crystal" => (new Color(.30f, .46f, .74f), new Color(.03f, .03f, .11f), new Color(.8f, 1.1f, 1.5f), .9f),
                 "V_Storm" => (new Color(.35f, .75f, 1f), new Color(.06f, .20f, .42f), new Color(.8f, 1.3f, 1.6f), .7f),
+                "V_Cloth" => (new Color(.62f, .52f, .58f), Color.black, Color.black, 0f),
                 _ => (Color.white, Color.black, Color.black, 0f)
             };
             return F.Mat(slot, "SonKandil/Held Metal", m =>
