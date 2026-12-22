@@ -28,8 +28,17 @@ namespace SonKandil.Journey
             if (restart != null) restart.gameObject.SetActive(waiting);
         }
 
+        /// <summary>Walks one chapter chosen on the map. The written journey keeps its place.</summary>
+        public void Visit(string scene)
+        {
+            JourneyCarryOver.Clear();
+            JourneyCarryOver.Visiting = JourneyCarryOver.TryPeek(out _); // with no journey waiting, this one becomes it
+            Load(scene);
+        }
+
         private void Enter()
         {
+            JourneyCarryOver.Visiting = false;
             // A journey that cannot be read or opened stays written; only "restart" throws it away.
             if (JourneyCarryOver.TryResume(out string scene)) Load(scene);
             else { JourneyCarryOver.Clear(); Load(firstChapter); }
@@ -37,6 +46,7 @@ namespace SonKandil.Journey
 
         private void Restart()
         {
+            JourneyCarryOver.Visiting = false;
             JourneyCarryOver.Clear();
             JourneyCarryOver.Forget();
             Load(firstChapter);

@@ -10,11 +10,20 @@ using F = SonKandil.Journey.EditorTools.JourneyForge;
 namespace SonKandil.Journey.EditorTools
 {
     /// <summary>Lays out the journey's screens and wires them to the rig.</summary>
-    public static class JourneyHudBuilder
+    public static partial class JourneyHudBuilder
     {
         private static TMP_FontAsset _digits, _title;
         private static Material _digitsOutline, _titleOutline;
         private static readonly Color Ink = new(.05f, .03f, .025f, .82f), Brass = new(.78f, .56f, .28f), Cream = new(1f, .93f, .78f);
+
+        private static void Letters()
+        {
+            const string fonts = "Assets/_Project/Art/UI/Fonts/";
+            _digits = F.Load<TMP_FontAsset>(fonts + "PixelifySans SDF.asset");
+            _title = F.Load<TMP_FontAsset>(fonts + "Lalezar SDF.asset");
+            _digitsOutline = F.Load<Material>(fonts + "PixelifySans SDF - Outline.mat");
+            _titleOutline = F.Load<Material>(fonts + "Lalezar SDF - Outline.mat");
+        }
 
         private static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 at, Vector2 size)
         {
@@ -238,11 +247,7 @@ namespace SonKandil.Journey.EditorTools
 
         public static void Build(GameObject rig, JourneyContext context, Arsenal arsenal, Satchel satchel, Yatagan yatagan, Camera view)
         {
-            const string fonts = "Assets/_Project/Art/UI/Fonts/";
-            _digits = F.Load<TMP_FontAsset>(fonts + "PixelifySans SDF.asset");
-            _title = F.Load<TMP_FontAsset>(fonts + "Lalezar SDF.asset");
-            _digitsOutline = F.Load<Material>(fonts + "PixelifySans SDF - Outline.mat");
-            _titleOutline = F.Load<Material>(fonts + "Lalezar SDF - Outline.mat");
+            Letters();
 
             var flow = new GameObject("Flow");
             flow.transform.SetParent(rig.transform, false);

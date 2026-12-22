@@ -24,6 +24,8 @@ namespace SonKandil.Journey
             public float health;
         }
 
+        /// <summary>The chapter was picked on the map while another journey waits: nothing is written over it.</summary>
+        public static bool Visiting { get; set; }
         public static bool HasLoad { get; private set; }
         public static (bool[] owned, Dictionary<PickupKind, int> ammo, int current) Arms { get; private set; }
         public static float Health { get; private set; }
@@ -32,6 +34,8 @@ namespace SonKandil.Journey
         public static string[] Boons { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Restart() => HasLoad = Visiting = false;
+
         public static void Clear() => HasLoad = false;
 
         public static void Store((bool[], Dictionary<PickupKind, int>, int) arms, float health, int ward, int relics, string[] boons)
@@ -47,6 +51,7 @@ namespace SonKandil.Journey
         /// <summary>Writes down the chapter that comes next, with everything stored for it.</summary>
         public static void Write(string nextScene)
         {
+            if (Visiting) return;
             var page = new Page
             {
                 scene = nextScene, owned = Arms.owned, current = Arms.current, health = Health, ward = Ward, relics = Relics, boons = Boons,
@@ -58,6 +63,7 @@ namespace SonKandil.Journey
 
         public static void Forget()
         {
+            if (Visiting) return;
             PlayerPrefs.DeleteKey(Key);
             PlayerPrefs.Save();
         }
