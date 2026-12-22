@@ -29,6 +29,7 @@ namespace SonKandil.Journey
         {
             health.Damaged += OnDamaged;
             context.Hardship.Changed += Weigh;
+            context.Boons.Changed += Weigh;
             Weigh();
         }
 
@@ -36,10 +37,11 @@ namespace SonKandil.Journey
         {
             health.Damaged -= OnDamaged;
             context.Hardship.Changed -= Weigh;
+            context.Boons.Changed -= Weigh;
         }
 
         private void Weigh() => health.DamageTakenMultiplier =
-            (Ward > 0 ? 1f - wardAbsorption : 1f) * (1f - _mercy) * context.Hardship.Current.damageTaken;
+            (Ward > 0 ? 1f - wardAbsorption : 1f) * (1f - _mercy) * context.Hardship.Current.damageTaken * context.Boons.DamageTaken;
 
         public bool Has(PickupKind key) => _keys.Contains(key);
 

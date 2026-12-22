@@ -59,6 +59,7 @@ namespace SonKandil.Journey
         public IReadOnlyList<ArmData> Arms => arms;
         public int CurrentAmmo => Current != null ? AmmoOf(Current.ammo) : 0;
         public bool Owns(int slot) => slot >= 0 && slot < arms.Length && _owned[slot];
+        public int MaxAmmo(ArmData arm) => Mathf.CeilToInt(arm.maxAmmo * context.Boons.AmmoCapacity);
         public int AmmoOf(PickupKind kind) => _ammo.TryGetValue(kind, out int n) ? n : 0;
         /// <summary>Set while the blade is swinging so a shot cannot interrupt it.</summary>
         public float BusyUntil { get; set; }
@@ -69,7 +70,7 @@ namespace SonKandil.Journey
             for (int i = 0; i < Mathf.Min(startingArms, arms.Length); i++)
             {
                 _owned[i] = true;
-                _ammo[arms[i].ammo] = Mathf.CeilToInt(arms[i].maxAmmo * wakeShare);
+                _ammo[arms[i].ammo] = Mathf.CeilToInt(MaxAmmo(arms[i]) * wakeShare);
             }
             if (arms.Length > 0) _ammo[arms[0].ammo] = startingAmmo;
         }
@@ -161,7 +162,7 @@ namespace SonKandil.Journey
             {
                 Vector2 s = UnityEngine.Random.insideUnitCircle * w.baseSpread;
                 Vector3 dir = aim.rotation * Quaternion.Euler(s.y, s.x, 0f) * Vector3.forward;
-                ShotResult r = HitscanResolver.Fire(aim.position, dir, w, gameObject, 1f, 0, _points);
+                ShotResult r = HitscanResolver.Fire(aim.position, dir, w, gameObject, context.Boons.WeaponDamage, 0, _points);
                 any |= r.HitDamageable;
                 foreach (Vector3 p in _points) context.Effect(w.fleshImpactEffect, p, Quaternion.LookRotation(-dir));
                 if (r.HitSurface) context.Effect(w.impactEffect, r.EndPoint, Quaternion.LookRotation(r.Normal));
@@ -175,7 +176,7 @@ namespace SonKandil.Journey
         {
             // Start at the eye, so a bomb never begins inside a wall the barrel pokes through.
             ArmShell shell = context.Pool.Spawn(arm.shell, aim.position + aim.forward * .35f, aim.rotation);
-            shell.Launch(context, aim.forward * arm.shellSpeed + Vector3.up * arm.shellLift + motor.Velocity * .35f, arm.weapon.damage);
+            shell.Launch(context, aim.forward * arm.shellSpeed + Vector3.up * arm.shellLift + motor.Velocity * .35f, arm.weapon.damage * context.Boons.WeaponDamage);
             return false;
         }
 
@@ -192,7 +193,7 @@ namespace SonKandil.Journey
                 Arc(from, end);
                 return false;
             }
-            float damage = w.damage;
+            float damage = w.damage * context.Boons.WeaponDamage;
             for (int i = 0; i < arm.chainJumps && next != null; i++)
             {
                 _chained.Add(next);
@@ -256,7 +257,7 @@ namespace SonKandil.Journey
         public bool AddAmmo(PickupKind kind, int amount)
         {
             int max = 0;
-            foreach (ArmData a in arms) if (a.ammo == kind) max = Mathf.Max(max, a.maxAmmo);
+            foreach (ArmData a in arms) if (a.ammo == kind) max = Mathf.Max(max, MaxAmmo(a));
             int now = AmmoOf(kind);
             if (now >= max) return false;
             _ammo[kind] = Mathf.Min(max, now + amount);
@@ -272,7 +273,7 @@ namespace SonKandil.Journey
             for (int i = 0; i < arms.Length; i++)
             {
                 if (!Owns(i)) continue;
-                float share = AmmoOf(arms[i].ammo) / (float)arms[i].maxAmmo;
+                float share = AmmoOf(arms[i].ammo) / (float)MaxAmmo(arms[i]);
                 if (share >= worst) continue;
                 worst = share;
                 kind = arms[i].ammo;
@@ -336,7 +337,7 @@ namespace SonKandil.Journey
             foreach (KeyValuePair<PickupKind, int> p in s.ammo) _ammo[p.Key] = p.Value;
             // Waking with empty hands would only repeat the defeat.
             for (int i = 0; i < arms.Length; i++)
-                if (Owns(i)) _ammo[arms[i].ammo] = Mathf.Max(AmmoOf(arms[i].ammo), Mathf.CeilToInt(arms[i].maxAmmo * wakeShare));
+                if (Owns(i)) _ammo[arms[i].ammo] = Mathf.Max(AmmoOf(arms[i].ammo), Mathf.CeilToInt(MaxAmmo(arms[i]) * wakeShare));
             _current = -1;
             Select(s.current);
             Changed?.Invoke();

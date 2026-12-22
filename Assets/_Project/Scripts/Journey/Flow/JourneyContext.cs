@@ -34,6 +34,7 @@ namespace SonKandil.Journey
 
         [Header("Fairness")]
         [SerializeField] private HardshipChoice hardship;
+        [SerializeField] private Boons boons;
         [Tooltip("How many creatures may wind up a melee strike / a ranged shot at the same time.")]
         [SerializeField, Min(1)] private int meleeTokens = 3;
         [SerializeField, Min(1)] private int rangedTokens = 3;
@@ -46,6 +47,7 @@ namespace SonKandil.Journey
         public Vector3 PlayerVelocity { get; private set; }
         public int Alive => _alive.Count;
         public HardshipChoice Hardship => hardship;
+        public Boons Boons => boons;
         public IReadOnlyList<Fiend> Fiends => _alive;
 
         public event Action<Fiend> FiendDied;

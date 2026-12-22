@@ -144,6 +144,60 @@ namespace SonKandil.Journey.EditorTools
             return track.gameObject;
         }
 
+        /// <summary>Three painted cards between two chapters.</summary>
+        private static void Gifts(Transform top, JourneyDirector director, AudioSource deal, AudioSource take)
+        {
+            Vector2 mid = new(.5f, .5f), up = new(.5f, 1f), low = new(.5f, 0f);
+            CanvasGroup page = Page("Gift", top, new Color(.02f, .008f, .008f, .95f));
+            Text(Rect("Title", page.transform, mid, mid, new Vector2(0f, 425f), new Vector2(1500f, 120f)), "Ataların armağanı", 88f, new Color(1f, .82f, .5f), TextAlignmentOptions.Center, true);
+            TMP_Text line = Text(Rect("Line", page.transform, mid, mid, new Vector2(0f, 345f), new Vector2(1500f, 60f)), "", 34f, Cream, TextAlignmentOptions.Center, true);
+            var cards = new GiftCard[3];
+            for (int i = 0; i < cards.Length; i++)
+            {
+                RectTransform frame = Rect("Card" + i, page.transform, mid, mid, new Vector2((i - 1) * 470f, -65f), new Vector2(420f, 720f));
+                Image edge = Box(frame, Brass, true);
+                RectTransform inner = Fill("Inner", frame);
+                inner.offsetMin = Vector2.one * 5f;
+                inner.offsetMax = Vector2.one * -5f;
+                Box(inner, new Color(.065f, .032f, .03f, 1f));
+                var art = Rect("Art", inner, up, up, Vector2.zero, new Vector2(410f, 461f)).gameObject.AddComponent<RawImage>();
+                art.raycastTarget = false;
+                Box(Rect("Rule", inner, up, up, new Vector2(0f, -461f), new Vector2(410f, 4f)), Brass);
+                TMP_Text title = Text(Rect("Title", inner, up, up, new Vector2(0f, -478f), new Vector2(390f, 56f)), "", 38f, new Color(1f, .82f, .5f), TextAlignmentOptions.Center, true);
+                title.enableAutoSizing = true;
+                title.fontSizeMin = 26f;
+                title.fontSizeMax = 38f;
+                TMP_Text effect = Text(Rect("Effect", inner, up, up, new Vector2(0f, -540f), new Vector2(370f, 78f)), "", 30f, Cream, TextAlignmentOptions.Center, true);
+                TMP_Text tale = Text(Rect("Tale", inner, low, low, new Vector2(0f, 14f), new Vector2(370f, 72f)), "", 24f, Cream * .62f, TextAlignmentOptions.Center, true);
+                var button = frame.gameObject.AddComponent<Button>();
+                button.targetGraphic = edge;
+                button.transition = Selectable.Transition.None;
+                frame.gameObject.AddComponent<CanvasGroup>();
+                cards[i] = frame.gameObject.AddComponent<GiftCard>();
+                F.Set(cards[i], "art", art, "title", title, "effect", effect, "tale", tale, "frame", edge);
+            }
+            F.Set(page.gameObject.AddComponent<GiftPage>(), "director", director, "page", page, "cards", cards, "line", line, "dealSound", deal, "takeSound", take);
+        }
+
+        /// <summary>The boons carried, small, in the upper left corner.</summary>
+        private static void Carried(Transform hud, Boons boons)
+        {
+            var corner = new Vector2(0f, 1f);
+            RectTransform row = Rect("Boons", hud, corner, corner, new Vector2(34f, -34f), new Vector2(400f, 72f));
+            var pictures = new RawImage[4];
+            for (int i = 0; i < pictures.Length; i++)
+            {
+                RectTransform frame = Rect("Boon" + i, row, corner, corner, new Vector2(i * 76f, 0f), new Vector2(66f, 74f));
+                Box(frame, Brass * new Color(.8f, .8f, .8f, .9f));
+                RectTransform inner = Fill("Art", frame);
+                inner.offsetMin = Vector2.one * 3f;
+                inner.offsetMax = Vector2.one * -3f;
+                pictures[i] = inner.gameObject.AddComponent<RawImage>();
+                pictures[i].raycastTarget = false;
+            }
+            F.Set(row.gameObject.AddComponent<BoonRow>(), "boons", boons, "pictures", pictures);
+        }
+
         private static void Settings(Transform page, Vector2 at)
         {
             var mixer = F.Load<UnityEngine.Audio.AudioMixer>("Assets/_Project/Audio/SonKandil.mixer");
@@ -228,7 +282,13 @@ namespace SonKandil.Journey.EditorTools
             RectTransform flamePlate = Plate("Flame", hudRoot, bl, new Vector2(206f, 34f), new Vector2(340f, 52f));
             RectTransform fill = Fill("Fill", flamePlate);
             Image flame = Box(fill, new Color(1f, .62f, .2f));
-            for (int i = 1; i < 4; i++) Box(Rect("Notch", flamePlate, new Vector2(i * .25f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(4f, 46f)), Ink);
+            // One notch per burst the flame can pay for; the HUD places them, since a boon changes the price.
+            var notches = new RectTransform[6];
+            for (int i = 0; i < notches.Length; i++)
+            {
+                notches[i] = Rect("Notch" + i, flamePlate, new Vector2((i + 1) * .25f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(4f, 46f));
+                Box(notches[i], Ink);
+            }
             Picture(Rect("Ember", flamePlate, new Vector2(0f, .5f), new Vector2(.5f, .5f), new Vector2(26f, 6f), new Vector2(66f, 66f)), "pickups", Cell(9));
             Image mark = Box(Rect("BurstReady", flamePlate, new Vector2(1f, .5f), new Vector2(0f, .5f), new Vector2(10f, 0f), new Vector2(14f, 14f)), new Color(1f, .8f, .35f));
             mark.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
@@ -283,7 +343,7 @@ namespace SonKandil.Journey.EditorTools
 
             var hud = canvasGo.AddComponent<JourneyHud>();
             F.Set(hud, "context", context, "director", director, "arsenal", arsenal, "satchel", satchel, "yatagan", yatagan, "view", view,
-                "face", face, "healthText", health, "wardText", wardText, "wardGroup", ward.gameObject, "flameFill", flame, "flameBurstMark", mark,
+                "face", face, "healthText", health, "wardText", wardText, "wardGroup", ward.gameObject, "flameFill", flame, "flameNotches", notches, "flameBurstMark", mark,
                 "ammoText", ammo, "armText", arm, "slots", slots, "sunKey", sun, "skullKey", skull, "messageGroup", messageGroup, "pickupGroup", gotGroup,
                 "messageText", messageText, "pickupText", gotText, "hurtVeil", hurtVeil, "healVeil", healVeil, "hurtArrow", arrow, "crosshair", ticks, "hitMark", hitGroup);
 
@@ -351,6 +411,8 @@ namespace SonKandil.Journey.EditorTools
             var endRect = (RectTransform)end.transform;
             endRect.anchorMin = endRect.anchorMax = low;
             endRect.anchoredPosition = new Vector2(0f, 74f);
+            Gifts(top, director, Voice("GiftDeal", "Ritual/Wick_Catch.wav", .7f, 1f), Voice("GiftTake", "Kandil/SFX_Kandil_Ignite.wav", 1f, 1.1f));
+            Carried(hudRoot, context.Boons);
             curtain.transform.SetAsLastSibling();
 
             F.Set(canvasGo.AddComponent<JourneyMenus>(), "epiloguePage", epilogue, "epilogueText", epilogueText, "cardPainting", cardPainting, "epiloguePainting", closing, "end", end, "director", director, "hud", hudGroup, "card", card, "pausePage", pause, "deathPage", death, "reportPage", report, "curtain", curtain,

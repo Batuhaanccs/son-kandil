@@ -29,6 +29,7 @@ namespace SonKandil.Journey
 
         [Header("Kandil")]
         [SerializeField] private Image flameFill, flameBurstMark;
+        [SerializeField] private RectTransform[] flameNotches = System.Array.Empty<RectTransform>();
         [SerializeField] private Color flameColor = new(1f, .62f, .2f), flameLow = new(.85f, .16f, .08f);
 
         [Header("Weapon")]
@@ -60,6 +61,7 @@ namespace SonKandil.Journey
             arsenal.HitConfirmed += OnHit;
             arsenal.CastBegan += OnCast;
             satchel.Changed += OnSatchel;
+            context.Boons.Changed += PlaceNotches;
             satchel.Taken += OnTaken;
             yatagan.Finished += OnFinisher;
             director.Told += Say;
@@ -78,6 +80,7 @@ namespace SonKandil.Journey
             arsenal.HitConfirmed -= OnHit;
             arsenal.CastBegan -= OnCast;
             satchel.Changed -= OnSatchel;
+            context.Boons.Changed -= PlaceNotches;
             satchel.Taken -= OnTaken;
             yatagan.Finished -= OnFinisher;
             director.Told -= Say;
@@ -92,6 +95,7 @@ namespace SonKandil.Journey
             OnFlame(context.Lamp.Normalized);
             OnArms();
             OnSatchel();
+            PlaceNotches();
             messageGroup.alpha = pickupGroup.alpha = hitMark.alpha = 0f;
         }
 
@@ -118,6 +122,18 @@ namespace SonKandil.Journey
             _shownHealth = now;
             healthText.text = Mathf.CeilToInt(now).ToString();
             healthText.color = now > max * .35f ? new Color(1f, .93f, .78f) : new Color(1f, .3f, .2f);
+        }
+
+        private void PlaceNotches()
+        {
+            float step = context.Lamp.BurstCost / context.Lamp.MaxFlame;
+            for (int i = 0; i < flameNotches.Length; i++)
+            {
+                float at = step * (i + 1);
+                flameNotches[i].gameObject.SetActive(at < .99f);
+                flameNotches[i].anchorMin = flameNotches[i].anchorMax = new Vector2(at, .5f);
+            }
+            OnFlame(context.Lamp.Flame / context.Lamp.MaxFlame);
         }
 
         private void OnFlame(float k)

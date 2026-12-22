@@ -56,7 +56,7 @@ namespace SonKandil.Journey
             Show(pausePage, phase == JourneyPhase.Paused);
             Show(deathPage, phase == JourneyPhase.Fallen);
             Show(reportPage, phase == JourneyPhase.Finished);
-            hud.alpha = phase is JourneyPhase.Playing ? 1f : phase is JourneyPhase.Opening or JourneyPhase.Epilogue ? 0f : .25f;
+            hud.alpha = phase is JourneyPhase.Playing ? 1f : phase is JourneyPhase.Opening or JourneyPhase.Epilogue or JourneyPhase.Gift ? 0f : .25f;
             if (phase == JourneyPhase.Opening) StartCoroutine(Opening());
             if (phase == JourneyPhase.Finished) StartCoroutine(FillReport());
             if (phase == JourneyPhase.Playing) curtain.alpha = 0f;

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e10f5fc4b25c4f442b176641be69f463, type: 3}
+  m_Name: Boon_tulpar
+  m_EditorClassIdentifier: SonKandil.Journey::SonKandil.Journey.Boon
+  id: tulpar
+  title: "Tulpar'\u0131n Nal\u0131"
+  effect: "At\u0131lma yar\u0131 s\xFCrede dolar"
+  tale: "R\xFCzg\xE2r onun ard\u0131ndan yeti\u015Femez."
+  art: {fileID: 2800000, guid: f06699565d424904290b589319636139, type: 3}
+  artCell:
+    serializedVersion: 2
+    x: 0.25
+    y: 0
+    width: 0.25
+    height: 0.5
+  health: 0
+  damageTaken: 1
+  flameDrain: 1
+  burstCost: 1
+  burstRadius: 1
+  ammoCapacity: 1
+  weaponDamage: 1
+  finishHeal: 1
+  dashCooldown: 0.5

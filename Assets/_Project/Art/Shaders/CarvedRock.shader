@@ -12,7 +12,7 @@ Shader "SonKandil/Carved Rock"
         _Tint ("Tint", Color) = (1,1,1,1)
         _Scale ("Metres per tile (wall, floor, masonry, masonry floor)", Vector) = (4,4,4,4)
         [HDR] _EmberColor ("Ember colour", Color) = (2.6,0.55,0.07,1)
-        _EmberThreshold ("Ember threshold", Range(0,1)) = 0.13
+        _EmberThreshold ("Ember depth (share of the local brightness)", Range(0,1)) = 0.70
         _AOPower ("Occlusion strength", Range(0,2)) = 1
         _Ambient ("Extra ambient", Range(0,1)) = 0.0
         _Broad ("Broad stains and bands", Range(0,1)) = 1
@@ -142,7 +142,14 @@ Shader "SonKandil/Carved Rock"
                 light *= peak > 1.0h ? (1.0h + 0.45h * (1.0h - exp((1.0h - peak) * 0.55h))) / peak : 1.0h;
                 half3 color = albedo * light;
                 // Ember veins glow in the dark joints of the texture.
-                half vein = saturate((_EmberThreshold - dot(albedo, 0.333h)) * 14) * smoothstep(0.35h, 0.9h, i.color.b);
+                // "Dark" is measured against the texture's own blurred self, so black ash cracks as finely as pale stone.
+                half vein = 0, hot = smoothstep(0.35h, 0.9h, i.color.b);
+                [branch] if (hot > 0.01h)
+                {
+                    half3 around = Tri(TEXTURE2D_ARGS(_WallTex, sampler_WallTex), _FloorTex, i.positionWS, n, _Scale.x, _Scale.y, 6.0);
+                    half depth = dot(rock, 0.333h) / max(dot(around, 0.333h), 0.004h);
+                    vein = (saturate((_EmberThreshold * lerp(0.55h, 1.0h, hot) - depth) * 5.0h) + 0.035h) * hot;   // cooler rock has thinner cracks
+                }
                 half pulse = 0.75h + 0.25h * sin(_Time.y * 1.7 + i.positionWS.x * 0.7 + i.positionWS.z * 0.9);
                 color = MixFog(color, i.fog) + _EmberColor.rgb * vein * pulse * ComputeFogIntensity(i.fog);
                 return half4(color, 1);

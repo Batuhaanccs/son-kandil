@@ -107,6 +107,9 @@ namespace SonKandil.Journey.EditorTools
             contextGo.transform.SetParent(rig.transform, false);
             var context = contextGo.AddComponent<JourneyContext>();
             F.Set(context, "hardship", F.Hardships());
+            var boons = player.gameObject.AddComponent<Boons>();
+            F.Set(boons, "all", F.AllBoons(), "health", player.GetComponent<Health>(), "dash", player.GetComponent<PlayerDash>());
+            F.Set(context, "boons", boons);
             F.Set(look, "lookSpeed", F.LookSpeed());
             Transform eye = look.CameraRoot;
             var lampGo = new GameObject("HandLamp");
@@ -457,7 +460,7 @@ namespace SonKandil.Journey.EditorTools
             quad.transform.SetParent(parent, false);
             quad.transform.SetPositionAndRotation(at, turn);
             quad.transform.localScale = new Vector3(i.w, i.h, 1f);
-            quad.GetComponent<MeshRenderer>().sharedMaterial = F.Mat("Mural_" + i.kind, "Universal Render Pipeline/Simple Lit", m =>
+            quad.GetComponent<MeshRenderer>().sharedMaterial = F.Mat("Mural_" + i.kind + (i.s < .5f ? "_Dim" : ""), "Universal Render Pipeline/Simple Lit", m =>
             {
                 var picture = F.Load<Texture2D>(F.Art + i.kind + ".png");
                 m.SetTexture("_BaseMap", picture);
