@@ -203,8 +203,8 @@ namespace SonKandil.Journey
             _hurt = Mathf.MoveTowards(_hurt, 0f, dt * 1.6f);
             _heal = Mathf.MoveTowards(_heal, 0f, dt * 2f);
             float low = 1f - Mathf.Clamp01(context.PlayerHealth.Normalized / .3f);
-            hurtVeil.color = new Color(.62f, .02f, .01f, Mathf.Max(_hurt * .5f, low * (.2f + .08f * Mathf.Sin(Time.time * 5f))));
-            healVeil.color = new Color(1f, .75f, .3f, _heal * .16f);
+            hurtVeil.color = new Color(.62f, .02f, .01f, Mathf.Max(_hurt * .85f, low * (.5f + .16f * Mathf.Sin(Time.time * 5f))));
+            healVeil.color = new Color(1f, .75f, .3f, _heal * .45f);
 
             _hit = Mathf.MoveTowards(_hit, 0f, dt * 7f);
             hitMark.alpha = Mathf.Clamp01(_hit);

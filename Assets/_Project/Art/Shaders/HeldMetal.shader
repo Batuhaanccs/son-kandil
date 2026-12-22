@@ -1,4 +1,4 @@
-// Son Kandil — what the watchman holds. Polished metal is painted rather than simulated: the reflected
+// Son Kandil — what the watchman holds, and the furniture of the levels. Polished metal is painted rather than simulated: the reflected
 // direction picks a tone from a small banded horizon (floor, dark line, sky), so highlights slide over
 // barrels and bowls as he turns, and stay readable at the game's low resolution.
 Shader "SonKandil/Held Metal"
@@ -14,6 +14,8 @@ Shader "SonKandil/Held Metal"
         _LampDir ("Lamp direction in view space", Vector) = (-0.75,0.1,0.45,0)
         [HDR] _LampColor ("Lamp colour", Color) = (0.62,0.40,0.22,1)
         [HDR] _Emission ("Own light", Color) = (0,0,0,1)
+        [Toggle] _Held ("In his hands (kandil light, no shadow, no fog)", Float) = 1
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
     SubShader
     {
@@ -26,7 +28,7 @@ Shader "SonKandil/Held Metal"
             float4 _BaseMap_ST;
             half4 _BaseColor, _Deep, _Glint, _LampColor, _Emission;
             float4 _LampDir;
-            half _Polish, _Steps;
+            half _Polish, _Steps, _Held;
         CBUFFER_END
         ENDHLSL
 
@@ -34,15 +36,20 @@ Shader "SonKandil/Held Metal"
         {
             Name "ForwardLit"
             Tags { "LightMode"="UniversalForward" }
+            Cull [_Cull]
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; float2 uv : TEXCOORD2; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; float2 uv : TEXCOORD2; float fog : TEXCOORD3; };
 
             Varyings Vert(Attributes v)
             {
@@ -51,16 +58,18 @@ Shader "SonKandil/Held Metal"
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
+                o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
 
-            half4 Frag(Varyings i) : SV_Target
+            half4 Frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
-                float3 n = normalize(i.normalWS), v = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                float3 n = normalize(i.normalWS) * (front ? 1 : -1), v = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 half3 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
 
-                Light main = GetMainLight();
-                half3 light = main.color * (saturate(dot(n, main.direction) * 0.7h + 0.3h) * 0.6h) + SampleSH(n);
+                Light main = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
+                half sun = lerp(saturate(dot(n, main.direction)) * main.shadowAttenuation, saturate(dot(n, main.direction) * 0.7h + 0.3h) * 0.6h, _Held);
+                half3 light = main.color * sun + SampleSH(n);
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;
                 inputData.positionWS = i.positionWS;
@@ -68,7 +77,7 @@ Shader "SonKandil/Held Metal"
                 uint count = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(count)
                     Light l = GetAdditionalLight(lightIndex, inputData.positionWS, half4(1,1,1,1));
-                    light += l.color * (saturate(dot(n, l.direction) * 0.7h + 0.3h) * l.distanceAttenuation);
+                    light += l.color * (saturate(dot(n, l.direction) * 0.7h + 0.3h) * l.distanceAttenuation * lerp(l.shadowAttenuation, 1.0h, _Held));
                 LIGHT_LOOP_END
                 #endif
                 half peak = max(light.r, max(light.g, light.b));
@@ -77,7 +86,7 @@ Shader "SonKandil/Held Metal"
                 // The kandil hangs to the left of everything he holds.
                 float3 lampDir = normalize(mul((float3x3)UNITY_MATRIX_I_V, _LampDir.xyz));
                 half lamp = saturate(dot(n, lampDir) * 0.65h + 0.35h);
-                half3 all = light * 0.8h + _LampColor.rgb * lamp * lamp;
+                half3 all = light * lerp(1.0h, 0.8h, _Held) + _LampColor.rgb * (lamp * lamp * _Held);
 
                 float3 r = reflect(-v, n);
                 half floorTone = lerp(0.12h, 0.46h, saturate(-r.y)), skyTone = lerp(1.0h, 0.26h, sqrt(saturate(r.y)));
@@ -85,13 +94,47 @@ Shader "SonKandil/Held Metal"
                 tone += 0.12h * sin(atan2(r.x, r.z) * 3.0h + r.y * 4.0h);
                 tone = floor(saturate(tone) * _Steps + 0.5h) / _Steps;
                 half3 metal = lerp(_Deep.rgb, base, tone) * (0.40h + 0.95h * tone);
-                half spark = saturate(dot(r, lampDir));
+                half spark = saturate(dot(r, lampDir)) * _Held;
                 half glint = step(0.93h, spark) * 0.55h + step(0.982h, spark) * 0.9h;
                 half rim = step(0.80h, 1.0h - saturate(dot(n, v))) * 0.10h;
 
                 half3 color = lerp(base, metal, _Polish) * all + _Glint.rgb * ((glint + rim) * _Polish * saturate(0.25h + dot(all, 0.4h)));
-                return half4(color + _Emission.rgb, 1);
+                color += _Emission.rgb;
+                return half4(lerp(MixFog(color, i.fog), color, _Held), 1);
             }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ColorMask 0
+            Cull [_Cull]
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            float3 _LightDirection, _LightPosition;
+            struct A { float4 p : POSITION; float3 n : NORMAL; };
+            float4 Vert(A v) : SV_POSITION
+            {
+                float3 ws = TransformObjectToWorld(v.p.xyz), n = TransformObjectToWorldNormal(v.n);
+                #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                float3 dir = normalize(_LightPosition - ws);
+                #else
+                float3 dir = _LightDirection;
+                #endif
+                float4 cs = TransformWorldToHClip(ApplyShadowBias(ws, n, dir));
+                #if UNITY_REVERSED_Z
+                cs.z = min(cs.z, UNITY_NEAR_CLIP_VALUE);
+                #else
+                cs.z = max(cs.z, UNITY_NEAR_CLIP_VALUE);
+                #endif
+                return cs;
+            }
+            half4 Frag() : SV_Target { return 0; }
             ENDHLSL
         }
 
@@ -100,6 +143,7 @@ Shader "SonKandil/Held Metal"
             Name "DepthOnly"
             Tags { "LightMode"="DepthOnly" }
             ColorMask R
+            Cull [_Cull]
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag

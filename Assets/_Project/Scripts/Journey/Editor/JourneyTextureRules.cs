@@ -14,7 +14,8 @@ namespace SonKandil.Journey.EditorTools
             var importer = (TextureImporter)assetImporter;
             string name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             bool surface = name.StartsWith("t_");
-            importer.textureType = TextureImporterType.Default;
+            importer.textureType = name.StartsWith("ui_") ? TextureImporterType.Sprite : TextureImporterType.Default;
+            if (name.StartsWith("ui_")) importer.spriteImportMode = SpriteImportMode.Single;
             importer.filterMode = FilterMode.Point;
             importer.mipmapEnabled = surface;
             importer.anisoLevel = surface ? 4 : 0;

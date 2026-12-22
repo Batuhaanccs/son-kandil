@@ -107,7 +107,7 @@ namespace SonKandil.Journey.EditorTools
         /// <summary>Tone, dark band, glint and polish of everything he holds.</summary>
         private static Material Surface(string slot)
         {
-            if (!slot.StartsWith("V_")) return F.Load<Material>("Assets/_Project/Art/FPArms/FP_Arms_Skin.mat");
+            if (!slot.StartsWith("V_")) slot = "V_Skin";
             string texture = slot switch { "V_Wood" => "t_walnut", "V_Engrave" => "t_band", "V_Cloth" => "t_sleeve", _ => null };
             (Color tone, Color deep, Color glint, float polish) = slot switch
             {
@@ -124,6 +124,7 @@ namespace SonKandil.Journey.EditorTools
             return F.Mat(slot, "SonKandil/Held Metal", m =>
             {
                 if (texture != null) m.SetTexture("_BaseMap", F.Load<Texture2D>(F.Art + texture + ".png"));
+                if (slot == "V_Skin") m.SetTexture("_BaseMap", F.Load<Texture2D>("Assets/_Project/Art/FPArms/Arms_Skin.png"));
                 m.SetColor("_BaseColor", tone);
                 m.SetColor("_Deep", deep);
                 m.SetColor("_Glint", glint);
