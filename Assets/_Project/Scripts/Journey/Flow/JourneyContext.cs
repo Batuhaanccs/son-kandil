@@ -48,6 +48,12 @@ namespace SonKandil.Journey
 
         public event Action<Fiend> FiendDied;
         public event Action<Fiend> FiendSpawned;
+        public event Action<LordMind> LordRose, LordFell;
+        public event Action<LordMind, int> LordTurned;
+
+        public void AnnounceLord(LordMind lord) => LordRose?.Invoke(lord);
+        public void AnnounceTurn(LordMind lord, int phase) => LordTurned?.Invoke(lord, phase);
+        public void AnnounceFall(LordMind lord) => LordFell?.Invoke(lord);
 
         private readonly List<Fiend> _alive = new();
         private readonly HashSet<Fiend> _meleeHolders = new(), _rangedHolders = new();
@@ -128,6 +134,8 @@ namespace SonKandil.Journey
             kind = default;
             return UnityEngine.Random.value < needDropChance && arsenal.TryGetNeed(out kind);
         }
+
+        public void DropAmmo(Vector3 from) => DropItem(arsenal.AnyAmmo(), from);
 
         public void DropItem(PickupKind kind, Vector3 from)
         {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using SonKandil.Combat;
 using SonKandil.Input;
 using SonKandil.Player;
@@ -9,7 +10,7 @@ using UnityEngine.SceneManagement;
 
 namespace SonKandil.Journey
 {
-    public enum JourneyPhase { Opening, Playing, Paused, Fallen, Finished }
+    public enum JourneyPhase { Opening, Playing, Paused, Fallen, Finished, Epilogue }
 
     /// <summary>Runs a chapter: opening card, checkpoints, death and return, pause, and the way to the next chapter.</summary>
     [DefaultExecutionOrder(20)]
@@ -41,14 +42,26 @@ namespace SonKandil.Journey
         [SerializeField] private string numeral = "I";
         [SerializeField] private string title = "Kül Bozkırı";
         [SerializeField, TextArea] private string epigraph;
+        [Tooltip("Full-screen painting behind the chapter card.")]
+        [SerializeField] private Texture painting;
+        [Header("Last page (only the final chapter)")]
+        [SerializeField] private Texture closingPainting;
+        [SerializeField, TextArea] private string closing;
         [Tooltip("Scene to load after the report. Empty = the journey ends here.")]
         [SerializeField] private string nextScene;
         [SerializeField] private string menuScene = "Kervansaray";
-        [SerializeField, Min(0)] private float openingSeconds = 3.2f;
+        [SerializeField, Min(0)] private float openingSeconds = 5f;
+        [Tooltip("Each fall since the last checkpoint softens every blow by this share, up to the limit.")]
+        [SerializeField, Range(0, 1)] private float mercyPerFall = .08f;
+        [SerializeField, Range(0, 1)] private float mercyLimit = .4f;
 
         public string Numeral => numeral;
         public string Title => title;
         public string Epigraph => epigraph;
+        public Texture Painting => painting;
+        public Texture ClosingPainting => closingPainting;
+        public string Closing => closing;
+        public float OpeningSeconds => openingSeconds;
         public bool HasNext => !string.IsNullOrEmpty(nextScene);
         public JourneyPhase Phase { get; private set; }
         public ChapterReport Report { get; private set; }
@@ -57,6 +70,7 @@ namespace SonKandil.Journey
 
         private Coroutine _landing;
         private Memory _memory;
+        private int _fallsHere;
         private int _deaths;
         private float _seconds;
 
@@ -64,6 +78,8 @@ namespace SonKandil.Journey
         {
             context.PlayerHealth.Died += OnPlayerDied;
             input.PausePressed += TogglePause;
+            context.LordFell += OnLordFell;
+            satchel.Taken += OnTaken;
             foreach (Hearth h in hearths) h.Lit += OnHearthLit;
             foreach (SecretPlace s in secrets) s.Discovered += OnSecret;
             foreach (Encounter e in encounters) { e.Won += OnEncounterWon; e.Began += OnEncounterBegan; }
@@ -73,6 +89,8 @@ namespace SonKandil.Journey
         {
             context.PlayerHealth.Died -= OnPlayerDied;
             input.PausePressed -= TogglePause;
+            context.LordFell -= OnLordFell;
+            satchel.Taken -= OnTaken;
             foreach (Hearth h in hearths) h.Lit -= OnHearthLit;
             foreach (SecretPlace s in secrets) s.Discovered -= OnSecret;
             foreach (Encounter e in encounters) { e.Won -= OnEncounterWon; e.Began -= OnEncounterBegan; }
@@ -104,8 +122,8 @@ namespace SonKandil.Journey
         {
             Phase = phase;
             bool live = phase is JourneyPhase.Playing or JourneyPhase.Opening;
-            Time.timeScale = phase is JourneyPhase.Paused or JourneyPhase.Finished ? 0f : 1f;
-            if (live) input.EnableGameplay(); else input.EnableMenuOnly();
+            Time.timeScale = phase is JourneyPhase.Paused or JourneyPhase.Finished or JourneyPhase.Epilogue ? 0f : 1f;
+            if (phase == JourneyPhase.Playing) input.EnableGameplay(); else input.EnableMenuOnly();
             Cursor.lockState = live ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !live;
             PhaseChanged?.Invoke(phase);
@@ -115,6 +133,8 @@ namespace SonKandil.Journey
 
         private void Remember(Vector3 position, float yaw)
         {
+            _fallsHere = 0;
+            satchel.SetMercy(0f);
             _memory = new Memory
             {
                 Position = position,
@@ -139,6 +159,13 @@ namespace SonKandil.Journey
             if (!e.IsMilestone || e == _memory?.Fight) return;
             if (_landing != null) StopCoroutine(_landing);
             _landing = StartCoroutine(RememberOnLanding(e));
+        }
+
+        // A key is the end of a stretch of road: nobody should walk it twice.
+        private void OnTaken(Pickup item)
+        {
+            if (item.Kind is not (PickupKind.SunKey or PickupKind.SkullKey) || Phase != JourneyPhase.Playing) return;
+            Remember(motor.transform.position, motor.transform.eulerAngles.y);
         }
 
         // Someone who leaps into the sinkhole starts the fight in mid-air.
@@ -169,20 +196,39 @@ namespace SonKandil.Journey
             if (_landing != null) { StopCoroutine(_landing); _landing = null; }
             context.ClearFiends();
             foreach (Encounter e in encounters) e.Prepare(_memory.Won.Contains(e));
-            arsenal.Restore(_memory.Arms);
-            satchel.Restore(_memory.Ward, _memory.Relics, _memory.Keys);
+            // Weapons and keys found since then are gone from the ground, so they stay in hand.
+            var arms = _memory.Arms;
+            arms.Item1 = arsenal.WithFound(arms.Item1);
+            arsenal.Restore(arms);
+            satchel.Restore(_memory.Ward, Mathf.Max(_memory.Relics, satchel.Relics), new HashSet<PickupKind>(_memory.Keys.Concat(satchel.Keys)));
             context.PlayerHealth.ResetHealth();
             context.Lamp.SetFlame(100f);
             motor.Warp(_memory.Position);
             look.SetYaw(_memory.Yaw);
             Enter(JourneyPhase.Playing);
+            satchel.SetMercy(Mathf.Min(mercyLimit, ++_fallsHere * mercyPerFall));
             if (_memory.Fight != null) _memory.Fight.Begin();
         }
 
         public void TogglePause()
         {
-            if (Phase is JourneyPhase.Playing or JourneyPhase.Opening) Enter(JourneyPhase.Paused);
+            if (Phase == JourneyPhase.Playing) Enter(JourneyPhase.Paused);
             else if (Phase == JourneyPhase.Paused) Enter(JourneyPhase.Playing);
+        }
+
+        public void Tell(string words) => Told?.Invoke(words);
+
+        // The last blow deserves a long look.
+        private void OnLordFell(LordMind lord) => StartCoroutine(SlowMoment(.22f, 1.8f));
+
+        private IEnumerator SlowMoment(float scale, float seconds)
+        {
+            for (float t = 0f; t < seconds && Phase == JourneyPhase.Playing; t += Time.unscaledDeltaTime)
+            {
+                Time.timeScale = Mathf.Lerp(scale, 1f, Mathf.InverseLerp(seconds * .6f, seconds, t));
+                yield return null;
+            }
+            if (Phase == JourneyPhase.Playing) Time.timeScale = 1f;
         }
 
         // ---- End of chapter ----------------------------------------------------------------------
@@ -196,11 +242,17 @@ namespace SonKandil.Journey
             foreach (SecretPlace s in secrets) if (s.Found) found++;
             Report = new ChapterReport(slain, total, found, secrets.Length, satchel.Relics, _deaths, _seconds);
             JourneyCarryOver.Store(arsenal.Snapshot(), context.PlayerHealth.Current, satchel.Ward, satchel.Relics);
+            if (HasNext) JourneyCarryOver.Write(nextScene); else JourneyCarryOver.Forget();
             Enter(JourneyPhase.Finished);
         }
 
         public void Continue()
         {
+            if (!HasNext && Phase == JourneyPhase.Finished && !string.IsNullOrEmpty(closing))
+            {
+                Enter(JourneyPhase.Epilogue);
+                return;
+            }
             Time.timeScale = 1f;
             if (HasNext && Application.CanStreamedLevelBeLoaded(nextScene)) SceneManager.LoadScene(nextScene);
             else LeaveToMenu();

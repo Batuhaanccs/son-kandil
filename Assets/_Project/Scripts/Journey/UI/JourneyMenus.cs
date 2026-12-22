@@ -9,9 +9,12 @@ namespace SonKandil.Journey
     public sealed class JourneyMenus : MonoBehaviour
     {
         [SerializeField] private JourneyDirector director;
-        [SerializeField] private CanvasGroup hud, card, pausePage, deathPage, reportPage, curtain;
-        [SerializeField] private TMP_Text cardNumeral, cardTitle, cardEpigraph, reportTitle, reportText, continueLabel;
-        [SerializeField] private Button resume, leave, rise, leaveAfterDeath, next;
+        [SerializeField] private CanvasGroup hud, card, pausePage, deathPage, reportPage, epiloguePage, curtain;
+        [SerializeField] private TMP_Text cardNumeral, cardTitle, cardEpigraph, reportTitle, reportText, continueLabel, epilogueText;
+        [SerializeField] private RawImage cardPainting, epiloguePainting;
+        [Tooltip("How far the paintings drift closer while they are shown.")]
+        [SerializeField, Range(0, .3f)] private float drift = .08f;
+        [SerializeField] private Button resume, leave, rise, leaveAfterDeath, next, end;
 
         private void OnEnable()
         {
@@ -21,6 +24,7 @@ namespace SonKandil.Journey
             rise.onClick.AddListener(director.Rise);
             leaveAfterDeath.onClick.AddListener(director.LeaveToMenu);
             next.onClick.AddListener(director.Continue);
+            end.onClick.AddListener(director.LeaveToMenu);
         }
 
         private void OnDisable()
@@ -31,11 +35,12 @@ namespace SonKandil.Journey
             rise.onClick.RemoveListener(director.Rise);
             leaveAfterDeath.onClick.RemoveListener(director.LeaveToMenu);
             next.onClick.RemoveListener(director.Continue);
+            end.onClick.RemoveListener(director.LeaveToMenu);
         }
 
         private void Awake()
         {
-            foreach (CanvasGroup g in new[] { card, pausePage, deathPage, reportPage }) Show(g, false);
+            foreach (CanvasGroup g in new[] { card, pausePage, deathPage, reportPage, epiloguePage }) Show(g, false);
             curtain.alpha = 1f;
         }
 
@@ -44,10 +49,11 @@ namespace SonKandil.Journey
             Show(pausePage, phase == JourneyPhase.Paused);
             Show(deathPage, phase == JourneyPhase.Fallen);
             Show(reportPage, phase == JourneyPhase.Finished);
-            hud.alpha = phase is JourneyPhase.Playing or JourneyPhase.Opening ? 1f : .25f;
+            hud.alpha = phase is JourneyPhase.Playing ? 1f : phase is JourneyPhase.Opening or JourneyPhase.Epilogue ? 0f : .25f;
             if (phase == JourneyPhase.Opening) StartCoroutine(Opening());
             if (phase == JourneyPhase.Finished) FillReport();
             if (phase == JourneyPhase.Playing) curtain.alpha = 0f;
+            if (phase == JourneyPhase.Epilogue) StartCoroutine(Epilogue());
         }
 
         private static void Show(CanvasGroup g, bool on)
@@ -62,20 +68,36 @@ namespace SonKandil.Journey
             cardTitle.text = director.Title;
             cardEpigraph.text = director.Epigraph;
             card.alpha = 1f;
-            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 1.6f)
+            cardPainting.texture = director.Painting;
+            cardPainting.enabled = director.Painting != null;
+            const float reveal = 1.4f, leave = .9f;
+            float total = director.OpeningSeconds;
+            for (float t = 0f; t < total; t += Time.unscaledDeltaTime)
             {
-                curtain.alpha = 1f - t * t;
+                curtain.alpha = 1f - Mathf.Clamp01(t / reveal);
+                card.alpha = Mathf.Clamp01((total - t) / leave);
+                Drift(cardPainting, t / total);
                 yield return null;
             }
-            curtain.alpha = 0f;
-            yield return new WaitForSecondsRealtime(2.6f);
-            for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime / .8f)
-            {
-                card.alpha = t;
-                yield return null;
-            }
-            card.alpha = 0f;
+            curtain.alpha = card.alpha = 0f;
         }
+
+        private IEnumerator Epilogue()
+        {
+            epilogueText.text = director.Closing;
+            epiloguePainting.texture = director.ClosingPainting;
+            epiloguePainting.enabled = director.ClosingPainting != null;
+            Show(epiloguePage, true);
+            for (float t = 0f; ; t += Time.unscaledDeltaTime)
+            {
+                curtain.alpha = 1f - Mathf.Clamp01(t / 2.5f);
+                epilogueText.alpha = Mathf.Clamp01((t - 1.5f) / 2f);
+                Drift(epiloguePainting, Mathf.Min(1f, t / 24f));
+                yield return null;
+            }
+        }
+
+        private void Drift(RawImage picture, float k) => picture.rectTransform.localScale = Vector3.one * (1f + drift * Mathf.Clamp01(k));
 
         private void FillReport()
         {
@@ -86,7 +108,7 @@ namespace SonKandil.Journey
                               $"Gizli yer   <color=#FFC46B>{r.Secrets} / {r.TotalSecrets}</color>\n" +
                               $"Sönen can   <color=#FFC46B>{r.Deaths}</color>\n" +
                               $"Süre   <color=#FFC46B>{m}:{s:00}</color>";
-            continueLabel.text = director.HasNext ? "Yola devam" : "Kervansaraya dön";
+            continueLabel.text = director.HasNext || !string.IsNullOrEmpty(director.Closing) ? "Yola devam" : "Kervansaraya dön";
         }
     }
 }

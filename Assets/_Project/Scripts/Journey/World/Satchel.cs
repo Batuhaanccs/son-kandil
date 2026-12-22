@@ -21,6 +21,7 @@ namespace SonKandil.Journey
         public int Ward { get; private set; }
         public int Relics { get; private set; }
         public IReadOnlyCollection<PickupKind> Keys => _keys;
+        private float _mercy;
         public event Action<Pickup> Taken;
         public event Action Changed;
 
@@ -70,8 +71,15 @@ namespace SonKandil.Journey
         public void SetWard(int value)
         {
             Ward = Mathf.Clamp(value, 0, maxWard);
-            health.DamageTakenMultiplier = Ward > 0 ? 1f - wardAbsorption : 1f;
+            health.DamageTakenMultiplier = (Ward > 0 ? 1f - wardAbsorption : 1f) * (1f - _mercy);
             Changed?.Invoke();
+        }
+
+        /// <summary>Share of every blow Umay Ana takes on herself for someone who keeps falling at the same place.</summary>
+        public void SetMercy(float share)
+        {
+            _mercy = Mathf.Clamp01(share);
+            SetWard(Ward);
         }
 
         public void Restore(int ward, int relics, IEnumerable<PickupKind> keys)

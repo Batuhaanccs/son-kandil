@@ -9,7 +9,7 @@ namespace SonKandil.Journey
     {
         [SerializeField, Min(0)] private float damage = 12f;
         [SerializeField, Min(.1f)] private float interval = .5f;
-        [Tooltip("If set, the player is put back here (falls into the abyss).")]
+        [Tooltip("If set, whoever falls in is taken out again: the player to the last firm ground, others to this point.")]
         [SerializeField] private Transform returnPoint;
         private float _next;
 
@@ -18,7 +18,9 @@ namespace SonKandil.Journey
             if (Time.time < _next || !other.TryGetComponent(out Health health)) return;
             _next = Time.time + interval;
             health.TakeDamage(new DamageInfo(damage, DamageType.Fire, other.transform.position, Vector3.up, gameObject));
-            if (returnPoint != null && health.IsAlive && other.TryGetComponent(out SonKandil.Player.PlayerMotor motor)) motor.Warp(returnPoint.position);
+            if (returnPoint == null || !health.IsAlive) return;
+            if (other.TryGetComponent(out FallGuard guard)) guard.Return();
+            else if (other.TryGetComponent(out SonKandil.Player.PlayerMotor motor)) motor.Warp(returnPoint.position);
         }
     }
 }
