@@ -457,7 +457,7 @@ namespace SonKandil.Journey.EditorTools
             quad.transform.SetParent(parent, false);
             quad.transform.SetPositionAndRotation(at, turn);
             quad.transform.localScale = new Vector3(i.w, i.h, 1f);
-            quad.GetComponent<MeshRenderer>().sharedMaterial = F.Mat("Mural_" + i.kind, "Universal Render Pipeline/Simple Lit", m =>
+            quad.GetComponent<MeshRenderer>().sharedMaterial = F.Mat("Mural_" + i.kind + (i.s < .5f ? "_Dim" : ""), "Universal Render Pipeline/Simple Lit", m =>
             {
                 var picture = F.Load<Texture2D>(F.Art + i.kind + ".png");
                 m.SetTexture("_BaseMap", picture);

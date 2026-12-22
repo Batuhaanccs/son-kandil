@@ -44,7 +44,7 @@ Material:
     - _AOPower: 1
     - _Ambient: 0
     - _Broad: 1
-    - _EmberThreshold: 0.13
+    - _EmberThreshold: 0.7
     m_Colors:
     - _EmberColor: {r: 2.6, g: 0.55, b: 0.07, a: 1}
     - _Scale: {r: 5, g: 4, b: 3.2, a: 3}
