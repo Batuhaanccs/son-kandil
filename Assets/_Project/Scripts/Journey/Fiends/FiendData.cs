@@ -90,6 +90,8 @@ namespace SonKandil.Journey
         public int windupFrame = 4, strikeFrame = 5, hurtFrame = 6, deadFrame = 7;
         [Min(.1f)] public float framesPerMetre = 1.4f;
         [Min(.5f)] public float corpseSeconds = 6f;
+        [Tooltip("A blow this large, as a share of its health, tears it apart. 0 = it always falls whole.")]
+        [Range(0, 2)] public float tearAt = .55f;
 
         [Header("Voice")]
         public SoundCue alertCue, attackCue, hurtCue, deathCue;

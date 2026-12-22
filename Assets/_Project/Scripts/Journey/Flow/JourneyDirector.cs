@@ -240,7 +240,8 @@ namespace SonKandil.Journey
             int slain = 0;
             foreach (Encounter e in encounters) { total += e.CreatureCount; slain += e.Slain; }
             foreach (SecretPlace s in secrets) if (s.Found) found++;
-            Report = new ChapterReport(slain, total, found, secrets.Length, satchel.Relics, _deaths, _seconds);
+            Report = new ChapterReport(slain, total, found, secrets.Length, satchel.Relics, _deaths, _seconds,
+                JourneyRecords.Offer(numeral, _seconds), context.Hardship.Current.title);
             JourneyCarryOver.Store(arsenal.Snapshot(), context.PlayerHealth.Current, satchel.Ward, satchel.Relics);
             if (!HasNext) JourneyCarryOver.Forget();
             else if (Application.CanStreamedLevelBeLoaded(nextScene)) JourneyCarryOver.Write(nextScene);

@@ -219,3 +219,4 @@ These clips were trimmed, filtered, pitch-adjusted and layered for the hand acti
 - qubodup — [Zippo click](https://opengameart.org/content/zippo-click-sound)
 - Wolfgang_ — [Crickets Ambient Noise](https://opengameart.org/content/crickets-ambient-noise-loopable)
 - SketchMan3 — [wind whoosh loop](https://opengameart.org/content/wind-whoosh-loop)
+- Eldritch Grim — [Ripping Into Meat](https://opengameart.org/content/ripping-into-meat)

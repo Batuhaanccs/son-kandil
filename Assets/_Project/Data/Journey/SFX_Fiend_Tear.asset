@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dd393dd752a3634c9c8048971c34cc9, type: 3}
+  m_Name: SFX_Fiend_Tear
+  m_EditorClassIdentifier: SonKandil.Core::SonKandil.Core.Audio.SoundCue
+  clips:
+  - {fileID: 8300000, guid: 691a59d568d94ca4c8cc852da17e4a99, type: 3}
+  - {fileID: 8300000, guid: e098399d87bd49f40bf8e911b80731e9, type: 3}
+  - {fileID: 8300000, guid: 2e59a874d8efb7147872bb1a67d862aa, type: 3}
+  output: {fileID: 2007192816325235415, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  volume: {x: 1, y: 1}
+  pitch: {x: 0.96, y: 1.03}
+  spatialBlend: 0.8
+  minDistance: 4
+  maxDistance: 50
+  minInterval: 0
+  priority: 10
+  ignorePause: 0
