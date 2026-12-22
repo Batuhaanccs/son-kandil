@@ -24,8 +24,9 @@ namespace SonKandil.Journey.EditorTools
         [Serializable] public class Meta
         {
             public string name, numeral, title, epigraph, next, mesh, music, calm, fight, bed; public float calmVolume, fightVolume, bedVolume;
-            public RockPlan rock; public SkyPlan sky; public SunPlan sun; public FogPlan fog; public AmbientPlan ambient; public float killY; public int arms; public string painting, closing, closingPainting; public MoodPlan[] moods;
+            public RockPlan rock; public SkyPlan sky; public SunPlan sun; public FogPlan fog; public AmbientPlan ambient; public float killY; public int arms; public string painting, closing, closingPainting; public MoodPlan[] moods; public TalePlan[] prologue, ending;
         }
+        [Serializable] public class TalePlan { public string art, words; }
         [Serializable] public class RockPlan { public string name, wall, floor, masonry, masonryFloor; public float[] scale, tint; }
         [Serializable] public class SkyPlan { public string name, painting; public float[] zenith, ground; }
         [Serializable] public class SunPlan { public float yaw, pitch, intensity; public float[] color; }
@@ -296,6 +297,8 @@ namespace SonKandil.Journey.EditorTools
                 "painting", Picture(m.painting), "closing", m.closing ?? "", "closingPainting", Picture(m.closingPainting),
                 "encounters", encounters.ToArray(), "hearths", hearths.ToArray(), "secrets", secrets.ToArray());
             F.Set(music, "encounters", encounters.ToArray());
+            Tale(director, "prologue", m.prologue);
+            Tale(director, "ending", m.ending);
             foreach (Component c in new Component[] { director, music }) PrefabUtility.RecordPrefabInstancePropertyModifications(c);
 
             // A throne hall that changes with its lord: every light of the hall listens.
@@ -418,6 +421,19 @@ namespace SonKandil.Journey.EditorTools
         }
 
         private static Texture2D Picture(string name) => string.IsNullOrEmpty(name) ? null : F.Load<Texture2D>(F.Art + name + ".png");
+
+        private static void Tale(JourneyDirector director, string field, TalePlan[] plan)
+        {
+            var o = new SerializedObject(director);
+            SerializedProperty pages = o.FindProperty(field);
+            pages.arraySize = plan?.Length ?? 0;
+            for (int i = 0; i < pages.arraySize; i++)
+            {
+                pages.GetArrayElementAtIndex(i).FindPropertyRelative("picture").objectReferenceValue = Picture(plan[i].art);
+                pages.GetArrayElementAtIndex(i).FindPropertyRelative("words").stringValue = plan[i].words;
+            }
+            o.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         private static void Moods(HallMood target, HallMood.Mood[] moods)
         {
