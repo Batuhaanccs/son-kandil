@@ -169,12 +169,14 @@ All three fonts use the [SIL Open Font License 1.1](https://openfontlicense.org/
 | [Pirate Pack Vol 1](https://opengameart.org/content/jc-sounds-pirate-pack-vol-1) | JC Sounds | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Gunshots layered for three weapons, sword reversed and sped up for the ramrod, rope pulls filtered and layered. |
 | [Real Foley SFX](https://opengameart.org/content/real-foley-sfx-20-recorded-sounds) | Sound effects by DailySounds (dailysounds.org) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Cocking sound shortened and mixed into reloads. |
 | [2 High Quality Explosions](https://opengameart.org/content/2-high-quality-explosions) | Sounds (c) by Michel Baradari apollo-music.de · qubodup | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Explosion trimmed and levelled for powder barrels. |
-| [Horror Sound Effects Library](https://opengameart.org/content/horror-sound-effects-library) | Little Robot Sound Factory (www.littlerobotsoundfactory.com) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Seven monster clips trimmed and faded for Gulyabani. |
+| [Horror Sound Effects Library](https://opengameart.org/content/horror-sound-effects-library) | Little Robot Sound Factory (www.littlerobotsoundfactory.com) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Seven monster clips trimmed and faded for Gulyabani. A laugh lowered and echoed for Erlik Han, a dark drone and water drips layered into the ambience of the last two chapters. |
 | [Phantom Scream](https://opengameart.org/content/phantom-scream) | VishwaJai | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | First 3.2 seconds faded out for Al Karısı. |
 | [Heated Lands](https://opengameart.org/content/heated-lands-rpg-orchestral-essentials-dungeon-music) | "Heated Lands" Composed by Jonathan Shaw (www.jshaw.co.uk) · InspectorJ | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Night music, file renamed. |
 | [Thunder, Very Close, Rain, 01](https://opengameart.org/content/thunder-very-close-rain-01) | "Thunder, Very Close, Rain, 01.wav" by InspectorJ (www.jshaw.co.uk) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Trimmed, filtered and layered into a close thunder clap. |
 | [Thunder / Lightning Ambience](https://opengameart.org/content/thunder-lightning-ambience-field-recording) | Gregor Quendel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Trimmed, filtered and layered into near and far thunder. |
-| [Colossal Boss Battle Theme](https://opengameart.org/content/colossal-boss-battle-theme) | Music by Matthew Pablo · [www.matthewpablo.com](https://www.matthewpablo.com/) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Tepegöz theme, file renamed. |
+| [Colossal Boss Battle Theme](https://opengameart.org/content/colossal-boss-battle-theme) | Music by Matthew Pablo · [www.matthewpablo.com](https://www.matthewpablo.com/) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Tepegöz and Erlik Han theme, file renamed. |
+| [Shifting Sands of Ma-Kali](https://opengameart.org/content/shifting-sands-of-ma-kali) | Hitctrl | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Fight music of the deep city, file renamed. |
+| [Perpetual Tension](https://opengameart.org/content/perpetual-tension) | Zander Noriega | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Fight music of the iron palace, file renamed. |
 
 > Rope sounds (Rope_Pull_01, Rope_Pull_02, Rope_Slide) contain material from "JC Sounds Pirate Pack Vol 1" by JC Sounds (https://opengameart.org/content/jc-sounds-pirate-pack-vol-1), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified: trimmed, filtered and layered.
 
@@ -192,6 +194,9 @@ These clips were trimmed, filtered, pitch-adjusted and layered for the hand acti
 - Tozan — [Shalibah](https://opengameart.org/content/shalibah)
 - yd — [Desert theme](https://opengameart.org/content/desert-theme)
 - antonioraymond71 — [Rise of the Early Dawn](https://opengameart.org/content/rise-of-the-early-dawn)
+- RandomMind — [Lament for a Warrior's Soul](https://opengameart.org/content/fantasy-lament-for-a-warriors-soul)
+- qubodup and yd — [Dark Shrine Loop](https://opengameart.org/content/dark-shrine-loop)
+- Darsycho — [Big scary troll sounds](https://opengameart.org/content/big-scary-troll-sounds)
 - HaelDB — [Evil temple ambiance loop](https://opengameart.org/content/evil-temple-ambiance-loop)
 - kurt — [Gunshots](https://opengameart.org/content/gunshots)
 - bart — [Steam release sounds](https://opengameart.org/content/steam-release-sounds)
