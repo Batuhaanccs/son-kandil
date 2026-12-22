@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 
 namespace SonKandil.Journey
 {
-    public enum JourneyPhase { Opening, Playing, Paused, Fallen, Finished, Epilogue, Gift }
+    public enum JourneyPhase { Opening, Playing, Paused, Fallen, Finished, Epilogue, Gift, Tale }
 
     /// <summary>Runs a chapter: opening card, checkpoints, death and return, pause, and the way to the next chapter.</summary>
     [DefaultExecutionOrder(20)]
@@ -46,6 +46,8 @@ namespace SonKandil.Journey
         [SerializeField] private Texture painting;
         [Header("Last page (only the final chapter)")]
         [SerializeField] private Texture closingPainting;
+        [Tooltip("Painted pages told before the chapter, and after the last fight of the journey.")]
+        [SerializeField] private TalePanel[] prologue = Array.Empty<TalePanel>(), ending = Array.Empty<TalePanel>();
         [SerializeField, TextArea] private string closing;
         [Tooltip("Scene to load after the report. Empty = the journey ends here.")]
         [SerializeField] private string nextScene;
@@ -66,6 +68,8 @@ namespace SonKandil.Journey
         public JourneyPhase Phase { get; private set; }
         public ChapterReport Report { get; private set; }
         public event Action<JourneyPhase> PhaseChanged;
+        /// <summary>The pages being told while the phase is <see cref="JourneyPhase.Tale"/>.</summary>
+        public TalePanel[] Telling { get; private set; } = Array.Empty<TalePanel>();
         public event Action<string> Told;
         /// <summary>Boons laid out, and how many may still be taken.</summary>
         public event Action<Boon[], int> GiftsOffered;
@@ -110,6 +114,11 @@ namespace SonKandil.Journey
             }
             foreach (Encounter e in encounters) e.Prepare(false);
             Remember(motor.transform.position, motor.transform.eulerAngles.y);
+            if (prologue.Length > 0)
+            {
+                Tell(prologue);
+                while (Phase == JourneyPhase.Tale && Telling.Length > 0) yield return null;
+            }
             Enter(JourneyPhase.Opening);
             context.Lamp.Sheltered = true;
             yield return new WaitForSeconds(openingSeconds);
@@ -126,7 +135,7 @@ namespace SonKandil.Journey
         {
             Phase = phase;
             bool live = phase is JourneyPhase.Playing or JourneyPhase.Opening;
-            Time.timeScale = phase is JourneyPhase.Paused or JourneyPhase.Finished or JourneyPhase.Epilogue or JourneyPhase.Gift ? 0f : 1f;
+            Time.timeScale = phase is JourneyPhase.Paused or JourneyPhase.Finished or JourneyPhase.Epilogue or JourneyPhase.Gift or JourneyPhase.Tale ? 0f : 1f;
             if (phase == JourneyPhase.Playing) input.EnableGameplay(); else input.EnableMenuOnly();
             Cursor.lockState = live ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !live;
@@ -272,7 +281,7 @@ namespace SonKandil.Journey
         {
             if (!HasNext && Phase == JourneyPhase.Finished && !string.IsNullOrEmpty(closing))
             {
-                Enter(JourneyPhase.Epilogue);
+                if (ending.Length > 0) Tell(ending); else Enter(JourneyPhase.Epilogue);
                 return;
             }
             if (HasNext && Phase == JourneyPhase.Finished && context.Boons.AnyLeft)
@@ -282,6 +291,21 @@ namespace SonKandil.Journey
                 return;
             }
             GoOn();
+        }
+
+        private void Tell(TalePanel[] pages)
+        {
+            Telling = pages;
+            Enter(JourneyPhase.Tale);
+        }
+
+        /// <summary>The last page has burnt away (or the reader skipped it).</summary>
+        public void TaleTold()
+        {
+            if (Phase != JourneyPhase.Tale) return;
+            bool wasEnding = ReferenceEquals(Telling, ending);
+            Telling = Array.Empty<TalePanel>();   // the opening waits for this
+            if (wasEnding) Enter(JourneyPhase.Epilogue);
         }
 
         private void GoOn()

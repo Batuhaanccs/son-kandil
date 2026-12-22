@@ -179,6 +179,25 @@ namespace SonKandil.Journey.EditorTools
             F.Set(page.gameObject.AddComponent<GiftPage>(), "director", director, "page", page, "cards", cards, "line", line, "dealSound", deal, "takeSound", take);
         }
 
+        /// <summary>Painted pages with the words of the tale under them; lies above everything else.</summary>
+        private static void Tale(Transform top, JourneyDirector director, SonKandil.Input.InputReader input, AudioSource burn)
+        {
+            var low = new Vector2(.5f, 0f);
+            CanvasGroup page = Page("Tale", top, Color.black);
+            Material paper = F.Mat("TalePicture", "SonKandil/TalePicture", _ => { });
+            RawImage back = Painting("Next", page.transform), front = Painting("Picture", page.transform);
+            back.material = front.material = paper;
+            TMP_Text words = Text(Rect("Words", page.transform, low, new Vector2(.5f, .5f), new Vector2(0f, 142f), new Vector2(1560f, 170f)), "", 46f, Cream, TextAlignmentOptions.Center, true);
+            TMP_Text hint = Text(Rect("Hint", page.transform, low, low, new Vector2(0f, 14f), new Vector2(900f, 34f)), "Tıkla: ilerle      Esc: geç", 22f, Cream * .7f, TextAlignmentOptions.Center, true);
+            var whole = Fill("Turn", page.transform);
+            Image catcher = Box(whole, Color.clear, true);
+            var turn = whole.gameObject.AddComponent<Button>();
+            turn.targetGraphic = catcher;
+            turn.transition = Selectable.Transition.None;
+            F.Set(page.gameObject.AddComponent<TalePage>(), "director", director, "input", input, "page", page, "front", front, "back", back,
+                "words", words, "hint", hint.gameObject.AddComponent<CanvasGroup>(), "turn", turn, "burnSound", burn);
+        }
+
         /// <summary>The boons carried, small, in the upper left corner.</summary>
         private static void Carried(Transform hud, Boons boons)
         {
@@ -414,6 +433,7 @@ namespace SonKandil.Journey.EditorTools
             Gifts(top, director, Voice("GiftDeal", "Ritual/Wick_Catch.wav", .7f, 1f), Voice("GiftTake", "Kandil/SFX_Kandil_Ignite.wav", 1f, 1.1f));
             Carried(hudRoot, context.Boons);
             curtain.transform.SetAsLastSibling();
+            Tale(top, director, input, Voice("PageBurn", "Kandil/SFX_Kandil_Ignite.wav", .55f, .62f));
 
             F.Set(canvasGo.AddComponent<JourneyMenus>(), "epiloguePage", epilogue, "epilogueText", epilogueText, "cardPainting", cardPainting, "epiloguePainting", closing, "end", end, "director", director, "hud", hudGroup, "card", card, "pausePage", pause, "deathPage", death, "reportPage", report, "curtain", curtain,
                 "cardNumeral", numeral, "cardTitle", title, "cardEpigraph", epigraph, "reportTitle", reportTitle, "reportText", reportText, "reportRank", rank, "rowSound", rowSound, "rankSound", rankSound, "continueLabel", nextLabel,
