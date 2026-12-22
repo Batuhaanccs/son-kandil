@@ -114,7 +114,7 @@ namespace SonKandil.Journey
 
         private void OnFlame(float k)
         {
-            flameFill.fillAmount = k;
+            flameFill.rectTransform.anchorMax = new Vector2(k, 1f);
             bool ready = context.Lamp.Flame >= context.Lamp.BurstCost;
             flameFill.color = ready ? flameColor : flameLow;
             flameBurstMark.enabled = ready;

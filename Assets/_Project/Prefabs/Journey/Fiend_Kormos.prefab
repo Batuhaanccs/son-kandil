@@ -5116,6 +5116,7 @@ MonoBehaviour:
   sprite: {fileID: 3037607177726615512}
   flames: {fileID: 4946078378745822748}
   breath: {fileID: 0}
+  flashStrength: 0.6
 --- !u!1 &7750822003175598533
 GameObject:
   m_ObjectHideFlags: 0

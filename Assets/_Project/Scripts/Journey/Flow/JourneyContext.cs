@@ -48,10 +48,24 @@ namespace SonKandil.Journey
 
         public event Action<Fiend> FiendDied;
         public event Action<Fiend> FiendSpawned;
+        public event Action<LordMind> LordRose, LordFell;
+        public event Action<LordMind, int> LordTurned;
+
+        public void AnnounceLord(LordMind lord) => LordRose?.Invoke(lord);
+        public void AnnounceTurn(LordMind lord, int phase) => LordTurned?.Invoke(lord, phase);
+        public void AnnounceFall(LordMind lord) => LordFell?.Invoke(lord);
 
         private readonly List<Fiend> _alive = new();
         private readonly HashSet<Fiend> _meleeHolders = new(), _rangedHolders = new();
+        [Tooltip("Creatures this near a fallen lord fall with him.")]
+        [SerializeField, Min(0)] private float hallReach = 70f;
+        public float HallReach => hallReach;
+
         private Vector3 _lastPlayer;
+        private readonly List<Pickup> _spoils = new();
+
+        /// <summary>Goes up whenever the player wakes at a checkpoint; fire launched before that is void.</summary>
+        public int Attempt { get; private set; }
 
         private void OnEnable() => _lastPlayer = player.position;
 
@@ -92,6 +106,9 @@ namespace SonKandil.Journey
         /// <summary>Removes every creature without a death (checkpoint reload).</summary>
         public void ClearFiends()
         {
+            Attempt++;
+            foreach (Pickup p in _spoils) if (p != null) Destroy(p.gameObject);
+            _spoils.Clear();
             foreach (Fiend f in _alive) if (f != null) Destroy(f.gameObject);
             _alive.Clear();
             _meleeHolders.Clear();
@@ -129,13 +146,17 @@ namespace SonKandil.Journey
             return UnityEngine.Random.value < needDropChance && arsenal.TryGetNeed(out kind);
         }
 
-        public void DropItem(PickupKind kind, Vector3 from)
+        public void DropAmmo(Vector3 from) => DropItem(arsenal.AnyAmmo(), from, true);
+
+        /// <param name="spoils">Shed during a fight that may start over: taken back when it does.</param>
+        public void DropItem(PickupKind kind, Vector3 from, bool spoils = false)
         {
             foreach (Pickup p in dropPrefabs)
             {
                 if (p.Kind != kind) continue;
                 Pickup item = Instantiate(p, from, Quaternion.identity, transform);
                 item.Toss();
+                if (spoils) _spoils.Add(item);
                 return;
             }
         }

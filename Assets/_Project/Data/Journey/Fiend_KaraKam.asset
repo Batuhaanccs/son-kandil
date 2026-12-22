@@ -20,6 +20,7 @@ MonoBehaviour:
   reelAt: 0.25
   reelSeconds: 2.4
   frontArmor: 0
+  armorAllAround: 0
   sightRange: 34
   sightAngle: 130
   hearing: 1
@@ -44,6 +45,13 @@ MonoBehaviour:
   boltSpread: 14
   boltSpeed: 16
   lead: 0.6
+  volleys: 1
+  volleySweep: 0
+  ring: {fileID: 0}
+  ringSpeed: 12
+  mark: {fileID: 0}
+  markDelay: 1
+  markScatter: 6
   summon: {fileID: 11400000, guid: 233b8989cc3848944b4b4b0ba099300c, type: 2}
   summonCount: 3
   summonLimit: 14

@@ -1,6 +1,7 @@
 using SonKandil.Combat;
 using SonKandil.Player;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace SonKandil.Journey
 {
@@ -18,6 +19,8 @@ namespace SonKandil.Journey
         [SerializeField, Min(.1f)] private float graceSeconds = .35f;
         [SerializeField, Min(1)] private float probeDepth = 120f;
         [SerializeField, Min(0)] private float toll = 10f;
+        [Tooltip("Only ground this far from an edge is remembered.")]
+        [SerializeField, Min(0)] private float edgeMargin = .6f;
 
         // The two latest footholds: the newest one may already be the crack the player slipped through.
         private Vector3 _older, _newer;
@@ -34,7 +37,7 @@ namespace SonKandil.Journey
                 _lost = 0f;
                 if (!motor.IsGrounded || Time.time < _next) return;
                 _next = Time.time + rememberEvery;
-                if ((at - _newer).sqrMagnitude < 4f) return;
+                if ((at - _newer).sqrMagnitude < 4f || !IsFirm(at)) return;
                 _older = _newer;
                 _newer = at;
                 return;
@@ -46,5 +49,12 @@ namespace SonKandil.Journey
             motor.Warp(_older + Vector3.up * .1f);
             if (health.IsAlive && health.Current > toll) health.TakeDamage(new DamageInfo(toll, DamageType.Bullet, at, Vector3.up, gameObject));
         }
+
+        private bool IsFirm(Vector3 at) =>
+            NavMesh.SamplePosition(at, out NavMeshHit foot, .7f, NavMesh.AllAreas) &&
+            (!NavMesh.FindClosestEdge(foot.position, out NavMeshHit edge, NavMesh.AllAreas) || edge.distance >= edgeMargin);
+
+        /// <summary>Puts the player back on the last firm ground, after a fall into water, fire or the dark.</summary>
+        public void Return() => motor.Warp(_newer + Vector3.up * .1f);
     }
 }

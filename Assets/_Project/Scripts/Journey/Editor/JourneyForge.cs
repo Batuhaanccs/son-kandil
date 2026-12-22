@@ -193,6 +193,7 @@ namespace SonKandil.Journey.EditorTools
             m.SetFloat("_RimStrength", .5f);
             m.SetColor("_RimColor", new Color(1f, .72f, .5f));
             m.SetColor("_FlashColor", new Color(2.2f, 1.35f, .7f));
+            m.SetFloat("_FlashKeep", .85f);
         }
 
         private static Material Sprite(string name, string sheet, Vector2 frames, Color glow, float minLight = .32f) =>
@@ -260,12 +261,83 @@ namespace SonKandil.Journey.EditorTools
                 Set(fiend, "view", view, "vision", vision, "hearing", hearing,
                     "bodies", new Collider[] { capsule, sphere }, "muzzle", muzzle.transform,
                     "slamEffect", Fx("FX_GateHit"), "deathEffect", Fx("FX_ImpactIchor"));
+                if (_brain != null)
+                {
+                    Set(root.AddComponent<LordMind>(), "data", _brain);
+                    Set(view, "flashStrength", .16f);
+                }
                 Save(root, "Fiend_" + name);
             }
             data.prefab = Load<GameObject>(path).GetComponent<Fiend>();
             EditorUtility.SetDirty(data);
             return data;
         }
+
+        // ---- The lord of the underworld ----------------------------------------------------------
+
+        private static T Floor<T>(string name, PooledObject burst, string cue) where T : Component
+        {
+            string path = Prefabs + name + ".prefab";
+            if (Missing(path))
+            {
+                Material sigil = Mat("GroundSigil", "SonKandil/Ground Sigil", _ => { });
+                var root = new GameObject(name) { layer = Projectile };
+                root.AddComponent<PooledObject>();
+                GameObject quad = Quad(root, "Drawing", sigil, new Vector3(0f, .1f, 0f), Vector2.one, Projectile);
+                quad.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                var part = root.AddComponent<T>();
+                Set(part, "drawing", quad.GetComponent<MeshRenderer>());
+                if (burst != null) Set(part, "burst", burst, "burstCue", Cue(cue));
+                Save(root, name);
+            }
+            return Load<GameObject>(path).GetComponent<T>();
+        }
+
+        private static void Lord(FiendData imp, Color fire)
+        {
+            EnemyBolt skull = Bolt("Skull", new Color(1f, .3f, .12f), 1f, .34f, "SFX_Rock_Throw", "SFX_Omen_TorchSnuff", .3f);
+            ShockRing ring = Floor<ShockRing>("ShockRing", null, null);
+            FireMark mark = Floor<FireMark>("FireMark", Fx("FX_GateHit"), "SFX_Keg_Explode");
+            FiendData winged = Load<FiendData>(Data + "Fiend_Kormos.asset"), clawed = Load<FiendData>(Data + "Fiend_DemirTirnak.asset");
+
+            FiendData Move(string name, FiendAttack attack, float near, float far, float windup, float strike, float recover, float cooldown, float damage, int up, int down, Action<FiendData> more = null) =>
+                Asset("Move_" + name, (FiendData d) =>
+                {
+                    d.displayName = name; d.attack = attack; d.minimumRange = near; d.attackRange = far; d.windup = windup; d.strike = strike; d.recover = recover;
+                    d.cooldown = cooldown; d.damage = damage; d.windupFrame = up; d.strikeFrame = down; d.attackCue = Cue("SFX_Omen_WindGust");
+                    more?.Invoke(d);
+                });
+            FiendData slash = Move("Slash", FiendAttack.Claw, 0f, 5.6f, .6f, .3f, .45f, .9f, 20f, 4, 5, d => d.attackCue = Cue("SFX_Dash"));
+            FiendData fan = Move("Fan", FiendAttack.Bolt, 5f, 60f, .75f, .35f, .5f, 1.3f, 11f, 7, 6, d => { d.bolt = skull; d.boltCount = 7; d.boltSpread = 34f; d.boltSpeed = 15f; d.lead = .2f; });
+            FiendData stream = Move("Stream", FiendAttack.Bolt, 6f, 60f, .9f, 1.9f, .6f, 1.5f, 8f, 7, 6, d => { d.bolt = skull; d.boltCount = 1; d.boltSpeed = 21f; d.lead = .55f; d.volleys = 14; d.volleySweep = 2.4f; });
+            FiendData quake = Move("Quake", FiendAttack.Ring, 0f, 26f, .8f, .3f, .6f, 1.4f, 15f, 4, 5, d => { d.ring = ring; d.areaRadius = 30f; d.ringSpeed = 14f; d.attackCue = Cue("SFX_Tepegoz_Roar"); });
+            FiendData leap = Move("Leap", FiendAttack.Leap, 8f, 40f, .7f, .85f, .7f, 1.2f, 22f, 4, 5, d => { d.areaRadius = 5.5f; d.attackCue = Cue("SFX_Tepegoz_Roar"); });
+            FiendData rain = Move("Rain", FiendAttack.Rain, 0f, 60f, 1f, 1.8f, .5f, 1.4f, 16f, 7, 9, d => { d.mark = mark; d.boltCount = 5; d.volleys = 3; d.areaRadius = 2.6f; d.markDelay = 1.05f; d.markScatter = 8f; d.lead = .5f; });
+
+            Asset("Lord_Erlik", (LordData l) =>
+            {
+                l.title = "Erlik Han";
+                l.roarRing = ring;
+                l.phases = new[]
+                {
+                    new LordData.Phase { belowHealth = 1f, moves = new[] { slash, fan, quake }, words = "Demirime mermi işlemez, bekçi. Ateşin varsa göster." },
+                    new LordData.Phase { belowHealth = .66f, moves = new[] { slash, stream, leap, quake }, helper = winged, helperCount = 3, spoils = 5, embers = 12, remedies = 3, words = "Söndürün ışıkları!" },
+                    new LordData.Phase { belowHealth = .33f, moves = new[] { slash, rain, stream, leap, quake }, helper = clawed, helperCount = 4, spoils = 6, embers = 14, remedies = 3, words = "Güneşimi yuttum. Seni de yutarım!" }
+                };
+            });
+            _brain = Load<LordData>(Data + "Lord_Erlik.asset");
+            Creature("Erlik", new Shape(Sprite("Erlik", "erlik", new Vector2(4f, 3f), fire * 3.4f, .55f), 7.6f, 6.2f, 1.5f, 5.9f, .85f, 4f), d =>
+            {
+                d.displayName = "Erlik Han"; d.maxHealth = 5400; d.flinchDamage = 100000; d.chaseSpeed = 5.2f; d.acceleration = 40f; d.damage = 26; d.attack = FiendAttack.Claw; d.attackRange = 5.6f;
+                d.frontArmor = .65f; d.armorAllAround = true; d.sightRange = 90f; d.sightAngle = 360f; d.memorySeconds = 60f; d.reelAt = .05f; d.reelSeconds = 5f;
+                d.framesPerMetre = .55f; d.hurtFrame = 10; d.deadFrame = 11; d.windupFrame = 4; d.strikeFrame = 5; d.corpseSeconds = 9f; d.embers = 24; d.dropChance = 0f; d.voiceVolume = 1f;
+                d.alertCue = Cue("SFX_Tepegoz_Roar"); d.attackCue = Cue("SFX_Dash"); d.hurtCue = Cue("SFX_Tepegoz_Roar"); d.deathCue = Cue("SFX_Tepegoz_Death");
+            });
+            _brain = null;
+        }
+
+        /// <summary>Set while a lord is being made: the creature gets this mind.</summary>
+        private static LordData _brain;
 
         public static ParticleSystem Flames(GameObject parent, Vector3 at, float radius, float height)
         {
@@ -568,6 +640,8 @@ namespace SonKandil.Journey.EditorTools
                 d.attackRange = 26f; d.sightRange = 34f; d.preferredDistance = 15f; d.windup = .9f; d.cooldown = 5f; d.embers = 6;
                 d.alertCue = d.attackCue = Cue("SFX_Night_Call"); d.deathCue = Cue("SFX_Gulyabani_Death"); d.drop = PickupKind.Storm; d.dropChance = .5f;
             });
+
+            Lord(imp, fire);
 
             // Weapons.
             WeaponData kubur = Gun("Kubur", "Kubur", w => { w.damage = 20; w.roundsPerMinute = 330; w.baseSpread = .5f; w.recoil = new Vector2(1f, .4f); });

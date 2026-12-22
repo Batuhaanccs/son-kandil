@@ -27,6 +27,9 @@ namespace SonKandil.Journey
         [SerializeField, Min(0)] private float darkDamagePerSecond = 3f;
         [SerializeField] private Vector2 range = new(9f, 24f);
         [SerializeField] private Vector2 intensity = new(5f, 26f);
+        [Tooltip("Closer to a wall than this the watchman shades the lamp, so stone never turns white.")]
+        [SerializeField, Min(.1f)] private float shadeWithin = 3.2f;
+        [SerializeField, Range(0, 1)] private float shadedShare = .1f;
 
         [Header("Burst")]
         [SerializeField, Min(0)] private float burstCost = 25f;
@@ -41,7 +44,7 @@ namespace SonKandil.Journey
         [SerializeField] private SoundCue burstCue, emptyCue, emberCue;
 
         private static readonly Collider[] Hits = new Collider[96];
-        private float _flame, _ready, _flash, _darkTick;
+        private float _flame, _ready, _flash, _darkTick, _open = 1f;
 
         public event Action<float> FlameChanged;
         public event Action Burst;
@@ -88,8 +91,19 @@ namespace SonKandil.Journey
             float k = Mathf.Sqrt(Normalized);
             float flicker = 1f + (Mathf.PerlinNoise(Time.time * 7f, .3f) - .5f) * Mathf.Lerp(.5f, .14f, k);
             glow.range = Mathf.Lerp(range.x, range.y, k) * (1f + _flash * .6f);
-            glow.intensity = Mathf.Lerp(intensity.x, intensity.y, k) * flicker * (1f + _flash * 4f);
+            _open = Mathf.Lerp(_open, Openness(), 1f - Mathf.Exp(-10f * dt));
+            glow.intensity = Mathf.Lerp(intensity.x, intensity.y, k) * flicker * (1f + _flash * 4f) * _open;
             if (flameVisual != null) flameVisual.localScale = Vector3.one * (Mathf.Lerp(.35f, 1.1f, k) * flicker + _flash);
+        }
+
+        private float Openness()
+        {
+            Vector3 from = owner.transform.position + Vector3.up * 1.5f, ahead = transform.parent.forward, side = transform.parent.right;
+            float near = shadeWithin;
+            for (int i = -1; i <= 1; i++)
+                if (Physics.Raycast(from, ahead + side * (i * .8f), out RaycastHit hit, near, walls, QueryTriggerInteraction.Ignore)) near = hit.distance;
+            float t = Mathf.InverseLerp(.4f, shadeWithin, near);
+            return Mathf.Lerp(shadedShare, 1f, t * t);
         }
 
         private void TryBurst()

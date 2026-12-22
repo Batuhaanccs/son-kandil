@@ -8,11 +8,11 @@ namespace SonKandil.Journey
     /// </summary>
     public sealed class FiendChaseState : FiendState
     {
-        private float _think, _strafe = 1f, _strafeUntil;
+        private float _think, _strafe = 1f, _strafeUntil, _outOfReach;
         private readonly float _flank = Random.Range(-1f, 1f);
         public FiendChaseState(Fiend me) : base(me) { }
         public override string Name => "Kovalama";
-        public override void Enter() => _think = 0f;
+        public override void Enter() { _think = _outOfReach = 0f; Me.ChooseMove(); }
 
         public override void Tick(float dt)
         {
@@ -24,11 +24,19 @@ namespace SonKandil.Journey
             }
 
             float distance = Me.PlayerDistance;
-            if (Me.SeesPlayer && Me.AttackReady && distance <= Data.attackRange && distance >= Data.minimumRange &&
-                Me.Context.TryTakeToken(Me, Data.IsRanged))
+            if (Me.SeesPlayer && Me.AttackReady && distance <= Me.Move.attackRange && distance >= Me.Move.minimumRange &&
+                Me.Context.TryTakeToken(Me, Me.Move.IsRanged))
             {
                 Me.Machine.ChangeState(Me.Attack);
                 return;
+            }
+
+            // A lord does not chase forever with a blow that cannot land.
+            _outOfReach += dt;
+            if (_outOfReach > 2.2f && Me.AttackReady)
+            {
+                _outOfReach = 0f;
+                Me.ChooseMove();
             }
 
             _think -= dt;
@@ -38,13 +46,13 @@ namespace SonKandil.Journey
                 if (Data.preferredDistance > 0f && Me.SeesPlayer) KeepDistance(distance);
                 else CloseIn(distance);
             }
-            if (Me.SeesPlayer && (Data.preferredDistance > 0f || distance < Data.attackRange * 1.4f)) Me.Face(Me.Context.Player.position, 420f);
+            if (Me.SeesPlayer && (Data.preferredDistance > 0f || distance < Me.Move.attackRange * 1.4f)) Me.Face(Me.Context.Player.position, 420f);
         }
 
         private void CloseIn(float distance)
         {
             Vector3 target = Me.SeesPlayer ? Me.Context.Player.position : Me.LastKnown;
-            if (distance < Data.attackRange * .75f && Me.SeesPlayer) { Me.Stop(); return; }
+            if (distance < Me.Move.attackRange * .75f && Me.SeesPlayer) { Me.Stop(); return; }
             // Spread out on approach instead of forming a single file.
             Vector3 side = Vector3.Cross(Vector3.up, (target - Me.transform.position).normalized);
             float bend = Mathf.Clamp((distance - 4f) * .35f, 0f, 4f) * _flank;

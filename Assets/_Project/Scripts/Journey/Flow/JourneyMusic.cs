@@ -3,44 +3,64 @@ using UnityEngine;
 
 namespace SonKandil.Journey
 {
-    /// <summary>Crossfades between the walking theme and the fighting theme as encounters begin and end.</summary>
+    /// <summary>One theme at a time: walking, fighting, the lord's own and the dawn after the last page. Crossfades between them.</summary>
     public sealed class JourneyMusic : MonoBehaviour
     {
         [SerializeField] private Encounter[] encounters = Array.Empty<Encounter>();
         [SerializeField] private JourneyDirector director;
-        [SerializeField] private AudioSource calm, fight;
-        [SerializeField, Range(0, 1)] private float calmVolume = .5f, fightVolume = .62f;
+        [SerializeField] private JourneyContext context;
+        [SerializeField] private AudioSource calm, fight, lord, dawn;
+        [SerializeField, Range(0, 1)] private float calmVolume = .5f, fightVolume = .62f, lordVolume = .7f, dawnVolume = .7f;
         [SerializeField, Min(.1f)] private float fadeSeconds = 2f;
+
+        private AudioSource[] _tracks;
+        private float[] _volumes;
         private int _fights;
+        private LordMind _lord;
+
+        private void Awake()
+        {
+            _tracks = new[] { calm, fight, lord, dawn };
+            _volumes = new[] { calmVolume, fightVolume, lordVolume, dawnVolume };
+            foreach (AudioSource t in _tracks) t.volume = 0f;
+        }
 
         private void OnEnable()
         {
             foreach (Encounter e in encounters) { e.Began += OnBegan; e.Won += OnWon; }
             director.PhaseChanged += OnPhase;
+            context.LordRose += OnLordRose;
+            context.LordFell += OnLordFell;
         }
 
         private void OnDisable()
         {
             foreach (Encounter e in encounters) { e.Began -= OnBegan; e.Won -= OnWon; }
             director.PhaseChanged -= OnPhase;
+            context.LordRose -= OnLordRose;
+            context.LordFell -= OnLordFell;
         }
 
-        private void Start()
-        {
-            calm.volume = fight.volume = 0f;
-            calm.Play();
-        }
-
-        private void OnBegan(Encounter e) { if (_fights++ == 0 && !fight.isPlaying) fight.Play(); }
+        private void OnBegan(Encounter e) => _fights++;
         private void OnWon(Encounter e) => _fights = Mathf.Max(0, _fights - 1);
         private void OnPhase(JourneyPhase phase) { if (phase == JourneyPhase.Fallen) _fights = 0; }
+        private void OnLordRose(LordMind mind) => _lord = mind;
+        private void OnLordFell(LordMind mind) => _lord = null;
+
+        private AudioSource Wanted =>
+            director.Phase == JourneyPhase.Epilogue ? dawn : _lord != null && _lord.Body.IsAlive ? lord : _fights > 0 ? fight : calm;
 
         private void Update()
         {
+            AudioSource wanted = Wanted;
             float step = Time.unscaledDeltaTime / fadeSeconds;
-            calm.volume = Mathf.MoveTowards(calm.volume, _fights > 0 ? 0f : calmVolume, step);
-            fight.volume = Mathf.MoveTowards(fight.volume, _fights > 0 ? fightVolume : 0f, step);
-            if (_fights == 0 && fight.isPlaying && fight.volume <= 0f) fight.Stop();
+            for (int i = 0; i < _tracks.Length; i++)
+            {
+                AudioSource t = _tracks[i];
+                if (t == wanted && !t.isPlaying) t.Play();
+                t.volume = Mathf.MoveTowards(t.volume, t == wanted ? _volumes[i] : 0f, step);
+                if (t != wanted && t != calm && t.isPlaying && t.volume <= 0f) t.Stop();
+            }
         }
     }
 }

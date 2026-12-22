@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Rock_Bolum3
+  m_Shader: {fileID: 4800000, guid: 5bdc4913bd381c645a41c73b392160fe, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _FloorTex:
+        m_Texture: {fileID: 2800000, guid: ecd3015f5f9998b4a8d27aeb6d2da751, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MasonryFloorTex:
+        m_Texture: {fileID: 2800000, guid: b610b5f1b1437ff41a806ae9edb485d6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MasonryTex:
+        m_Texture: {fileID: 2800000, guid: 306d3f383a5d9dc4d948adf714aa8d59, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WallTex:
+        m_Texture: {fileID: 2800000, guid: 792a08a1ddad356479e01eb2c085bb97, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AOPower: 1
+    - _Ambient: 0
+    - _EmberThreshold: 0.13
+    m_Colors:
+    - _EmberColor: {r: 2.6, g: 0.55, b: 0.07, a: 1}
+    - _Scale: {r: 6, g: 4, b: 7, a: 4.6}
+    - _Tint: {r: 1.16, g: 1.08, b: 1.06, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

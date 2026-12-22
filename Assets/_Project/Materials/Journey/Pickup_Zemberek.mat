@@ -38,6 +38,7 @@ Material:
     - _DissolveWidth: 0.12
     - _EyeBoost: 1
     - _Flash: 0
+    - _FlashKeep: 0
     - _FogEmissionKeep: 0.85
     - _Frame: 14
     - _MaxLight: 16

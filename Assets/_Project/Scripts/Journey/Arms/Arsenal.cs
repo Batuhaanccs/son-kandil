@@ -249,6 +249,15 @@ namespace SonKandil.Journey
             return worst < lowShare;
         }
 
+        /// <summary>Ammunition for one of the weapons in hand, picked at random.</summary>
+        public PickupKind AnyAmmo()
+        {
+            int start = UnityEngine.Random.Range(0, arms.Length);
+            for (int i = 0; i < arms.Length; i++)
+                if (Owns((start + i) % arms.Length)) return arms[(start + i) % arms.Length].ammo;
+            return arms[0].ammo;
+        }
+
         public void Select(int slot)
         {
             if (!Owns(slot) || slot == _current) return;
@@ -277,6 +286,14 @@ namespace SonKandil.Journey
         }
 
         // ---- Checkpoints -----------------------------------------------------------------------
+
+        /// <summary>An older set of weapons plus whatever has been found since.</summary>
+        public bool[] WithFound(bool[] older)
+        {
+            var all = (bool[])older.Clone();
+            for (int i = 0; i < all.Length; i++) all[i] |= Owns(i);
+            return all;
+        }
 
         public (bool[] owned, Dictionary<PickupKind, int> ammo, int current) Snapshot() =>
             ((bool[])_owned.Clone(), new Dictionary<PickupKind, int>(_ammo), _current);

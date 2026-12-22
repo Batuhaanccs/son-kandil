@@ -22,6 +22,7 @@ Shader "SonKandil/Billboard Sprite"
         _Wrap ("Diffuse Wrap", Range(0,1)) = 0.5
         _FogEmissionKeep ("Emission Kept Through Fog", Range(0,1)) = 0.85
         [HDR] _FlashColor ("Hit Flash Color", Color) = (3,3,3,1)
+        _FlashKeep ("Drawing Kept In Flash", Range(0,1)) = 0
         _RimStrength ("Edge Rim Strength", Range(0,1)) = 0.22
         _RimColor ("Edge Rim Tint", Color) = (0.72, 0.78, 0.95, 1)
         [HDR] _DissolveColor ("Dissolve Ember Color", Color) = (3.4, 1.05, 0.18, 1)
@@ -49,6 +50,7 @@ Shader "SonKandil/Billboard Sprite"
             half4 _BaseColor;
             half4 _EmissionColor;
             half4 _FlashColor;
+            half _FlashKeep;
             half4 _RimColor;
             half4 _DissolveColor;
             float4 _Frames;
@@ -246,7 +248,8 @@ Shader "SonKandil/Billboard Sprite"
 
                 // Hit flash
                 half flash = (half)UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Flash);
-                color = lerp(color, _FlashColor.rgb, flash);
+                half3 struck = _FlashColor.rgb * lerp(half3(1, 1, 1), albedo.rgb * 1.6h + 0.04h, _FlashKeep);
+                color = lerp(color, struck, flash);
 
                 return half4(color, 1);
             }
