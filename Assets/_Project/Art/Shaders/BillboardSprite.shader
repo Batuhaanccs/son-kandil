@@ -35,6 +35,7 @@ Shader "SonKandil/Billboard Sprite"
         _Flash ("Flash", Range(0,1)) = 0
         _Dissolve ("Dissolve", Range(0,1)) = 0
         _EyeBoost ("Eye Boost", Float) = 1
+        [HideInInspector] _Flip ("Mirrored", Float) = 0
         [HideInInspector] _Shard ("Torn Piece (middle, roll, number)", Vector) = (0,0,0,0)
     }
 
@@ -77,6 +78,7 @@ Shader "SonKandil/Billboard Sprite"
             UNITY_DEFINE_INSTANCED_PROP(float, _Dissolve)
             UNITY_DEFINE_INSTANCED_PROP(float, _EyeBoost)
             UNITY_DEFINE_INSTANCED_PROP(float4, _Shard)
+            UNITY_DEFINE_INSTANCED_PROP(float, _Flip)
         UNITY_INSTANCING_BUFFER_END(PerInstance)
 
         struct Attributes
@@ -98,6 +100,8 @@ Shader "SonKandil/Billboard Sprite"
             normalWS = forward;
             return originWS + right * positionOS.x * scale.x + float3(0, 1, 0) * positionOS.y * scale.y;
         }
+
+        float2 Mirrored(float2 uv) { return float2(UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Flip) > 0.5 ? 1 - uv.x : uv.x, uv.y); }
 
         float2 FrameUV(float2 uv, float frame)
         {
@@ -198,7 +202,7 @@ Shader "SonKandil/Billboard Sprite"
                 o.normalWS = normalWS;
                 o.positionCS = TransformWorldToHClip(positionWS);
                 o.localUV = input.uv;
-                o.uv = FrameUV(input.uv, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Frame));
+                o.uv = FrameUV(Mirrored(input.uv), UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Frame));
                 o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
@@ -375,7 +379,7 @@ Shader "SonKandil/Billboard Sprite"
                     o.positionCS.z = max(o.positionCS.z, UNITY_NEAR_CLIP_VALUE);
                 #endif
                 o.localUV = input.uv;
-                o.uv = FrameUV(input.uv, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Frame));
+                o.uv = FrameUV(Mirrored(input.uv), UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Frame));
                 return o;
             }
 
@@ -427,7 +431,7 @@ Shader "SonKandil/Billboard Sprite"
                 float3 originWS, normalWS;
                 o.positionCS = TransformWorldToHClip(BillboardWorldPosition(input.positionOS.xyz, originWS, normalWS));
                 o.localUV = input.uv;
-                o.uv = FrameUV(input.uv, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Frame));
+                o.uv = FrameUV(Mirrored(input.uv), UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Frame));
                 return o;
             }
 

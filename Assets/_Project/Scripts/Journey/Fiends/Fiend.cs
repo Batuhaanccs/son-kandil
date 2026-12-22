@@ -52,6 +52,8 @@ namespace SonKandil.Journey
         public bool AttackReady => Time.time >= _nextAttack;
         public bool IsReeling => Machine.IsIn(Reel);
         public bool IsAlive => Health.IsAlive;
+        /// <summary>Has noticed somebody: neither dozing nor searching.</summary>
+        public bool IsAlert => IsAlive && !Machine.IsIn(Patrol) && !Machine.IsIn(Search);
         public bool IsBurning => Time.time < _burnUntil;
         /// <summary>1 = normal; a shaman's drum raises it for a while.</summary>
         public float Fervor => Time.time < _fervorUntil ? 1.35f : 1f;

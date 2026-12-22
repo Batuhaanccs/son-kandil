@@ -254,7 +254,7 @@ namespace SonKandil.Journey
             foreach (Encounter e in encounters) { total += e.CreatureCount; slain += e.Slain; }
             foreach (SecretPlace s in secrets) if (s.Found) found++;
             Report = new ChapterReport(slain, total, found, secrets.Length, satchel.Relics, _deaths, _seconds,
-                JourneyRecords.Offer(numeral, _seconds), context.Hardship.Current.title);
+                JourneyRecords.Offer(gameObject.scene.name, _seconds), context.Hardship.Current.title);
             _giftsLeft = found == secrets.Length ? 2 : 1;
             WriteRoad();
             Enter(JourneyPhase.Finished);

@@ -40,6 +40,7 @@ Material:
     - _FarLift: 0.7
     - _Flash: 0
     - _FlashKeep: 0.85
+    - _Flip: 0
     - _FogEmissionKeep: 0.85
     - _Frame: 0
     - _MaxLight: 1.25
