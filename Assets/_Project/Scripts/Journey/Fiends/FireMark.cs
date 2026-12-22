@@ -18,6 +18,7 @@ namespace SonKandil.Journey
         private PooledObject _pooled;
         private JourneyContext _context;
         private GameObject _owner;
+        private int _attempt;
         private float _radius, _delay, _age, _damage;
 
         private void Awake()
@@ -30,6 +31,7 @@ namespace SonKandil.Journey
         {
             _context = context;
             _owner = owner;
+            _attempt = context.Attempt;
             _radius = radius;
             _delay = delay;
             _damage = damage;
@@ -40,6 +42,7 @@ namespace SonKandil.Journey
 
         private void Update()
         {
+            if (_attempt != _context.Attempt) { _pooled.Release(); return; }
             _age += Time.deltaTime;
             if (_age < _delay) { Draw(); return; }
             _context.Effect(burst, transform.position + Vector3.up * .2f, Quaternion.identity);

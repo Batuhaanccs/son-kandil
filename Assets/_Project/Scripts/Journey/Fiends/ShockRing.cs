@@ -18,6 +18,7 @@ namespace SonKandil.Journey
         private PooledObject _pooled;
         private JourneyContext _context;
         private GameObject _owner;
+        private int _attempt;
         private float _radius, _reach, _speed, _damage;
         private bool _hit;
 
@@ -31,6 +32,7 @@ namespace SonKandil.Journey
         {
             _context = context;
             _owner = owner;
+            _attempt = context.Attempt;
             _reach = reach;
             _speed = speed;
             _damage = damage;
@@ -42,12 +44,20 @@ namespace SonKandil.Journey
 
         private void Update()
         {
+            if (_attempt != _context.Attempt) { _pooled.Release(); return; }
+            float before = _radius;
             _radius += _speed * Time.deltaTime;
+            if (!_hit) Burn(before);
             if (_radius >= _reach) { _pooled.Release(); return; }
             Draw();
-            if (_hit) return;
+        }
+
+        // Checks the whole band crossed this frame, so a stutter cannot carry the ring past anyone.
+        private void Burn(float before)
+        {
             Vector3 d = _context.Player.position - transform.position;
-            if (d.y > height || d.y < -2f || Mathf.Abs(new Vector2(d.x, d.z).magnitude - _radius) > halfWidth) return;
+            float far = new Vector2(d.x, d.z).magnitude;
+            if (d.y > height || d.y < -2f || far < before - halfWidth || far > _radius + halfWidth) return;
             _hit = true;
             _context.PlayerHealth.TakeDamage(new DamageInfo(_damage, DamageType.Fire, _context.PlayerChest, d.normalized, _owner));
         }

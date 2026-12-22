@@ -70,16 +70,16 @@ namespace SonKandil.Journey
                 context.Pool.Spawn(data.roarRing, transform.position, Quaternion.identity).Launch(context, gameObject, data.roarRadius, data.roarSpeed, data.roarDamage);
             for (int i = 0; i < phase.spoils; i++) context.DropAmmo(_me.Muzzle);
             context.DropEmbers(_me.Muzzle, phase.embers, _me.Data.emberFlame);
-            for (int i = 0; i < phase.remedies; i++) context.DropItem(i == 0 ? PickupKind.Kimiz : PickupKind.Vigor, _me.Muzzle);
+            for (int i = 0; i < phase.remedies; i++) context.DropItem(i == 0 ? PickupKind.Kimiz : PickupKind.Vigor, _me.Muzzle, true);
             _me.Call(phase.helper, phase.helperCount, data.helperLimit);
         }
 
         private void OnDied(DamageInfo info)
         {
             JourneyContext context = _me.Context;
-            // Whatever he called goes with him.
+            // Whatever he called, and anything else still standing in his hall, goes with him.
             foreach (Fiend f in new List<Fiend>(context.Fiends))
-                if (f != _me && f.IsAlive) f.Health.TakeDamage(new DamageInfo(f.Health.Max * 4f, DamageType.Fire, f.Muzzle, Vector3.up, context.Player.gameObject));
+                if (f != _me && f.IsAlive && Vector3.Distance(f.transform.position, transform.position) < context.HallReach) f.Health.TakeDamage(new DamageInfo(f.Health.Max * 4f, DamageType.Fire, f.Muzzle, Vector3.up, context.Player.gameObject));
             context.AnnounceFall(this);
         }
     }

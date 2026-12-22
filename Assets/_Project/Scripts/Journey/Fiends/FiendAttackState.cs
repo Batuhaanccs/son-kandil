@@ -6,7 +6,7 @@ namespace SonKandil.Journey
     /// <summary>Wind-up (readable pose), strike, recovery. What the strike does depends on the creature.</summary>
     public sealed class FiendAttackState : FiendState
     {
-        private bool _struck;
+        private bool _struck, _landed;
         private int _fired;
         private Vector3 _from, _to;
         public FiendAttackState(Fiend me) : base(me) { }
@@ -17,7 +17,7 @@ namespace SonKandil.Journey
 
         public override void Enter()
         {
-            _struck = false;
+            _struck = _landed = false;
             _fired = 0;
             Me.Stop();
             Me.View.Hold(Move.windupFrame);
@@ -39,7 +39,7 @@ namespace SonKandil.Journey
                 Strike();
             }
             if (t < Move.strike) During(t / Move.strike, dt);
-            else if (t < Move.strike + dt * 1.5f && Move.attack == FiendAttack.Leap) Land();
+            else if (!_landed && Move.attack == FiendAttack.Leap) Land();
             if (t >= Move.strike + Move.recover) Me.Machine.ChangeState(Me.Chase);
         }
 
@@ -102,6 +102,7 @@ namespace SonKandil.Journey
 
         private void Land()
         {
+            _landed = true;
             Me.SetFlight(false);
             Me.Slam(Move.areaRadius, Move.damage);
         }

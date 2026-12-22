@@ -30,8 +30,9 @@ namespace SonKandil.Journey
 
         private void Enter()
         {
-            if (!JourneyCarryOver.TryResume(out string scene)) { Restart(); return; }
-            Load(scene);
+            // A journey that cannot be read or opened stays written; only "restart" throws it away.
+            if (JourneyCarryOver.TryResume(out string scene)) Load(scene);
+            else { JourneyCarryOver.Clear(); Load(firstChapter); }
         }
 
         private void Restart()

@@ -165,17 +165,17 @@ namespace SonKandil.Journey
         private void OnTaken(Pickup item)
         {
             if (item.Kind is not (PickupKind.SunKey or PickupKind.SkullKey) || Phase != JourneyPhase.Playing) return;
-            Remember(motor.transform.position, motor.transform.eulerAngles.y);
+            if (_landing == null) _landing = StartCoroutine(RememberOnLanding(_memory.Fight));
         }
 
         // Someone who leaps into the sinkhole starts the fight in mid-air.
         private IEnumerator RememberOnLanding(Encounter fight)
         {
-            while (!motor.IsGrounded) yield return null;
+            do yield return null; while (!motor.IsGrounded);
             _landing = null;
-            if (Phase != JourneyPhase.Playing || fight.Cleared) yield break;
+            if (Phase != JourneyPhase.Playing) yield break;
             Remember(motor.transform.position, motor.transform.eulerAngles.y);
-            _memory.Fight = fight;
+            if (fight != null && !fight.Cleared) _memory.Fight = fight;
         }
 
         // A won fight is never repeated, but the player wakes where the last hearth burns.
@@ -242,7 +242,8 @@ namespace SonKandil.Journey
             foreach (SecretPlace s in secrets) if (s.Found) found++;
             Report = new ChapterReport(slain, total, found, secrets.Length, satchel.Relics, _deaths, _seconds);
             JourneyCarryOver.Store(arsenal.Snapshot(), context.PlayerHealth.Current, satchel.Ward, satchel.Relics);
-            if (HasNext) JourneyCarryOver.Write(nextScene); else JourneyCarryOver.Forget();
+            if (!HasNext) JourneyCarryOver.Forget();
+            else if (Application.CanStreamedLevelBeLoaded(nextScene)) JourneyCarryOver.Write(nextScene);
             Enter(JourneyPhase.Finished);
         }
 

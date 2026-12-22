@@ -21,6 +21,7 @@ namespace SonKandil.Journey
         [SerializeField] private float spin;
 
         private JourneyContext _context;
+        private int _attempt;
         private GameObject _owner;
         private PooledObject _pooled;
         private float _speed, _damage, _age;
@@ -31,6 +32,7 @@ namespace SonKandil.Journey
         public void Launch(JourneyContext context, GameObject owner, float speed, float damage)
         {
             _context = context;
+            _attempt = context.Attempt;
             _owner = owner;
             _speed = speed;
             _damage = damage;
@@ -56,7 +58,7 @@ namespace SonKandil.Journey
         {
             float dt = Time.deltaTime;
             _age += dt;
-            if (_age > lifetime) { _pooled.Release(); return; }
+            if (_age > lifetime || _attempt != _context.Attempt) { _pooled.Release(); return; }
             float step = _speed * dt;
             int mask = world | (_reflected ? fiendMask : playerMask);
             if (Physics.SphereCast(transform.position, radius, transform.forward, out RaycastHit hit, step, mask, QueryTriggerInteraction.Ignore))
