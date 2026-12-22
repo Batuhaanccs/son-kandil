@@ -104,30 +104,31 @@ namespace SonKandil.Journey.EditorTools
             return c;
         }
 
+        /// <summary>Tone, dark band, glint and polish of everything he holds.</summary>
         private static Material Surface(string slot)
         {
-            string texture = slot switch { "V_Wood" => "t_walnut", "V_Iron" => "t_steel", "V_Brass" => "t_brass", "V_Cloth" => "t_sleeve", _ => null };
             if (!slot.StartsWith("V_")) return F.Load<Material>("Assets/_Project/Art/FPArms/FP_Arms_Skin.mat");
-            return F.Mat(slot, "Universal Render Pipeline/Simple Lit", m =>
+            string texture = slot switch { "V_Wood" => "t_walnut", "V_Engrave" => "t_band", "V_Cloth" => "t_sleeve", _ => null };
+            (Color tone, Color deep, Color glint, float polish) = slot switch
+            {
+                "V_Iron" => (new Color(.66f, .70f, .84f), new Color(.07f, .06f, .11f), new Color(1.3f, 1.25f, 1.25f), 1f),
+                "V_Brass" => (new Color(1f, .70f, .30f), new Color(.15f, .045f, .03f), new Color(1.9f, 1.4f, .7f), 1f),
+                "V_Engrave" => (new Color(1.15f, 1f, .85f), new Color(.14f, .05f, .03f), new Color(1.3f, .9f, .45f), .55f),
+                "V_Wood" => (new Color(1.7f, 1.45f, 1.3f), new Color(.05f, .02f, .02f), new Color(.5f, .34f, .22f), .4f),
+                "V_Bone" => (new Color(.80f, .70f, .52f), new Color(.24f, .14f, .10f), new Color(.5f, .42f, .3f), .35f),
+                "V_Stone" => (new Color(.13f, .11f, .15f), new Color(.02f, .01f, .03f), new Color(.6f, .6f, .8f), .5f),
+                "V_Crystal" => (new Color(.30f, .46f, .74f), new Color(.03f, .03f, .11f), new Color(.8f, 1.1f, 1.5f), .9f),
+                "V_Storm" => (new Color(.35f, .75f, 1f), new Color(.06f, .20f, .42f), new Color(.8f, 1.3f, 1.6f), .7f),
+                _ => (Color.white, Color.black, Color.black, 0f)
+            };
+            return F.Mat(slot, "SonKandil/Held Metal", m =>
             {
                 if (texture != null) m.SetTexture("_BaseMap", F.Load<Texture2D>(F.Art + texture + ".png"));
-                m.SetColor("_BaseColor", slot switch
-                {
-                    "V_Iron" => new Color(1.5f, 1.5f, 1.6f), "V_Bone" => new Color(.75f, .66f, .5f), "V_Stone" => new Color(.13f, .11f, .15f),
-                    "V_Glass" => new Color(1f, .5f, .15f), "V_Storm" => new Color(.3f, .8f, 1f), _ => Color.white
-                });
-                bool metal = slot is "V_Iron" or "V_Brass";
-                m.SetFloat("_SpecularHighlights", metal ? 1f : 0f);
-                if (metal)
-                {
-                    m.EnableKeyword("_SPECULAR_COLOR");
-                    m.SetColor("_SpecColor", slot == "V_Brass" ? new Color(.7f, .5f, .25f, .45f) : new Color(.45f, .45f, .5f, .5f));
-                }
-                else m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-                if (slot is not ("V_Glass" or "V_Storm")) return;
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-                m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", slot == "V_Glass" ? new Color(2.6f, 1.1f, .25f) : new Color(.5f, 1.8f, 2.6f));
+                m.SetColor("_BaseColor", tone);
+                m.SetColor("_Deep", deep);
+                m.SetColor("_Glint", glint);
+                m.SetFloat("_Polish", polish);
+                m.SetColor("_Emission", slot switch { "V_Glass" => new Color(2.4f, 1.05f, .2f), "V_Storm" => new Color(.10f, .52f, .95f), _ => Color.black });
             });
         }
 
@@ -187,16 +188,24 @@ namespace SonKandil.Journey.EditorTools
             var holder = new GameObject("Flame");
             holder.transform.SetParent(wick, false);
             holder.transform.rotation = Quaternion.identity;
-            ParticleSystem fire = F.Flames(holder, Vector3.zero, .012f, .02f);
+            GameObject flame = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Object.DestroyImmediate(flame.GetComponent<Collider>());
+            flame.name = "Tongue";
+            flame.transform.SetParent(holder.transform, false);
+            var tongue = flame.GetComponent<MeshRenderer>();
+            tongue.sharedMaterial = F.Mat("WickFlame", "SonKandil/Wick Flame", _ => { });
+            tongue.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // Sparks above it.
+            ParticleSystem fire = F.Flames(holder, Vector3.up * .05f, .006f, .02f);
             ParticleSystem.MainModule main = fire.main;
             main.playOnAwake = true;
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
             main.scalingMode = ParticleSystemScalingMode.Hierarchy;
-            main.startSize = new ParticleSystem.MinMaxCurve(.035f, .06f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(.07f, .16f);
-            main.startLifetime = new ParticleSystem.MinMaxCurve(.25f, .45f);
+            main.startSize = new ParticleSystem.MinMaxCurve(.006f, .012f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(.10f, .24f);
+            main.startLifetime = new ParticleSystem.MinMaxCurve(.3f, .7f);
             ParticleSystem.EmissionModule emission = fire.emission;
-            emission.rateOverTime = 26f;
+            emission.rateOverTime = 7f;
             F.Set(lamp, "flameVisual", holder.transform);
 
             var shield = lamp.gameObject.AddComponent<ViewmodelLightShield>();
