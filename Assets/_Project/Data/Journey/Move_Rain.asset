@@ -34,11 +34,11 @@ MonoBehaviour:
   attack: 7
   attackRange: 60
   minimumRange: 0
-  windup: 0.9
+  windup: 1
   strike: 1.8
-  recover: 0.3
-  cooldown: 1
-  damage: 20
+  recover: 0.5
+  cooldown: 1.4
+  damage: 16
   areaRadius: 2.6
   bolt: {fileID: 0}
   boltCount: 5

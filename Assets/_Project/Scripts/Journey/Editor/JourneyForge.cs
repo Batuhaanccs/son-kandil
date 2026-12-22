@@ -307,12 +307,12 @@ namespace SonKandil.Journey.EditorTools
                     d.cooldown = cooldown; d.damage = damage; d.windupFrame = up; d.strikeFrame = down; d.attackCue = Cue("SFX_Omen_WindGust");
                     more?.Invoke(d);
                 });
-            FiendData slash = Move("Slash", FiendAttack.Claw, 0f, 5.6f, .55f, .3f, .35f, .5f, 26f, 4, 5, d => d.attackCue = Cue("SFX_Dash"));
-            FiendData fan = Move("Fan", FiendAttack.Bolt, 5f, 60f, .7f, .35f, .4f, .9f, 14f, 7, 6, d => { d.bolt = skull; d.boltCount = 7; d.boltSpread = 34f; d.boltSpeed = 15f; d.lead = .2f; });
-            FiendData stream = Move("Stream", FiendAttack.Bolt, 6f, 60f, .8f, 1.9f, .4f, 1f, 11f, 7, 6, d => { d.bolt = skull; d.boltCount = 1; d.boltSpeed = 21f; d.lead = .55f; d.volleys = 14; d.volleySweep = 2.4f; });
-            FiendData quake = Move("Quake", FiendAttack.Ring, 0f, 26f, .75f, .3f, .5f, 1f, 18f, 4, 5, d => { d.ring = ring; d.areaRadius = 30f; d.ringSpeed = 14f; d.attackCue = Cue("SFX_Tepegoz_Roar"); });
-            FiendData leap = Move("Leap", FiendAttack.Leap, 8f, 40f, .6f, .85f, .5f, .8f, 28f, 4, 5, d => { d.areaRadius = 5.5f; d.attackCue = Cue("SFX_Tepegoz_Roar"); });
-            FiendData rain = Move("Rain", FiendAttack.Rain, 0f, 60f, .9f, 1.8f, .3f, 1f, 20f, 7, 9, d => { d.mark = mark; d.boltCount = 5; d.volleys = 3; d.areaRadius = 2.6f; d.markDelay = 1.05f; d.markScatter = 8f; d.lead = .5f; });
+            FiendData slash = Move("Slash", FiendAttack.Claw, 0f, 5.6f, .6f, .3f, .45f, .9f, 20f, 4, 5, d => d.attackCue = Cue("SFX_Dash"));
+            FiendData fan = Move("Fan", FiendAttack.Bolt, 5f, 60f, .75f, .35f, .5f, 1.3f, 11f, 7, 6, d => { d.bolt = skull; d.boltCount = 7; d.boltSpread = 34f; d.boltSpeed = 15f; d.lead = .2f; });
+            FiendData stream = Move("Stream", FiendAttack.Bolt, 6f, 60f, .9f, 1.9f, .6f, 1.5f, 8f, 7, 6, d => { d.bolt = skull; d.boltCount = 1; d.boltSpeed = 21f; d.lead = .55f; d.volleys = 14; d.volleySweep = 2.4f; });
+            FiendData quake = Move("Quake", FiendAttack.Ring, 0f, 26f, .8f, .3f, .6f, 1.4f, 15f, 4, 5, d => { d.ring = ring; d.areaRadius = 30f; d.ringSpeed = 14f; d.attackCue = Cue("SFX_Tepegoz_Roar"); });
+            FiendData leap = Move("Leap", FiendAttack.Leap, 8f, 40f, .7f, .85f, .7f, 1.2f, 22f, 4, 5, d => { d.areaRadius = 5.5f; d.attackCue = Cue("SFX_Tepegoz_Roar"); });
+            FiendData rain = Move("Rain", FiendAttack.Rain, 0f, 60f, 1f, 1.8f, .5f, 1.4f, 16f, 7, 9, d => { d.mark = mark; d.boltCount = 5; d.volleys = 3; d.areaRadius = 2.6f; d.markDelay = 1.05f; d.markScatter = 8f; d.lead = .5f; });
 
             Asset("Lord_Erlik", (LordData l) =>
             {
