@@ -8,15 +8,16 @@ Keep the last *kandil* (oil lamp) burning for five nights at an Anatolian carava
 
 ## Yolculuk, the journey
 
-The main game. The caravanserai has fallen and Erlik Han has swallowed the sun. The watchman takes the last kandil in his left hand and walks down through three chapters to bring the fire back.
+The main game. The caravanserai has fallen and Erlik Han has swallowed the sun. The watchman takes the last kandil in his left hand and walks through four chapters to bring the fire back.
 
 | Chapter | Place | Ends with |
 |---|---|---|
 | I · Kül Bozkırı | Ash steppe, a ruined shrine, the sinkhole | The way down opens |
 | II · Derin Şehir | Underground market, flooded cistern, air shaft, temple | The temple's guard falls |
-| III · Erlik'in Sarayı | Burning lake, iron yard, forge, cells, throne hall | Erlik Han |
+| III · Ergenekon | Snow valley, frozen lake, three cold forges, the iron gate | Tepegöz |
+| IV · Erlik'in Sarayı | Burning lake, iron yard, forge, cells, throne hall | Erlik Han |
 
-The lamp is light, resource and weapon. Its flame shrinks over time and grows with the embers creatures leave behind. A burst of flame tears dark curtains and burns through armour. A badly hurt creature reels with a glowing outline: finish it with the yatağan to recover health.
+The lamp is light, resource and weapon. Its flame shrinks over time and grows with the embers creatures leave behind. A burst of flame tears dark curtains and burns through armour. In Ergenekon it relights the forges that melt a way through the mountain. A badly hurt creature reels with a glowing outline: finish it with the yatağan to recover health.
 
 | Input | In the journey |
 |---|---|
@@ -37,10 +38,10 @@ The original wave defence is still in the menu as *Nöbet* (five nights) and *So
 
 | Criterion | What the journey adds | Main scripts |
 |---|---|---|
-| NPC and enemy behavior | Eight creatures on NavMesh with patrol, search, chase, attack, flinch and reel states. Sight cone, line-of-sight raycast, hearing and calls to nearby allies. Attack tokens keep crowds fair. Erlik Han picks moves by distance and health phase. | `Fiend`, `FiendState`, `FiendData`, `LordMind`, `LordData` |
+| NPC and enemy behavior | Eight creatures on NavMesh with patrol, search, chase, attack, flinch and reel states. Sight cone, line-of-sight raycast, hearing and calls to nearby allies. Attack tokens keep crowds fair. Tepegöz and Erlik Han pick moves by distance and health phase. The wolf Bozkurt leads the way and bites. | `Fiend`, `FiendState`, `FiendData`, `LordMind`, `LordData`, `WolfGuide` |
 | Core loop and game state | Chapter card, play, pause, fall, report and epilogue in one state machine | `JourneyDirector`, `JourneyCarryOver` |
-| Level and environment | Three carved levels with distinct regions, hearth light leading the way and a baked NavMesh each | `LevelAssembler`, `CarvedMeshImporter`, `HallMood` |
-| 3D physics and interaction | Pickups, sliding doors with keys, dark curtains, thrown shells, hazards that return the player to firm ground | `Pickup`, `SlidingDoor`, `ShadowWard`, `ArmShell`, `HurtZone`, `FallGuard` |
+| Level and environment | Four carved levels with distinct regions, hearth light leading the way and a baked NavMesh each | `LevelAssembler`, `CarvedMeshImporter`, `HallMood` |
+| 3D physics and interaction | Pickups, sliding doors with keys, forges and a melting gate, dark curtains, thrown shells, hazards that return the player to firm ground | `Pickup`, `SlidingDoor`, `Forge`, `MoltenGate`, `ShadowWard`, `ArmShell`, `HurtZone`, `FallGuard` |
 | UI and HUD | Health, flame, ammunition, keys and the boss bar follow events | `JourneyHud`, `LordBar`, `JourneyMenus` |
 | Animation and visual feedback | Rigged 3D arms and weapons with a speed-driven blend tree, sprite creatures with telegraphed poses | `JourneyArms`, `FiendView` |
 
@@ -169,7 +170,7 @@ All three fonts use the [SIL Open Font License 1.1](https://openfontlicense.org/
 | [Pirate Pack Vol 1](https://opengameart.org/content/jc-sounds-pirate-pack-vol-1) | JC Sounds | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Gunshots layered for three weapons, sword reversed and sped up for the ramrod, rope pulls filtered and layered. |
 | [Real Foley SFX](https://opengameart.org/content/real-foley-sfx-20-recorded-sounds) | Sound effects by DailySounds (dailysounds.org) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Cocking sound shortened and mixed into reloads. |
 | [2 High Quality Explosions](https://opengameart.org/content/2-high-quality-explosions) | Sounds (c) by Michel Baradari apollo-music.de · qubodup | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Explosion trimmed and levelled for powder barrels. |
-| [Horror Sound Effects Library](https://opengameart.org/content/horror-sound-effects-library) | Little Robot Sound Factory (www.littlerobotsoundfactory.com) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Seven monster clips trimmed and faded for Gulyabani. A laugh lowered and echoed for Erlik Han, a dark drone and water drips layered into the ambience of the last two chapters. |
+| [Horror Sound Effects Library](https://opengameart.org/content/horror-sound-effects-library) | Little Robot Sound Factory (www.littlerobotsoundfactory.com) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Seven monster clips trimmed and faded for Gulyabani. A laugh lowered and echoed for Erlik Han, a dark drone and water drips layered into the ambience of chapters II and IV. |
 | [Phantom Scream](https://opengameart.org/content/phantom-scream) | VishwaJai | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | First 3.2 seconds faded out for Al Karısı. |
 | [Heated Lands](https://opengameart.org/content/heated-lands-rpg-orchestral-essentials-dungeon-music) | "Heated Lands" Composed by Jonathan Shaw (www.jshaw.co.uk) · InspectorJ | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Night music, file renamed. |
 | [Thunder, Very Close, Rain, 01](https://opengameart.org/content/thunder-very-close-rain-01) | "Thunder, Very Close, Rain, 01.wav" by InspectorJ (www.jshaw.co.uk) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Trimmed, filtered and layered into a close thunder clap. |

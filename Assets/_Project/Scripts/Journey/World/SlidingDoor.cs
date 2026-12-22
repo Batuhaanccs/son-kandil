@@ -28,6 +28,8 @@ namespace SonKandil.Journey
         private bool _wantOpen, _told;
 
         public bool IsOpen => _wantOpen;
+        /// <summary>0 = shut, 1 = the way is free.</summary>
+        public float Openness => _open;
         public PickupKind Key => key;
         public static event System.Action<SlidingDoor> Refused;
 

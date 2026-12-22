@@ -24,22 +24,24 @@ namespace SonKandil.Journey.EditorTools
         [Serializable] public class Meta
         {
             public string name, numeral, title, epigraph, next, mesh, music, calm, fight, bed; public float calmVolume, fightVolume, bedVolume;
-            public RockPlan rock; public SkyPlan sky; public SunPlan sun; public FogPlan fog; public AmbientPlan ambient; public float killY; public int arms; public string painting, closing, closingPainting; public MoodPlan[] moods; public TalePlan[] prologue, ending;
+            public RockPlan rock; public SkyPlan sky; public SunPlan sun; public FogPlan fog; public AmbientPlan ambient; public float killY; public int arms; public string painting, closing, closingPainting; public bool snow; public MoodPlan[] moods; public TalePlan[] prologue, ending;
         }
         [Serializable] public class TalePlan { public string art, words; }
         [Serializable] public class RockPlan { public string name, wall, floor, masonry, masonryFloor; public float[] scale, tint; }
-        [Serializable] public class SkyPlan { public string name, painting; public float[] zenith, ground; }
+        [Serializable] public class SkyPlan { public string name, painting; public float[] zenith, ground; public float arc, top; }
         [Serializable] public class SunPlan { public float yaw, pitch, intensity; public float[] color; }
         [Serializable] public class MoodPlan { public float[] light, fog; public float strength, blend, density, ambient; }
         [Serializable] public class FogPlan { public float[] color; public float density; }
         [Serializable] public class AmbientPlan { public float[] sky, equator, ground; }
         [Serializable] public class Point { public string fiend; public float x, y, z, yaw, delay; public int wave; public bool asleep; }
+        [Serializable] public class Stop { public float x, y, z; public string until, words; }
         [Serializable] public class Item
         {
             public string type, kind, id, text, music, key;
             public float x, y, z, yaw, w, h, d, hgt, s, seconds, damage, rx, ry, rz;
-            public bool open, big, auto;
-            public string[] seals, rewards;
+            public bool open, big, auto, hand;
+            public string[] seals, rewards, requires;
+            public Stop[] stops;
             public float[] color;
             public Point[] points;
         }
@@ -212,7 +214,7 @@ namespace SonKandil.Journey.EditorTools
             sun.shadows = m.sun.intensity > 0f ? LightShadows.Soft : LightShadows.None;
             sun.transform.SetPositionAndRotation(Vector3.up * 40f, Quaternion.Euler(m.sun.pitch, m.sun.yaw, 0f));
             RenderSettings.sun = sun;
-            RenderSettings.skybox = F.Sky(m.sky.name, m.sky.painting, C(m.sky.zenith), C(m.sky.ground));
+            RenderSettings.skybox = F.Sky(m.sky.name, m.sky.painting, C(m.sky.zenith), C(m.sky.ground), m.sky.arc > 0f ? m.sky.arc : 150f, m.sky.top > 0f ? m.sky.top : 43f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = C(m.fog.color);
@@ -231,11 +233,12 @@ namespace SonKandil.Journey.EditorTools
                 return t;
             }
             var encounters = new List<Encounter>();
+            var fights = new Dictionary<string, Encounter>();
             var hearths = new List<Hearth>();
             var secrets = new List<SecretPlace>();
             Material fog = F.Mat("ShadowWard", "SonKandil/Shadow Ward", _ => { });
 
-            foreach (Item i in plan.items.OrderBy(i => i.type == "door" ? 0 : 1))
+            foreach (Item i in plan.items.OrderBy(i => i.type switch { "door" => 0, "forge" or "wolf" or "sleeper" => 2, _ => 1 }))
             {
                 Vector3 at = new(i.x, i.y, i.z);
                 Quaternion turn = Quaternion.Euler(0f, i.yaw, 0f);
@@ -289,9 +292,22 @@ namespace SonKandil.Journey.EditorTools
                         F.Set(ward.AddComponent<ShadowWard>(), "context", context, "curtain", curtain.GetComponent<MeshRenderer>(), "tearCue", F.Cue("SFX_Kandil_Snuff"));
                         break;
                     }
-                    case "encounter": encounters.Add(Fight(i, at, turn, Group("Encounters"), context, doors)); break;
+                    case "encounter": encounters.Add(fights[i.id] = Fight(i, at, turn, Group("Encounters"), context, doors)); break;
+                    case "pine": ValleyBuilder.Pine(i, at, Group("Pines")); break;
+                    case "forge": ValleyBuilder.Furnace(i, at, turn, Group("Forges"), context, fights[i.key]); break;
+                    case "sleeper": ValleyBuilder.Sleeper(at, Group("Forges"), context, fights[i.key]); break;
+                    case "wolf": ValleyBuilder.Wolf(i, at, Group("Flow"), context, director, fights); break;
                 }
             }
+            foreach (Item i in plan.items)
+                if (i.type == "encounter" && (i.hand || i.requires is { Length: > 0 }))
+                    F.Set(fights[i.id], "byHand", i.hand, "requires", (i.requires ?? Array.Empty<string>()).Select(n => fights[n]).ToArray());
+            // A gate of iron listens to the fights that must be won before its own.
+            foreach (Item i in plan.items)
+                if (i.type == "encounter" && i.rewards != null)
+                    foreach (string id in i.rewards)
+                        if (doors[id].TryGetComponent(out MoltenGate gate)) F.Set(gate, "forges", (i.requires ?? Array.Empty<string>()).Select(n => fights[n]).ToArray());
+            if (m.snow) ValleyBuilder.Snow(player);
 
             F.Set(director, "numeral", m.numeral, "title", m.title, "epigraph", m.epigraph, "nextScene", m.next ?? "",
                 "painting", Picture(m.painting), "closing", m.closing ?? "", "closingPainting", Picture(m.closingPainting),
@@ -350,7 +366,7 @@ namespace SonKandil.Journey.EditorTools
             return go.AddComponent<T>();
         }
 
-        private static GameObject Model(string kind, Transform parent, Vector3 at, Quaternion turn, float scale)
+        public static GameObject Model(string kind, Transform parent, Vector3 at, Quaternion turn, float scale)
         {
             GameObject source = F.Load<GameObject>(Models + kind + ".fbx");
             var go = (GameObject)PrefabUtility.InstantiatePrefab(source, parent);
@@ -368,10 +384,11 @@ namespace SonKandil.Journey.EditorTools
         public static Material PropMaterial(string slot)
         {
             slot = slot.Split('.')[0];
+            if (slot == "J_Gate") return ValleyBuilder.GateIron();
             string texture = slot switch
             {
                 "J_Stone" => "t_flag", "J_Tuff" => "t_tuff", "J_Wood" => "t_walnut", "J_Iron" => "t_steel", "J_Brass" => "t_brass",
-                "J_Cloth" => "t_sleeve", "J_Marble" => "t_marble", "J_Root" => "t_root", "J_Tile" => "t_tile", "J_OldBone" => "t_bone", _ => null
+                "J_Cloth" => "t_sleeve", "J_Marble" => "t_marble", "J_Root" => "t_root", "J_Tile" => "t_tile", "J_OldBone" => "t_bone", "J_Snow" => "t_snow", _ => null
             };
             return F.Mat(slot, "SonKandil/Held Metal", m =>
             {
@@ -511,7 +528,7 @@ namespace SonKandil.Journey.EditorTools
             if (i.type != "water") F.Hum(quad, "Ambience/AMB_Lava_Loop.wav", falls ? .9f : .6f, falls ? 5f : Mathf.Max(3f, Mathf.Min(i.w, i.d) * .5f), falls ? 38f : 20f + Mathf.Min(i.w, i.d) * .5f);
         }
 
-        private static void Fire(Transform parent, Vector3 at, float size)
+        public static void Fire(Transform parent, Vector3 at, float size)
         {
             var go = new GameObject("Fire");
             go.transform.SetParent(parent, false);
@@ -555,6 +572,13 @@ namespace SonKandil.Journey.EditorTools
                 offset = new Vector3(i.w + 1f, 0f, 0f);
                 roll = -(i.w + 1f) / r * Mathf.Rad2Deg;
             }
+            else if (i.kind == "irongate")
+            {
+                GameObject slab = Model(i.kind, leaf.transform, root.transform.position, turn, 1f);
+                slab.transform.localScale = Vector3.Scale(slab.transform.localScale, new Vector3(i.w / 12f, i.hgt / 11f, 1f));
+                box.size = new Vector3(i.w, i.hgt, 1.5f);
+                offset = Vector3.zero; // it does not move: MoltenGate melts it
+            }
             else
             {
                 int n = Mathf.Max(1, Mathf.RoundToInt(i.w / 12f));
@@ -573,8 +597,9 @@ namespace SonKandil.Journey.EditorTools
             var door = root.AddComponent<SlidingDoor>();
             F.Set(door, "context", context, "leaf", leaf.transform, "openOffset", offset, "roll", roll, "startsOpen", i.open, "automatic", i.auto,
                 "needsKey", !string.IsNullOrEmpty(i.key), "key", i.key == "SkullKey" ? PickupKind.SkullKey : PickupKind.SunKey,
-                "seconds", i.kind == "stone" ? 2.2f : .55f, "obstacle", obstacle,
-                "moveCue", F.Cue(i.kind == "stone" ? "SFX_Tepegoz_Slam" : "SFX_Gate_Break"), "lockedCue", F.Cue("SFX_UI_Error"));
+                "seconds", i.kind == "stone" ? 2.2f : i.kind == "irongate" ? 5.5f : .55f, "obstacle", obstacle,
+                "moveCue", i.kind == "irongate" ? F.Voice("SFX_Gate_Melt", 0, 20f, 160f) : F.Cue(i.kind == "stone" ? "SFX_Tepegoz_Slam" : "SFX_Gate_Break"), "lockedCue", F.Cue("SFX_UI_Error"));
+            if (i.kind == "irongate") ValleyBuilder.Melting(root, leaf, i);
             return door;
         }
 

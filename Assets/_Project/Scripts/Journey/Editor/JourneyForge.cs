@@ -16,7 +16,7 @@ namespace SonKandil.Journey.EditorTools
     /// Builds the journey's materials, creatures, projectiles, pickups and weapon data. Values are only
     /// written when an asset is first created, so later tuning in the Inspector survives a rebuild.
     /// </summary>
-    public static class JourneyForge
+    public static partial class JourneyForge
     {
         public const string Art = "Assets/_Project/Art/Journey/Textures/";
         public const string Mats = "Assets/_Project/Materials/Journey/";
@@ -199,7 +199,7 @@ namespace SonKandil.Journey.EditorTools
         public static bool Rewrite = true;
         private static bool Missing(string path) => Rewrite || AssetDatabase.LoadAssetAtPath<GameObject>(path) == null;
 
-        private static GameObject Save(GameObject go, string name)
+        public static GameObject Save(GameObject go, string name)
         {
             Folder(Prefabs);
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, Prefabs + name + ".prefab");
@@ -207,7 +207,7 @@ namespace SonKandil.Journey.EditorTools
             return prefab;
         }
 
-        private static GameObject Child(GameObject parent, string name, Vector3 at, int layer)
+        public static GameObject Child(GameObject parent, string name, Vector3 at, int layer)
         {
             var go = new GameObject(name) { layer = layer };
             go.transform.SetParent(parent.transform, false);
@@ -215,7 +215,7 @@ namespace SonKandil.Journey.EditorTools
             return go;
         }
 
-        private static GameObject Quad(GameObject parent, string name, Material material, Vector3 at, Vector2 size, int layer)
+        public static GameObject Quad(GameObject parent, string name, Material material, Vector3 at, Vector2 size, int layer)
         {
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
             UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>());
@@ -241,12 +241,14 @@ namespace SonKandil.Journey.EditorTools
                 m.SetColor("_Tint", tint);
             });
 
-        public static Material Sky(string name, string painting, Color zenith, Color ground) =>
+        public static Material Sky(string name, string painting, Color zenith, Color ground, float arc = 150f, float top = 43f) =>
             Mat("Sky_" + name, "SonKandil/Panorama Sky", m =>
             {
                 m.SetTexture("_MainTex", Load<Texture2D>(Art + painting + ".png"));
                 m.SetColor("_Zenith", zenith);
                 m.SetColor("_Ground", ground);
+                m.SetFloat("_Arc", arc);
+                m.SetFloat("_Top", top);
             });
 
         /// <summary>Lifts the darkest pixels, edges the silhouette and lets the drawing show through the hit flash.</summary>
@@ -262,7 +264,7 @@ namespace SonKandil.Journey.EditorTools
             m.SetFloat("_FarLift", .7f);
         }
 
-        private static Material Sprite(string name, string sheet, Vector2 frames, Color glow, float minLight = .32f) =>
+        public static Material Sprite(string name, string sheet, Vector2 frames, Color glow, float minLight = .32f) =>
             Mat("Sprite_" + name, "SonKandil/Billboard Sprite", m =>
             {
                 m.SetTexture("_BaseMap", Load<Texture2D>(Art + sheet + ".png"));
@@ -406,7 +408,7 @@ namespace SonKandil.Journey.EditorTools
             _brain = null;
         }
 
-        private static SoundCue Voice(string name, int takes, float near, float far) => Asset<SoundCue>(name, c =>
+        public static SoundCue Voice(string name, int takes, float near, float far) => Asset<SoundCue>(name, c =>
         {
             const string folder = "Assets/_Project/Audio/SFX/Journey/";
             c.clips = takes == 0 ? new[] { Load<AudioClip>(folder + name + ".wav") }
@@ -752,6 +754,7 @@ namespace SonKandil.Journey.EditorTools
             });
 
             Lord(imp, fire);
+            Giant(imp);
 
             // Weapons.
             WeaponData kubur = Gun("Kubur", "Kubur", w => { w.damage = 20; w.roundsPerMinute = 330; w.baseSpread = .5f; w.recoil = new Vector2(1f, .4f); });
