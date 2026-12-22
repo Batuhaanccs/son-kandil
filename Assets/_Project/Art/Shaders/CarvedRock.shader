@@ -148,7 +148,7 @@ Shader "SonKandil/Carved Rock"
                 {
                     half3 around = Tri(TEXTURE2D_ARGS(_WallTex, sampler_WallTex), _FloorTex, i.positionWS, n, _Scale.x, _Scale.y, 6.0);
                     half depth = dot(rock, 0.333h) / max(dot(around, 0.333h), 0.004h);
-                    vein = (saturate((_EmberThreshold - depth) * 5.0h) + 0.035h) * hot;
+                    vein = (saturate((_EmberThreshold * lerp(0.55h, 1.0h, hot) - depth) * 5.0h) + 0.035h) * hot;   // cooler rock has thinner cracks
                 }
                 half pulse = 0.75h + 0.25h * sin(_Time.y * 1.7 + i.positionWS.x * 0.7 + i.positionWS.z * 0.9);
                 color = MixFog(color, i.fog) + _EmberColor.rgb * vein * pulse * ComputeFogIntensity(i.fog);
