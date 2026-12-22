@@ -128,7 +128,7 @@ namespace SonKandil.Journey.EditorTools
             var arsenal = player.gameObject.AddComponent<Arsenal>();
             F.Set(context, "arsenal", arsenal);
             F.Set(player.gameObject.AddComponent<FallGuard>(), "motor", motor, "health", health);
-            F.Set(arsenal, "input", input, "context", context, "owner", health, "motor", motor, "look", look, "cameraEffects", effects, "viewmodel", viewmodel,
+            F.Set(arsenal, "castCue", F.Cue("SFX_Wick_Click"), "input", input, "context", context, "owner", health, "motor", motor, "look", look, "cameraEffects", effects, "viewmodel", viewmodel,
                 "aim", eye, "arms", order, "lightning", F.Load<GameObject>("Assets/_Project/Prefabs/Effects/FX_Tracer.prefab").GetComponent<TracerEffect>());
             JourneyArms arms = JourneyArmsBuilder.Build(viewmodel, motor, order, lamp, glow);
             var yatagan = player.gameObject.AddComponent<Yatagan>();
@@ -365,21 +365,22 @@ namespace SonKandil.Journey.EditorTools
                 "J_Stone" => "t_flag", "J_Tuff" => "t_tuff", "J_Wood" => "t_walnut", "J_Iron" => "t_steel", "J_Brass" => "t_brass",
                 "J_Cloth" => "t_sleeve", "J_Marble" => "t_marble", "J_Root" => "t_root", "J_Tile" => "t_tile", "J_OldBone" => "t_bone", _ => null
             };
-            return F.Mat(slot, "Universal Render Pipeline/Simple Lit", m =>
+            return F.Mat(slot, "SonKandil/Held Metal", m =>
             {
+                m.SetFloat("_Held", 0f);
                 m.SetFloat("_Cull", slot == "J_Felt" ? 0f : 2f);
-                m.doubleSidedGI = slot == "J_Felt";
-                m.SetFloat("_SpecularHighlights", 0f);
-                m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
                 if (texture != null) m.SetTexture("_BaseMap", F.Load<Texture2D>(F.Art + texture + ".png"));
-                else m.SetColor("_BaseColor", slot switch
+                m.SetColor("_BaseColor", slot switch
                 {
-                    "J_Bone" => new Color(.62f, .54f, .4f), "J_Felt" => new Color(.36f, .29f, .22f), "J_Coal" => new Color(.2f, .05f, .02f), "J_Soul" => new Color(.05f, .2f, .25f), "J_Glow" => new Color(.3f, .16f, .05f), _ => new Color(.04f, .035f, .04f)
+                    "J_Bone" => new Color(.62f, .54f, .4f), "J_Felt" => new Color(.36f, .29f, .22f), "J_Coal" => new Color(.2f, .05f, .02f),
+                    "J_Soul" => new Color(.05f, .2f, .25f), "J_Glow" => new Color(.3f, .16f, .05f), "J_Dark" => new Color(.05f, .04f, .05f), _ => Color.white
                 });
-                if (slot is not ("J_Coal" or "J_Soul" or "J_Glow")) return;
-                m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", slot switch { "J_Coal" => new Color(1f, .3f, .05f) * 3.2f, "J_Glow" => new Color(1f, .4f, .09f) * 1.6f, _ => new Color(.25f, .85f, 1f) * 2.4f });
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                m.SetFloat("_Polish", slot switch { "J_Brass" => .6f, "J_Iron" => .45f, "J_Marble" => .25f, _ => 0f });
+                m.SetColor("_Glint", slot == "J_Brass" ? new Color(1.2f, .85f, .4f) : new Color(.5f, .5f, .55f));
+                m.SetColor("_Emission", slot switch
+                {
+                    "J_Coal" => new Color(1f, .3f, .05f) * 3.2f, "J_Glow" => new Color(1f, .4f, .09f) * 1.6f, "J_Soul" => new Color(.25f, .85f, 1f) * 2.4f, _ => Color.black
+                });
             });
         }
 

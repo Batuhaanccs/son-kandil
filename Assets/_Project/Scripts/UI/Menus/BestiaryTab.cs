@@ -1,3 +1,4 @@
+using SonKandil.Core.Events;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,9 +13,24 @@ namespace SonKandil.UI
         [SerializeField] private GameObject[] notes;
         [SerializeField] private GameObject creatures;
         [SerializeField] private TMP_Text caption;
+        [Tooltip("True while the creatures page covers the notebook: the Pause key then turns the page back.")]
+        [SerializeField] private BoolEventChannel pageOpenChannel;
+        [SerializeField] private VoidEventChannel pageCloseRequested;
 
         private void Awake() => GetComponent<Button>().onClick.AddListener(Turn);
-        private void OnEnable() => ShowCreatures(false);
+        private void OnEnable()
+        {
+            pageCloseRequested.Raised += Close;
+            ShowCreatures(false);
+        }
+
+        private void OnDisable()
+        {
+            pageCloseRequested.Raised -= Close;
+            pageOpenChannel.Raise(false);
+        }
+
+        private void Close() => ShowCreatures(false);
         private void Turn() => ShowCreatures(!creatures.activeSelf);
 
         public void OnCancel(BaseEventData eventData)
@@ -28,6 +44,7 @@ namespace SonKandil.UI
         {
             foreach (var note in notes) note.SetActive(!show);
             creatures.SetActive(show);
+            pageOpenChannel.Raise(show);
             caption.text = show ? "Deftere dön" : "Yaratıklar";
         }
     }

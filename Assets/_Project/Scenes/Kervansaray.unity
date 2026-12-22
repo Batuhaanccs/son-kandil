@@ -265571,6 +265571,8 @@ MonoBehaviour:
   - {fileID: 2063519708}
   creatures: {fileID: 142437737}
   caption: {fileID: 820828755}
+  pageOpenChannel: {fileID: 11400000, guid: 7094e9d2635fe214286b7f6cee62296d, type: 2}
+  pageCloseRequested: {fileID: 11400000, guid: 431d436cfc80aa545a62901c804b3996, type: 2}
 --- !u!114 &1676759328
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -299106,6 +299108,8 @@ MonoBehaviour:
   pauseToggleRequested: {fileID: 11400000, guid: 39b623f77b6d17b41aabd45cc2e4068c, type: 2}
   shopOpenChannel: {fileID: 11400000, guid: a81b954cebd60ef40a4071855d02dbf4, type: 2}
   shopCloseRequested: {fileID: 11400000, guid: 043b74ca30c70694396a9c13207043c7, type: 2}
+  pageOpenChannel: {fileID: 11400000, guid: 7094e9d2635fe214286b7f6cee62296d, type: 2}
+  pageCloseRequested: {fileID: 11400000, guid: 431d436cfc80aa545a62901c804b3996, type: 2}
   cutsceneChannel: {fileID: 11400000, guid: 4336669e2cd200444aecadc8305cdb1c, type: 2}
 --- !u!114 &1860538895
 MonoBehaviour:

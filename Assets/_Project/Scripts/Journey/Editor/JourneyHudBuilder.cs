@@ -169,6 +169,8 @@ namespace SonKandil.Journey.EditorTools
             var hudGroup = hudRoot.gameObject.AddComponent<CanvasGroup>();
             hudGroup.blocksRaycasts = hudGroup.interactable = false;
             Image hurtVeil = Box(Fill("HurtVeil", hudRoot), Color.clear), healVeil = Box(Fill("HealVeil", hudRoot), Color.clear);
+            // Blood and warmth gather at the edges; the middle of the view stays clear.
+            hurtVeil.sprite = healVeil.sprite = F.Load<Sprite>(F.Art + "ui_veil.png");
 
             var bl = new Vector2(0f, 0f);
             RectTransform facePlate = Plate("Face", hudRoot, bl, new Vector2(34f, 34f), new Vector2(166f, 166f));
