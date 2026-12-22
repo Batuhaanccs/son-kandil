@@ -66,8 +66,8 @@ MonoBehaviour:
   deadFrame: 11
   framesPerMetre: 0.55
   corpseSeconds: 9
-  alertCue: {fileID: 11400000, guid: cbb77555de6f8c9498a12fb10f1357d9, type: 2}
-  attackCue: {fileID: 11400000, guid: c9497f15f71aa084c8385716ef4a931a, type: 2}
-  hurtCue: {fileID: 11400000, guid: cbb77555de6f8c9498a12fb10f1357d9, type: 2}
-  deathCue: {fileID: 11400000, guid: 54f8a1a5e768493478b7c7c65da43430, type: 2}
+  alertCue: {fileID: 11400000, guid: 4792aaa385c3d5c42a044e6f5e5719c4, type: 2}
+  attackCue: {fileID: 11400000, guid: ebe2ed260e664be4396d9f2c28e818c8, type: 2}
+  hurtCue: {fileID: 11400000, guid: 6b38766f1952bb24682331aa1c4a0f6a, type: 2}
+  deathCue: {fileID: 11400000, guid: 3b0ffbc4ff45796419f8525537f6b9a7, type: 2}
   voiceVolume: 1

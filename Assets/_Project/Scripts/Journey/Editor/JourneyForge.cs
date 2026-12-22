@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SonKandil.AI.Perception;
 using SonKandil.Combat;
 using SonKandil.Core.Audio;
@@ -33,6 +34,24 @@ namespace SonKandil.Journey.EditorTools
         }
 
         public static SoundCue Cue(string name) => string.IsNullOrEmpty(name) ? null : Load<SoundCue>("Assets/_Project/Data/Audio/" + name + ".asset");
+        public static UnityEngine.Audio.AudioMixerGroup Mixer(string group) => Load<UnityEngine.Audio.AudioMixer>("Assets/_Project/Audio/SonKandil.mixer").FindMatchingGroups(group)[0];
+
+        /// <summary>A sound that never stops and lives at one place: fire, falling lava.</summary>
+        public static void Hum(GameObject on, string clip, float volume, float near, float far)
+        {
+            var a = on.AddComponent<AudioSource>();
+            a.clip = Load<AudioClip>("Assets/_Project/Audio/" + clip);
+            a.outputAudioMixerGroup = Mixer("Ambience");
+            a.loop = a.playOnAwake = true;
+            a.spatialBlend = 1f;
+            a.dopplerLevel = 0f;
+            a.rolloffMode = AudioRolloffMode.Linear;
+            a.minDistance = near;
+            a.maxDistance = far;
+            a.volume = volume;
+            a.priority = 200;
+        }
+
         public static T Channel<T>(string name) where T : UnityEngine.Object => Load<T>("Assets/_Project/Data/Events/" + name + ".asset");
         public static PooledObject Fx(string name) => Load<GameObject>("Assets/_Project/Prefabs/Effects/" + name + ".prefab").GetComponent<PooledObject>();
 
@@ -310,8 +329,12 @@ namespace SonKandil.Journey.EditorTools
             FiendData slash = Move("Slash", FiendAttack.Claw, 0f, 5.6f, .6f, .3f, .45f, .9f, 20f, 4, 5, d => d.attackCue = Cue("SFX_Dash"));
             FiendData fan = Move("Fan", FiendAttack.Bolt, 5f, 60f, .75f, .35f, .5f, 1.3f, 11f, 7, 6, d => { d.bolt = skull; d.boltCount = 7; d.boltSpread = 34f; d.boltSpeed = 15f; d.lead = .2f; });
             FiendData stream = Move("Stream", FiendAttack.Bolt, 6f, 60f, .9f, 1.9f, .6f, 1.5f, 8f, 7, 6, d => { d.bolt = skull; d.boltCount = 1; d.boltSpeed = 21f; d.lead = .55f; d.volleys = 14; d.volleySweep = 2.4f; });
-            FiendData quake = Move("Quake", FiendAttack.Ring, 0f, 26f, .8f, .3f, .6f, 1.4f, 15f, 4, 5, d => { d.ring = ring; d.areaRadius = 30f; d.ringSpeed = 14f; d.attackCue = Cue("SFX_Tepegoz_Roar"); });
-            FiendData leap = Move("Leap", FiendAttack.Leap, 8f, 40f, .7f, .85f, .7f, 1.2f, 22f, 4, 5, d => { d.areaRadius = 5.5f; d.attackCue = Cue("SFX_Tepegoz_Roar"); });
+            SoundCue roar = Voice("SFX_Erlik_Roar", 3, 12f, 150f), growl = Voice("SFX_Erlik_Growl", 3, 8f, 90f), blade = Voice("SFX_Erlik_Blade", 2, 7f, 60f),
+                laugh = Voice("SFX_Erlik_Laugh", 0, 14f, 160f), fall = Voice("SFX_Erlik_Death", 0, 16f, 180f);
+            slash.attackCue = blade;
+            EditorUtility.SetDirty(slash);
+            FiendData quake = Move("Quake", FiendAttack.Ring, 0f, 26f, .8f, .3f, .6f, 1.4f, 15f, 4, 5, d => { d.ring = ring; d.areaRadius = 30f; d.ringSpeed = 14f; d.attackCue = roar; });
+            FiendData leap = Move("Leap", FiendAttack.Leap, 8f, 40f, .7f, .85f, .7f, 1.2f, 22f, 4, 5, d => { d.areaRadius = 5.5f; d.attackCue = growl; });
             FiendData rain = Move("Rain", FiendAttack.Rain, 0f, 60f, 1f, 1.8f, .5f, 1.4f, 16f, 7, 9, d => { d.mark = mark; d.boltCount = 5; d.volleys = 3; d.areaRadius = 2.6f; d.markDelay = 1.05f; d.markScatter = 8f; d.lead = .5f; });
 
             Asset("Lord_Erlik", (LordData l) =>
@@ -331,10 +354,24 @@ namespace SonKandil.Journey.EditorTools
                 d.displayName = "Erlik Han"; d.maxHealth = 5400; d.flinchDamage = 100000; d.chaseSpeed = 5.2f; d.acceleration = 40f; d.damage = 26; d.attack = FiendAttack.Claw; d.attackRange = 5.6f;
                 d.frontArmor = .65f; d.armorAllAround = true; d.sightRange = 90f; d.sightAngle = 360f; d.memorySeconds = 60f; d.reelAt = .05f; d.reelSeconds = 5f;
                 d.framesPerMetre = .55f; d.hurtFrame = 10; d.deadFrame = 11; d.windupFrame = 4; d.strikeFrame = 5; d.corpseSeconds = 9f; d.embers = 24; d.dropChance = 0f; d.voiceVolume = 1f;
-                d.alertCue = Cue("SFX_Tepegoz_Roar"); d.attackCue = Cue("SFX_Dash"); d.hurtCue = Cue("SFX_Tepegoz_Roar"); d.deathCue = Cue("SFX_Tepegoz_Death");
+                d.alertCue = laugh; d.attackCue = blade; d.hurtCue = growl; d.deathCue = fall;
             });
             _brain = null;
         }
+
+        private static SoundCue Voice(string name, int takes, float near, float far) => Asset<SoundCue>(name, c =>
+        {
+            const string folder = "Assets/_Project/Audio/SFX/Journey/";
+            c.clips = takes == 0 ? new[] { Load<AudioClip>(folder + name + ".wav") }
+                : Enumerable.Range(1, takes).Select(n => Load<AudioClip>(folder + name + "_0" + n + ".wav")).ToArray();
+            c.output = Mixer("SFX");
+            c.volume = Vector2.one;
+            c.pitch = new Vector2(.96f, 1.03f);
+            c.spatialBlend = .8f;
+            c.minDistance = near;
+            c.maxDistance = far;
+            c.priority = 10;
+        });
 
         /// <summary>Set while a lord is being made: the creature gets this mind.</summary>
         private static LordData _brain;

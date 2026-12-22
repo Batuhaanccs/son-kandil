@@ -23,7 +23,7 @@ namespace SonKandil.Journey.EditorTools
         [Serializable] public class Plan { public Meta meta; public Item[] items; }
         [Serializable] public class Meta
         {
-            public string name, numeral, title, epigraph, next, mesh, music;
+            public string name, numeral, title, epigraph, next, mesh, music, calm, fight, bed; public float calmVolume, fightVolume, bedVolume;
             public RockPlan rock; public SkyPlan sky; public SunPlan sun; public FogPlan fog; public AmbientPlan ambient; public float killY; public int arms; public string painting, closing, closingPainting; public MoodPlan[] moods;
         }
         [Serializable] public class RockPlan { public string name, wall, floor, masonry, masonryFloor; public float[] scale, tint; }
@@ -169,6 +169,20 @@ namespace SonKandil.Journey.EditorTools
             var arsenal = player.GetComponent<Arsenal>();
             F.Set(arsenal, "startingArms", Mathf.Max(1, m.arms));
             PrefabUtility.RecordPrefabInstancePropertyModifications(arsenal);
+
+            // Every chapter has its own songs and its own air.
+            void Song(string track, string clip)
+            {
+                var source = music.transform.Find(track).GetComponent<AudioSource>();
+                source.clip = F.Load<AudioClip>("Assets/_Project/Audio/" + clip);
+                if (track == "Bed") source.volume = m.bedVolume;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(source);
+            }
+            Song("Calm", "Music/" + m.calm);
+            Song("Fight", "Music/" + m.fight);
+            Song("Bed", "Ambience/" + m.bed);
+            F.Set(music, "calmVolume", m.calmVolume, "fightVolume", m.fightVolume);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(music);
 
             // Rock.
             var level = new GameObject("Level");
@@ -349,7 +363,7 @@ namespace SonKandil.Journey.EditorTools
             string texture = slot switch
             {
                 "J_Stone" => "t_flag", "J_Tuff" => "t_tuff", "J_Wood" => "t_walnut", "J_Iron" => "t_steel", "J_Brass" => "t_brass",
-                "J_Cloth" => "t_sleeve", "J_Marble" => "t_marble", "J_Root" => "t_root", "J_Tile" => "t_tile", _ => null
+                "J_Cloth" => "t_sleeve", "J_Marble" => "t_marble", "J_Root" => "t_root", "J_Tile" => "t_tile", "J_OldBone" => "t_bone", _ => null
             };
             return F.Mat(slot, "Universal Render Pipeline/Simple Lit", m =>
             {
@@ -360,11 +374,11 @@ namespace SonKandil.Journey.EditorTools
                 if (texture != null) m.SetTexture("_BaseMap", F.Load<Texture2D>(F.Art + texture + ".png"));
                 else m.SetColor("_BaseColor", slot switch
                 {
-                    "J_Bone" => new Color(.62f, .54f, .4f), "J_Felt" => new Color(.36f, .29f, .22f), "J_Coal" => new Color(.2f, .05f, .02f), "J_Soul" => new Color(.05f, .2f, .25f), _ => new Color(.04f, .035f, .04f)
+                    "J_Bone" => new Color(.62f, .54f, .4f), "J_Felt" => new Color(.36f, .29f, .22f), "J_Coal" => new Color(.2f, .05f, .02f), "J_Soul" => new Color(.05f, .2f, .25f), "J_Glow" => new Color(.3f, .16f, .05f), _ => new Color(.04f, .035f, .04f)
                 });
-                if (slot is not ("J_Coal" or "J_Soul")) return;
+                if (slot is not ("J_Coal" or "J_Soul" or "J_Glow")) return;
                 m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", slot == "J_Coal" ? new Color(1f, .3f, .05f) * 3.2f : new Color(.25f, .85f, 1f) * 2.4f);
+                m.SetColor("_EmissionColor", slot switch { "J_Coal" => new Color(1f, .3f, .05f) * 3.2f, "J_Glow" => new Color(1f, .4f, .09f) * 1.6f, _ => new Color(.25f, .85f, 1f) * 2.4f });
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             });
         }
@@ -387,7 +401,7 @@ namespace SonKandil.Journey.EditorTools
                 capsule.radius = c.radius * s;
                 capsule.height = c.height * s;
             }
-            if (i.kind is "yurt" or "sarcophagus" or "throne")
+            if (i.kind is "yurt" or "sarcophagus" or "throne" or "ribs" or "skull" or "awning")
                 foreach (MeshFilter f in go.GetComponentsInChildren<MeshFilter>())
                 {
                     f.gameObject.layer = 6;
@@ -472,6 +486,7 @@ namespace SonKandil.Journey.EditorTools
                     m.SetFloat("_Fall", falls ? 1f : 0f);
                 })
                 : F.Mat("Water", "SonKandil/Still Water", _ => { });
+            if (i.type != "water") F.Hum(quad, "Ambience/AMB_Lava_Loop.wav", falls ? .9f : .6f, falls ? 5f : Mathf.Max(3f, Mathf.Min(i.w, i.d) * .5f), falls ? 38f : 20f + Mathf.Min(i.w, i.d) * .5f);
         }
 
         private static void Fire(Transform parent, Vector3 at, float size)
@@ -493,6 +508,7 @@ namespace SonKandil.Journey.EditorTools
             light.range = 11f * size;
             light.shadows = LightShadows.None;
             go.AddComponent<LightFlicker>();
+            F.Hum(go, "SFX/Kandil/SFX_Fire_Loop.wav", .5f, 1.2f, 9f + 4f * size);
         }
 
         private static SlidingDoor Door(Item i, Vector3 at, Quaternion turn, Transform parent, JourneyContext context)

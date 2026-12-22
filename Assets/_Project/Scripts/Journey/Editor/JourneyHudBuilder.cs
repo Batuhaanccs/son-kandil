@@ -141,10 +141,16 @@ namespace SonKandil.Journey.EditorTools
                 a.playOnAwake = false;
                 a.spatialBlend = 0f;
                 a.ignoreListenerPause = true;
+                a.outputAudioMixerGroup = F.Mixer("Music");
+                a.priority = 0;
                 return a;
             }
             F.Set(flow.AddComponent<JourneyMusic>(), "director", director, "context", context, "calm", Track("Calm", "MUS_Lose_EvilTemple.ogg"), "fight", Track("Fight", "MUS_Night_HeatedLands.mp3"),
                 "lord", Track("Lord", "MUS_Boss_Colossus.mp3"), "dawn", Track("Dawn", "MUS_Dawn_RiseOfTheEarlyDawn.mp3"));
+            var bed = Track("Bed", null);
+            bed.outputAudioMixerGroup = F.Mixer("Ambience");
+            bed.ignoreListenerPause = false;
+            bed.playOnAwake = true;
 
             var canvasGo = new GameObject("JourneyScreens", typeof(RectTransform)) { layer = 5 };
             canvasGo.transform.SetParent(rig.transform, false);
