@@ -99,7 +99,7 @@ namespace SonKandil.Journey
         {
             if (_prey != null && _prey.TryExecute(aim.forward))
             {
-                owner.Heal(finishHeal);
+                owner.Heal(finishHeal * context.Boons.FinishHeal);
                 context.Play(finishCue, aim.position);
                 context.Shake(aim.position, .8f, true);
                 Finished?.Invoke();

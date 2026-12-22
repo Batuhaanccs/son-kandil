@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 
 namespace SonKandil.Journey
 {
-    public enum JourneyPhase { Opening, Playing, Paused, Fallen, Finished, Epilogue }
+    public enum JourneyPhase { Opening, Playing, Paused, Fallen, Finished, Epilogue, Gift }
 
     /// <summary>Runs a chapter: opening card, checkpoints, death and return, pause, and the way to the next chapter.</summary>
     [DefaultExecutionOrder(20)]
@@ -67,6 +67,9 @@ namespace SonKandil.Journey
         public ChapterReport Report { get; private set; }
         public event Action<JourneyPhase> PhaseChanged;
         public event Action<string> Told;
+        /// <summary>Boons laid out, and how many may still be taken.</summary>
+        public event Action<Boon[], int> GiftsOffered;
+        private int _giftsLeft;
 
         private Coroutine _landing;
         private Memory _memory;
@@ -101,6 +104,7 @@ namespace SonKandil.Journey
         {
             if (JourneyCarryOver.HasLoad)
             {
+                context.Boons.Restore(JourneyCarryOver.Boons);
                 arsenal.Restore(JourneyCarryOver.Arms);
                 satchel.Restore(JourneyCarryOver.Ward, JourneyCarryOver.Relics, Array.Empty<PickupKind>());
             }
@@ -122,7 +126,7 @@ namespace SonKandil.Journey
         {
             Phase = phase;
             bool live = phase is JourneyPhase.Playing or JourneyPhase.Opening;
-            Time.timeScale = phase is JourneyPhase.Paused or JourneyPhase.Finished or JourneyPhase.Epilogue ? 0f : 1f;
+            Time.timeScale = phase is JourneyPhase.Paused or JourneyPhase.Finished or JourneyPhase.Epilogue or JourneyPhase.Gift ? 0f : 1f;
             if (phase == JourneyPhase.Playing) input.EnableGameplay(); else input.EnableMenuOnly();
             Cursor.lockState = live ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !live;
@@ -242,10 +246,26 @@ namespace SonKandil.Journey
             foreach (SecretPlace s in secrets) if (s.Found) found++;
             Report = new ChapterReport(slain, total, found, secrets.Length, satchel.Relics, _deaths, _seconds,
                 JourneyRecords.Offer(numeral, _seconds), context.Hardship.Current.title);
-            JourneyCarryOver.Store(arsenal.Snapshot(), context.PlayerHealth.Current, satchel.Ward, satchel.Relics);
+            _giftsLeft = found == secrets.Length ? 2 : 1;
+            WriteRoad();
+            Enter(JourneyPhase.Finished);
+        }
+
+        private void WriteRoad()
+        {
+            JourneyCarryOver.Store(arsenal.Snapshot(), context.PlayerHealth.Current, satchel.Ward, satchel.Relics, context.Boons.Write());
             if (!HasNext) JourneyCarryOver.Forget();
             else if (Application.CanStreamedLevelBeLoaded(nextScene)) JourneyCarryOver.Write(nextScene);
-            Enter(JourneyPhase.Finished);
+        }
+
+        public void TakeGift(Boon boon)
+        {
+            if (Phase != JourneyPhase.Gift || _giftsLeft <= 0) return;
+            context.Boons.Take(boon);
+            _giftsLeft--;
+            WriteRoad();
+            if (_giftsLeft > 0 && context.Boons.AnyLeft) GiftsOffered?.Invoke(context.Boons.Offer(3), _giftsLeft);
+            else GoOn();
         }
 
         public void Continue()
@@ -255,6 +275,17 @@ namespace SonKandil.Journey
                 Enter(JourneyPhase.Epilogue);
                 return;
             }
+            if (HasNext && Phase == JourneyPhase.Finished && context.Boons.AnyLeft)
+            {
+                Enter(JourneyPhase.Gift);
+                GiftsOffered?.Invoke(context.Boons.Offer(3), _giftsLeft);
+                return;
+            }
+            GoOn();
+        }
+
+        private void GoOn()
+        {
             Time.timeScale = 1f;
             if (HasNext && Application.CanStreamedLevelBeLoaded(nextScene)) SceneManager.LoadScene(nextScene);
             else LeaveToMenu();

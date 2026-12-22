@@ -168,6 +168,33 @@ namespace SonKandil.Journey.EditorTools
             return Asset<HardshipChoice>("HardshipChoice", c => Set(c, "choices", all, "normal", 1));
         }
 
+        public static Boon[] AllBoons()
+        {
+            int n = 0;
+            Boon Make(string id, string title, string effect, string tale, Action<Boon> set)
+            {
+                int cell = n++;
+                return Asset<Boon>("Boon_" + id, b =>
+                {
+                    b.id = id; b.title = title; b.effect = effect; b.tale = tale;
+                    b.art = Load<Texture2D>(Art + "boons.png");
+                    b.artCell = new Rect(cell % 4 * .25f, cell < 4 ? .5f : 0f, .25f, .5f);
+                    set(b);
+                });
+            }
+            return new[]
+            {
+                Make("umay", "Umay'ın Kanadı", "En yüksek can +40", "Doğanı da öleni de kanadının altında tutar.", b => b.health = 40f),
+                Make("asena", "Asena'nın Dişi", "Yatağanla bitirince iki kat can", "Aç kurt avını yarım bırakmaz.", b => b.finishHeal = 2f),
+                Make("ulgen", "Ülgen'in Közü", "Kandil yarı hızda söner", "Göğün ocağından kopmuş tek köz.", b => b.flameDrain = .5f),
+                Make("alaz", "Alaz Han'ın Soluğu", "Alev savurmak daha ucuz, daha geniş", "Ateşin iyesi nefesini sana ödünç verdi.", b => { b.burstCost = .68f; b.burstRadius = 1.35f; }),
+                Make("ergenekon", "Ergenekon Çekici", "Bütün silahlara yarı fazla mermi", "Demir dağı eriten ocakta dövüldü.", b => b.ammoCapacity = 1.5f),
+                Make("tulpar", "Tulpar'ın Nalı", "Atılma yarı sürede dolar", "Rüzgâr onun ardından yetişemez.", b => b.dashCooldown = .5f),
+                Make("korkut", "Korkut Ata'nın Duası", "Her darbe %20 hafif", "Kopuz susmadıkça sana kem göz değmez.", b => b.damageTaken = .8f),
+                Make("tunga", "Alp Er Tunga'nın Öfkesi", "Silahlar %20 sert vurur", "Issız dünya onun kılıcını hâlâ arar.", b => b.weaponDamage = 1.2f)
+            };
+        }
+
         /// <summary>When set, existing generated prefabs and data are written again (references to them survive).</summary>
         public static bool Rewrite = true;
         private static bool Missing(string path) => Rewrite || AssetDatabase.LoadAssetAtPath<GameObject>(path) == null;

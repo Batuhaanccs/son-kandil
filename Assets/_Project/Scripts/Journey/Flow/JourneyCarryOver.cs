@@ -16,9 +16,10 @@ namespace SonKandil.Journey
         [Serializable]
         private sealed class Page
         {
-            public string scene, numeral;
+            public string scene;
             public bool[] owned;
             public int[] kinds, counts;
+            public string[] boons;
             public int current, ward, relics;
             public float health;
         }
@@ -28,16 +29,18 @@ namespace SonKandil.Journey
         public static float Health { get; private set; }
         public static int Ward { get; private set; }
         public static int Relics { get; private set; }
+        public static string[] Boons { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Clear() => HasLoad = false;
 
-        public static void Store((bool[], Dictionary<PickupKind, int>, int) arms, float health, int ward, int relics)
+        public static void Store((bool[], Dictionary<PickupKind, int>, int) arms, float health, int ward, int relics, string[] boons)
         {
             Arms = arms;
             Health = health;
             Ward = ward;
             Relics = relics;
+            Boons = boons;
             HasLoad = true;
         }
 
@@ -46,7 +49,7 @@ namespace SonKandil.Journey
         {
             var page = new Page
             {
-                scene = nextScene, owned = Arms.owned, current = Arms.current, health = Health, ward = Ward, relics = Relics,
+                scene = nextScene, owned = Arms.owned, current = Arms.current, health = Health, ward = Ward, relics = Relics, boons = Boons,
                 kinds = Arms.ammo.Keys.Select(k => (int)k).ToArray(), counts = Arms.ammo.Values.ToArray()
             };
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(page));
@@ -73,7 +76,7 @@ namespace SonKandil.Journey
             Page p = Read();
             var ammo = new Dictionary<PickupKind, int>();
             for (int i = 0; i < Mathf.Min(p.kinds.Length, p.counts.Length); i++) ammo[(PickupKind)p.kinds[i]] = p.counts[i];
-            Store((p.owned, ammo, p.current), p.health, p.ward, p.relics);
+            Store((p.owned, ammo, p.current), p.health, p.ward, p.relics, p.boons);
             return true;
         }
 

@@ -51,8 +51,9 @@ namespace SonKandil.Journey
 
         public float Flame => _flame;
         public float Normalized => _flame / maxFlame;
-        public float BurstCost => burstCost;
-        public bool CanBurst => _flame >= burstCost && Time.time >= _ready;
+        public float MaxFlame => maxFlame;
+        public float BurstCost => burstCost * context.Boons.BurstCost;
+        public bool CanBurst => _flame >= BurstCost && Time.time >= _ready;
         /// <summary>Safe rooms and cinematics stop the slow burn.</summary>
         public bool Sheltered { get; set; }
 
@@ -80,7 +81,7 @@ namespace SonKandil.Journey
         {
             float dt = Time.deltaTime;
             if (!owner.IsAlive) return;
-            if (!Sheltered) SetFlame(_flame - drainPerSecond * dt);
+            if (!Sheltered) SetFlame(_flame - drainPerSecond * context.Boons.FlameDrain * dt);
             if (_flame <= 0f && Time.time >= _darkTick)
             {
                 _darkTick = Time.time + 1f;
@@ -109,20 +110,20 @@ namespace SonKandil.Journey
         private void TryBurst()
         {
             if (!owner.IsAlive || Time.time < _ready) return;
-            if (_flame < burstCost)
+            if (_flame < BurstCost)
             {
                 _ready = Time.time + .25f;
                 context.Play(emptyCue, transform.position);
                 return;
             }
             _ready = Time.time + burstCooldown;
-            SetFlame(_flame - burstCost);
+            SetFlame(_flame - BurstCost);
             _flash = 1f;
             Vector3 center = owner.transform.position + Vector3.up;
             context.Effect(burstEffect, center, Quaternion.identity);
             context.Play(burstCue, center);
             context.Shake(center, .9f, true);
-            int n = Physics.OverlapSphereNonAlloc(center, burstRadius, Hits, affected, QueryTriggerInteraction.Collide);
+            int n = Physics.OverlapSphereNonAlloc(center, burstRadius * context.Boons.BurstRadius, Hits, affected, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++)
             {
                 Vector3 at = Hits[i].bounds.center;

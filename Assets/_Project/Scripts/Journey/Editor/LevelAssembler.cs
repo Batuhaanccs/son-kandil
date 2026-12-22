@@ -107,6 +107,9 @@ namespace SonKandil.Journey.EditorTools
             contextGo.transform.SetParent(rig.transform, false);
             var context = contextGo.AddComponent<JourneyContext>();
             F.Set(context, "hardship", F.Hardships());
+            var boons = player.gameObject.AddComponent<Boons>();
+            F.Set(boons, "all", F.AllBoons(), "health", player.GetComponent<Health>(), "dash", player.GetComponent<PlayerDash>());
+            F.Set(context, "boons", boons);
             F.Set(look, "lookSpeed", F.LookSpeed());
             Transform eye = look.CameraRoot;
             var lampGo = new GameObject("HandLamp");
