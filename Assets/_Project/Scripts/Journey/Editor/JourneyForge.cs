@@ -279,7 +279,7 @@ namespace SonKandil.Journey.EditorTools
                 Set(view, "sprite", quad.GetComponent<MeshRenderer>(), "flames", flames);
                 Set(fiend, "view", view, "vision", vision, "hearing", hearing,
                     "bodies", new Collider[] { capsule, sphere }, "muzzle", muzzle.transform,
-                    "slamEffect", Fx("FX_GateHit"), "deathEffect", Fx("FX_ImpactIchor"));
+                    "slamEffect", Fx("FX_GateHit"), "deathEffect", Fx("FX_ImpactIchor"), "shards", Shards(), "tearCue", Voice("SFX_Fiend_Tear", 3, 4f, 50f));
                 if (_brain != null)
                 {
                     Set(root.AddComponent<LordMind>(), "data", _brain);
@@ -353,7 +353,7 @@ namespace SonKandil.Journey.EditorTools
             {
                 d.displayName = "Erlik Han"; d.maxHealth = 5400; d.flinchDamage = 100000; d.chaseSpeed = 5.2f; d.acceleration = 40f; d.damage = 26; d.attack = FiendAttack.Claw; d.attackRange = 5.6f;
                 d.frontArmor = .65f; d.armorAllAround = true; d.sightRange = 90f; d.sightAngle = 360f; d.memorySeconds = 60f; d.reelAt = .05f; d.reelSeconds = 5f;
-                d.framesPerMetre = .55f; d.hurtFrame = 10; d.deadFrame = 11; d.windupFrame = 4; d.strikeFrame = 5; d.corpseSeconds = 9f; d.embers = 24; d.dropChance = 0f; d.voiceVolume = 1f;
+                d.framesPerMetre = .55f; d.hurtFrame = 10; d.deadFrame = 11; d.windupFrame = 4; d.strikeFrame = 5; d.corpseSeconds = 9f; d.tearAt = 0f; d.embers = 24; d.dropChance = 0f; d.voiceVolume = 1f;
                 d.alertCue = laugh; d.attackCue = blade; d.hurtCue = growl; d.deathCue = fall;
             });
             _brain = null;
@@ -372,6 +372,32 @@ namespace SonKandil.Journey.EditorTools
             c.maxDistance = far;
             c.priority = 10;
         });
+
+        /// <summary>Seven torn pieces. Their middles are the same points the sprite shader cuts around.</summary>
+        private static PooledObject Shards()
+        {
+            const string path = Prefabs + "FiendShards.prefab";
+            var made = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (made != null) return made.GetComponent<PooledObject>();
+            var middles = new[] { new Vector2(.50f, .80f), new Vector2(.27f, .62f), new Vector2(.73f, .62f), new Vector2(.50f, .55f), new Vector2(.36f, .33f), new Vector2(.64f, .33f), new Vector2(.50f, .12f) };
+            var root = new GameObject("FiendShards");
+            root.AddComponent<PooledObject>();
+            var shards = root.AddComponent<FiendShards>();
+            var pieces = new Renderer[middles.Length];
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                pieces[i] = Quad(root, "Shard" + i, null, Vector3.zero, Vector2.one, 0).GetComponent<MeshRenderer>();
+                pieces[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            Set(shards, "pieces", pieces);
+            var so = new SerializedObject(shards);
+            SerializedProperty list = so.FindProperty("middles");
+            list.arraySize = middles.Length;
+            for (int i = 0; i < middles.Length; i++) list.GetArrayElementAtIndex(i).vector2Value = middles[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Save(root, "FiendShards");
+            return Load<GameObject>(path).GetComponent<PooledObject>();
+        }
 
         /// <summary>Set while a lord is being made: the creature gets this mind.</summary>
         private static LordData _brain;

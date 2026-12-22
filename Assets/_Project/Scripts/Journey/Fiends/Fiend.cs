@@ -25,6 +25,8 @@ namespace SonKandil.Journey
         [SerializeField] private Transform muzzle;
         [SerializeField] private PooledObject slamEffect;
         [SerializeField] private PooledObject deathEffect;
+        [SerializeField] private PooledObject shards;
+        [SerializeField] private SoundCue tearCue;
 
         public FiendData Data { get; private set; }
         /// <summary>The attack it is about to use: its own, or one a lord has chosen.</summary>
@@ -57,7 +59,7 @@ namespace SonKandil.Journey
         public bool HasArrived => !_agent.isOnNavMesh || (!_agent.pathPending && _agent.remainingDistance <= _agent.stoppingDistance + .4f);
 
         private NavMeshAgent _agent;
-        private float _nextAttack, _nextLook, _burnUntil, _burnTick, _fervorUntil, _pain;
+        private float _nextAttack, _nextLook, _burnUntil, _burnTick, _fervorUntil, _pain, _blow, _blowAt;
         private bool _reeled, _executed;
         private Vector3 _shove;
         private IMoveChooser _chooser;
@@ -311,6 +313,10 @@ namespace SonKandil.Journey
         private void OnDamaged(DamageInfo info)
         {
             view.Flash();
+            // The pellets of one shot arrive together and count as one blow.
+            if (Time.time - _blowAt > .06f) _blow = 0f;
+            _blowAt = Time.time;
+            _blow += info.Amount;
             if (!IsAlive) return;
             Remember();
             _pain += info.Amount;
@@ -340,11 +346,22 @@ namespace SonKandil.Journey
             foreach (Collider c in bodies) if (c != null) c.enabled = false;
             Voice(Data.deathCue);
             Context.Effect(deathEffect, Muzzle, Quaternion.identity);
+            if (Data.tearAt > 0f && (_executed || _blow >= Data.tearAt * Health.Max)) Tear(info.Direction);
             Context.DropEmbers(Muzzle, IsBurning ? Data.embers * 2 : Data.embers, Data.emberFlame);
             if (_executed) Context.DropItem(PickupKind.Vigor, Muzzle);
             else if (Context.TryGetNeed(out PickupKind need)) Context.DropItem(need, Muzzle);
             else if (UnityEngine.Random.value < Data.dropChance) Context.DropItem(Data.drop, Muzzle);
             Context.ReportDeath(this);
+        }
+
+        private void Tear(Vector3 blow)
+        {
+            PooledObject torn = Context.Effect(shards, transform.position, Quaternion.identity);
+            if (torn == null || !torn.TryGetComponent(out FiendShards pieces)) return;
+            pieces.Break(view.Drawing, Data.hurtFrame, blow, Context.PlayerChest);
+            view.Vanish();
+            Context.Play(tearCue, Muzzle);
+            Context.Shake(transform.position, .45f);
         }
 
         public void Voice(SoundCue cue) => Context.Play(cue, Muzzle, Data.voiceVolume);

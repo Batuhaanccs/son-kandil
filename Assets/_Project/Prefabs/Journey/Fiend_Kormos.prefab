@@ -5101,6 +5101,8 @@ MonoBehaviour:
   muzzle: {fileID: 2547802585536128688}
   slamEffect: {fileID: 4932868606006895042, guid: 46956adcc44e78848a12c1f99c15d937, type: 3}
   deathEffect: {fileID: 3957663502953614019, guid: ae8a993ac3e19b348a39c7f46660bd2e, type: 3}
+  shards: {fileID: 2443114316367307340, guid: ba0f808c9c5e3484184d58b229819d91, type: 3}
+  tearCue: {fileID: 11400000, guid: ee96017d45d08ee4abf61b67f05c6b81, type: 2}
 --- !u!114 &256760627835069864
 MonoBehaviour:
   m_ObjectHideFlags: 0

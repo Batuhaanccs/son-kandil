@@ -32,6 +32,15 @@ namespace SonKandil.Journey
             if (flames != null) flames.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
+        public Renderer Drawing => sprite;
+
+        /// <summary>The drawing is gone: torn to shards.</summary>
+        public void Vanish()
+        {
+            sprite.enabled = false;
+            if (flames != null) flames.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
         public void Hold(int frame)
         {
             if (_held != frame) _squash = 1f;

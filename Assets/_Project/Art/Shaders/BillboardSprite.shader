@@ -32,6 +32,7 @@ Shader "SonKandil/Billboard Sprite"
         _Flash ("Flash", Range(0,1)) = 0
         _Dissolve ("Dissolve", Range(0,1)) = 0
         _EyeBoost ("Eye Boost", Float) = 1
+        [HideInInspector] _Shard ("Torn Piece (middle, roll, number)", Vector) = (0,0,0,0)
     }
 
     SubShader
@@ -69,6 +70,7 @@ Shader "SonKandil/Billboard Sprite"
             UNITY_DEFINE_INSTANCED_PROP(float, _Flash)
             UNITY_DEFINE_INSTANCED_PROP(float, _Dissolve)
             UNITY_DEFINE_INSTANCED_PROP(float, _EyeBoost)
+            UNITY_DEFINE_INSTANCED_PROP(float4, _Shard)
         UNITY_INSTANCING_BUFFER_END(PerInstance)
 
         struct Attributes
@@ -105,6 +107,38 @@ Shader "SonKandil/Billboard Sprite"
             #if defined(_OMIT_ATLAS_REGION)
             if (all(uv >= _OmitRect.xy) && all(uv < _OmitRect.zw)) discard;
             #endif
+        }
+
+        // A torn piece of the drawing: xy = its middle, z = roll, w = piece number (0 = whole drawing)
+        // plus how brightly its torn edge glows (.0 to .99).
+        float2 ShardCorner(float2 positionOS, float2 uv, float4 shard)
+        {
+            if (shard.w < 0.5) return positionOS;
+            float2 p = uv - shard.xy;
+            float s = sin(shard.z), c = cos(shard.z);
+            return float2(p.x * c - p.y * s, p.x * s + p.y * c);
+        }
+
+        static const float2 ShardMiddles[7] = { float2(0.50, 0.80), float2(0.27, 0.62), float2(0.73, 0.62), float2(0.50, 0.55), float2(0.36, 0.33), float2(0.64, 0.33), float2(0.50, 0.12) };
+
+        // Cuts one piece out of the drawing and returns the glow of its torn edge.
+        half ClipShard(float2 uv, float4 shard)
+        {
+            if (shard.w < 0.5) return 0;
+            float2 cell = floor(uv * 48.0);
+            float2 p = (cell + 0.5) / 48.0 + (frac(sin(float2(dot(floor(cell / 3), float2(12.9, 78.2)), dot(floor(cell / 3), float2(39.3, 11.1)))) * 43758.5) - 0.5) * 0.055;
+            int nearest = 0;
+            float best = 9, second = 9;
+            for (int k = 0; k < 7; k++)
+            {
+                float2 d = p - ShardMiddles[k];
+                float q = dot(d, d);
+                if (q < best) { second = best; best = q; nearest = k; }
+                else second = min(second, q);
+            }
+            if (nearest != (int)floor(shard.w) - 1) discard;
+            float edge = sqrt(second) - sqrt(best);
+            return (half)(step(edge, 0.055) * (edge < 0.024 ? 1.0 : 0.4) * frac(shard.w));
         }
 
         half PixelHash(float2 uv)
@@ -151,6 +185,7 @@ Shader "SonKandil/Billboard Sprite"
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
+                input.positionOS.xy = ShardCorner(input.positionOS.xy, input.uv, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Shard));
                 float3 originWS, normalWS;
                 float3 positionWS = BillboardWorldPosition(input.positionOS.xyz, originWS, normalWS);
                 o.positionWS = positionWS;
@@ -171,6 +206,7 @@ Shader "SonKandil/Billboard Sprite"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 ClipProp(input.uv);
+                half torn = ClipShard(input.localUV, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Shard));
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
                 clip(albedo.a - _Cutoff);
 
@@ -243,8 +279,8 @@ Shader "SonKandil/Billboard Sprite"
                 color += emission * fogKeep;
 
                 // Glowing ember edge while dissolving
-                if (dissolveEdge > 0.001h)
-                    color = lerp(color, _DissolveColor.rgb, dissolveEdge * dissolveEdge);
+                if (dissolveEdge + torn > 0.001h)
+                    color = lerp(color, _DissolveColor.rgb, max(dissolveEdge * dissolveEdge, torn));
 
                 // Hit flash
                 half flash = (half)UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Flash);
@@ -290,6 +326,7 @@ Shader "SonKandil/Billboard Sprite"
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
+                input.positionOS.xy = ShardCorner(input.positionOS.xy, input.uv, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Shard));
                 float3 originWS = TransformObjectToWorld(float3(0, 0, 0));
                 float3 scale = float3(length(UNITY_MATRIX_M._m00_m10_m20), length(UNITY_MATRIX_M._m01_m11_m21), 1);
                 #if _CASTING_PUNCTUAL_LIGHT_SHADOW
@@ -317,6 +354,7 @@ Shader "SonKandil/Billboard Sprite"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 ClipProp(input.uv);
+                ClipShard(input.localUV, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Shard));
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a - _Cutoff);
                 half dissolve = (half)UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Dissolve);
                 if (dissolve > 0.001h)
@@ -356,6 +394,7 @@ Shader "SonKandil/Billboard Sprite"
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
+                input.positionOS.xy = ShardCorner(input.positionOS.xy, input.uv, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Shard));
                 float3 originWS, normalWS;
                 o.positionCS = TransformWorldToHClip(BillboardWorldPosition(input.positionOS.xyz, originWS, normalWS));
                 o.localUV = input.uv;
@@ -367,6 +406,7 @@ Shader "SonKandil/Billboard Sprite"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 ClipProp(input.uv);
+                ClipShard(input.localUV, UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Shard));
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a - _Cutoff);
                 half dissolve = (half)UNITY_ACCESS_INSTANCED_PROP(PerInstance, _Dissolve);
                 if (dissolve > 0.001h)

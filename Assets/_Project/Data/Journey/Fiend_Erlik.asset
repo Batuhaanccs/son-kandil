@@ -66,6 +66,7 @@ MonoBehaviour:
   deadFrame: 11
   framesPerMetre: 0.55
   corpseSeconds: 9
+  tearAt: 0
   alertCue: {fileID: 11400000, guid: 4792aaa385c3d5c42a044e6f5e5719c4, type: 2}
   attackCue: {fileID: 11400000, guid: ebe2ed260e664be4396d9f2c28e818c8, type: 2}
   hurtCue: {fileID: 11400000, guid: 6b38766f1952bb24682331aa1c4a0f6a, type: 2}
