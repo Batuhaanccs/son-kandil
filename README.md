@@ -30,7 +30,7 @@ The lamp is light, resource and weapon. Its flame shrinks over time and grows wi
 | E | Interact |
 | Esc | Pause |
 
-Hearths are checkpoints. Finishing a chapter saves the journey, and the menu then offers *Yolculuğa devam* and *Baştan başla*. Falling again and again at one place softens the blows there.
+Hearths are checkpoints. Finishing a chapter saves the journey, and the menu then offers *Yolculuğa devam* and *Baştan başla*. *Yol* opens the chapter map, where any chapter can be walked on its own without touching a saved journey. Falling again and again at one place softens the blows there.
 
 The original wave defence is still in the menu as *Nöbet* (five nights) and *Sonsuz* (endless). The sections after the run instructions describe it.
 
