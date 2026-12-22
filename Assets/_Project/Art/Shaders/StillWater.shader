@@ -5,6 +5,7 @@ Shader "SonKandil/Still Water"
     {
         _Deep ("Deep", Color) = (0.01,0.05,0.06,0.86)
         _Shine ("Shine", Color) = (0.25,0.75,0.7,1)
+        [HDR] _Heat ("Heat (lava)", Color) = (0,0,0,1)
         _Texel ("Texels per metre", Range(4,40)) = 12
         _Flow ("Flow", Range(0,2)) = 0.35
     }
@@ -25,7 +26,7 @@ Shader "SonKandil/Still Water"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                half4 _Deep, _Shine;
+                half4 _Deep, _Shine, _Heat;
                 float _Texel, _Flow;
             CBUFFER_END
             struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; };
@@ -62,6 +63,9 @@ Shader "SonKandil/Still Water"
                 #endif
                 half rim = pow(1 - saturate(dot(view, n)), 4);
                 half3 c = _Deep.rgb + _Shine.rgb * (step(0.67, w) * 0.10 + rim * 0.22) + lit * _Shine.rgb;
+                // Molten: a dark crust drifts over the glow.
+                half crust = smoothstep(0.42, 0.62, w);
+                c += _Heat.rgb * (0.12 + 0.88 * crust) * (0.8 + 0.2 * step(0.7, w));
                 return half4(MixFog(c, i.fog), saturate(_Deep.a + rim * 0.1));
             }
             ENDHLSL

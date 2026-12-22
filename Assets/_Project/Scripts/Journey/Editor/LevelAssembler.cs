@@ -24,11 +24,12 @@ namespace SonKandil.Journey.EditorTools
         [Serializable] public class Meta
         {
             public string name, numeral, title, epigraph, next, mesh, music;
-            public RockPlan rock; public SkyPlan sky; public SunPlan sun; public FogPlan fog; public AmbientPlan ambient; public float killY; public int arms;
+            public RockPlan rock; public SkyPlan sky; public SunPlan sun; public FogPlan fog; public AmbientPlan ambient; public float killY; public int arms; public string painting, closing, closingPainting; public MoodPlan[] moods;
         }
         [Serializable] public class RockPlan { public string name, wall, floor, masonry, masonryFloor; public float[] scale, tint; }
         [Serializable] public class SkyPlan { public string name, painting; public float[] zenith, ground; }
         [Serializable] public class SunPlan { public float yaw, pitch, intensity; public float[] color; }
+        [Serializable] public class MoodPlan { public float[] light, fog; public float strength, blend, density, ambient; }
         [Serializable] public class FogPlan { public float[] color; public float density; }
         [Serializable] public class AmbientPlan { public float[] sky, equator, ground; }
         [Serializable] public class Point { public string fiend; public float x, y, z, yaw, delay; public int wave; public bool asleep; }
@@ -122,7 +123,7 @@ namespace SonKandil.Journey.EditorTools
             F.Set(context, "player", player, "playerHealth", health, "lamp", lamp, "pool", rig.GetComponentInChildren<SonKandil.Core.Pooling.PrefabPool>(true),
                 "sound", F.Channel<SonKandil.Core.Audio.SoundEventChannel>("SoundEvent"), "shake", F.Channel<SonKandil.Core.Events.ScreenShakeEventChannel>("ScreenShakeEvent"),
                 "noise", F.Channel<SonKandil.Core.Noise.NoiseEventChannel>("NoiseEvent"), "emberPrefab", Prefab<EmberMote>("Ember"),
-                "dropPrefabs", new UnityEngine.Object[] { P("Vigor"), P("Bullets"), P("Shells"), P("Bolts"), P("Bombs"), P("Storm") });
+                "dropPrefabs", new UnityEngine.Object[] { P("Vigor"), P("Kimiz"), P("Bullets"), P("Shells"), P("Bolts"), P("Bombs"), P("Storm") });
 
             var arsenal = player.gameObject.AddComponent<Arsenal>();
             F.Set(context, "arsenal", arsenal);
@@ -236,7 +237,7 @@ namespace SonKandil.Journey.EditorTools
                         break;
                     case "light": Glow(i, at, Group("Lights")); break;
                     case "panel": Panel(i, at, turn, Group("Murals")); break;
-                    case "water": Water(i, at, Group("Water")); break;
+                    case "water": case "lava": Water(i, at, Group("Water")); break;
                     case "secret": secrets.Add(Zone<SecretPlace>(i, at, turn, Group("Secrets"))); break;
                     case "exit": F.Set(Zone<ChapterExit>(i, at, turn, Group("Flow")), "director", director); break;
                     case "hurt":
@@ -273,9 +274,23 @@ namespace SonKandil.Journey.EditorTools
             }
 
             F.Set(director, "numeral", m.numeral, "title", m.title, "epigraph", m.epigraph, "nextScene", m.next ?? "",
+                "painting", Picture(m.painting), "closing", m.closing ?? "", "closingPainting", Picture(m.closingPainting),
                 "encounters", encounters.ToArray(), "hearths", hearths.ToArray(), "secrets", secrets.ToArray());
             F.Set(music, "encounters", encounters.ToArray());
             foreach (Component c in new Component[] { director, music }) PrefabUtility.RecordPrefabInstancePropertyModifications(c);
+
+            // A throne hall that changes with its lord: every light of the hall listens.
+            if (m.moods is { Length: > 1 })
+            {
+                Encounter throne = encounters.First(e => e.GetComponentsInChildren<SpawnPoint>().Any(p => p.fiend.prefab.GetComponent<LordMind>() != null));
+                Vector3 seat = throne.GetComponentsInChildren<SpawnPoint>()[0].transform.position;
+                HallMood.Mood[] moods = m.moods.Select(p => new HallMood.Mood { light = C(p.light), fog = C(p.fog), strength = p.strength, ambient = p.ambient, blend = p.blend, density = p.density }).ToArray();
+                var mood = new GameObject("HallMood").AddComponent<HallMood>();
+                Light[] near = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None)
+                    .Where(l => l.type == LightType.Point && l.gameObject.scene == scene && !l.transform.IsChildOf(rig.transform) && (l.transform.position - seat).sqrMagnitude < 55f * 55f).ToArray();
+                F.Set(mood, "context", context, "lights", near);
+                Moods(mood, moods);
+            }
 
             // Navigation: only the rock and solid props count; doors carve it at run time.
             foreach (SlidingDoor d in doors.Values) d.gameObject.SetActive(false);
@@ -382,6 +397,27 @@ namespace SonKandil.Journey.EditorTools
             if (flame > 0f) Fire(parent, at + Vector3.up * flame * s, i.kind == "torch" ? 1f : 1.7f);
         }
 
+        private static Texture2D Picture(string name) => string.IsNullOrEmpty(name) ? null : F.Load<Texture2D>(F.Art + name + ".png");
+
+        private static void Moods(HallMood target, HallMood.Mood[] moods)
+        {
+            var o = new SerializedObject(target);
+            void Fill(SerializedProperty p, HallMood.Mood m)
+            {
+                p.FindPropertyRelative("light").colorValue = m.light;
+                p.FindPropertyRelative("fog").colorValue = m.fog;
+                p.FindPropertyRelative("strength").floatValue = m.strength;
+                p.FindPropertyRelative("blend").floatValue = m.blend;
+                p.FindPropertyRelative("ambient").floatValue = m.ambient;
+                p.FindPropertyRelative("density").floatValue = m.density;
+            }
+            SerializedProperty phases = o.FindProperty("phases");
+            phases.arraySize = moods.Length - 1; // the last one is the light after his fall
+            for (int i = 0; i < moods.Length - 1; i++) Fill(phases.GetArrayElementAtIndex(i), moods[i]);
+            Fill(o.FindProperty("after"), moods[^1]);
+            o.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         /// <summary>Coloured light without a source: wet stone, gold, a holy place.</summary>
         private static void Glow(Item i, Vector3 at, Transform parent)
         {
@@ -424,7 +460,16 @@ namespace SonKandil.Journey.EditorTools
             quad.transform.SetParent(parent, false);
             quad.transform.SetPositionAndRotation(at, Quaternion.Euler(90f, 0f, 0f));
             quad.transform.localScale = new Vector3(i.w, i.d, 1f);
-            quad.GetComponent<MeshRenderer>().sharedMaterial = F.Mat("Water", "SonKandil/Still Water", _ => { });
+            quad.GetComponent<MeshRenderer>().sharedMaterial = i.type == "lava"
+                ? F.Mat("Lava", "SonKandil/Still Water", m =>
+                {
+                    m.SetColor("_Deep", new Color(.09f, .015f, .01f, 1f));
+                    m.SetColor("_Shine", new Color(.3f, .08f, .03f));
+                    m.SetColor("_Heat", new Color(3.4f, .85f, .12f));
+                    m.SetFloat("_Texel", 8f);
+                    m.SetFloat("_Flow", .22f);
+                })
+                : F.Mat("Water", "SonKandil/Still Water", _ => { });
         }
 
         private static void Fire(Transform parent, Vector3 at, float size)

@@ -87,6 +87,17 @@ namespace SonKandil.Journey.EditorTools
             return r.gameObject.AddComponent<CanvasGroup>();
         }
 
+        /// <summary>A 16:9 picture that covers the screen whatever its shape.</summary>
+        private static RawImage Painting(string name, Transform parent)
+        {
+            var i = Fill(name, parent).gameObject.AddComponent<RawImage>();
+            i.raycastTarget = false;
+            var fit = i.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = 16f / 9f;
+            return i;
+        }
+
         private static Button Press(string label, Transform parent, Vector2 at, out TMP_Text text)
         {
             RectTransform r = Rect(label, parent, new Vector2(.5f, .5f), new Vector2(.5f, .5f), at, new Vector2(420f, 74f));
@@ -132,7 +143,8 @@ namespace SonKandil.Journey.EditorTools
                 a.ignoreListenerPause = true;
                 return a;
             }
-            F.Set(flow.AddComponent<JourneyMusic>(), "director", director, "calm", Track("Calm", "MUS_Lose_EvilTemple.ogg"), "fight", Track("Fight", "MUS_Night_HeatedLands.mp3"));
+            F.Set(flow.AddComponent<JourneyMusic>(), "director", director, "context", context, "calm", Track("Calm", "MUS_Lose_EvilTemple.ogg"), "fight", Track("Fight", "MUS_Night_HeatedLands.mp3"),
+                "lord", Track("Lord", "MUS_Boss_Colossus.mp3"), "dawn", Track("Dawn", "MUS_Dawn_RiseOfTheEarlyDawn.mp3"));
 
             var canvasGo = new GameObject("JourneyScreens", typeof(RectTransform)) { layer = 5 };
             canvasGo.transform.SetParent(rig.transform, false);
@@ -160,9 +172,6 @@ namespace SonKandil.Journey.EditorTools
             RectTransform flamePlate = Plate("Flame", hudRoot, bl, new Vector2(206f, 34f), new Vector2(340f, 52f));
             RectTransform fill = Fill("Fill", flamePlate);
             Image flame = Box(fill, new Color(1f, .62f, .2f));
-            flame.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            flame.type = Image.Type.Filled;
-            flame.fillMethod = Image.FillMethod.Horizontal;
             for (int i = 1; i < 4; i++) Box(Rect("Notch", flamePlate, new Vector2(i * .25f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(4f, 46f)), Ink);
             Picture(Rect("Ember", flamePlate, new Vector2(0f, .5f), new Vector2(.5f, .5f), new Vector2(26f, 6f), new Vector2(66f, 66f)), "pickups", Cell(9));
             Image mark = Box(Rect("BurstReady", flamePlate, new Vector2(1f, .5f), new Vector2(0f, .5f), new Vector2(10f, 0f), new Vector2(14f, 14f)), new Color(1f, .8f, .35f));
@@ -222,16 +231,28 @@ namespace SonKandil.Journey.EditorTools
                 "ammoText", ammo, "armText", arm, "slots", slots, "sunKey", sun, "skullKey", skull, "messageGroup", messageGroup, "pickupGroup", gotGroup,
                 "messageText", messageText, "pickupText", gotText, "hurtVeil", hurtVeil, "healVeil", healVeil, "hurtArrow", arrow, "crosshair", ticks, "hitMark", hitGroup);
 
+            // ---- The lord's bar ----
+            RectTransform lordRoot = Rect("Lord", hudRoot, new Vector2(.5f, 1f), new Vector2(.5f, 1f), new Vector2(0f, -34f), new Vector2(980f, 96f));
+            var lordGroup = lordRoot.gameObject.AddComponent<CanvasGroup>();
+            TMP_Text lordName = Text(Rect("Name", lordRoot, new Vector2(.5f, 1f), new Vector2(.5f, 1f), Vector2.zero, new Vector2(980f, 56f)), "", 52f, new Color(1f, .5f, .3f), TextAlignmentOptions.Center, true);
+            RectTransform lordPlate = Plate("Life", lordRoot, new Vector2(.5f, 0f), Vector2.zero, new Vector2(980f, 34f));
+            Image lordTrail = Box(Fill("Trail", lordPlate), new Color(.55f, .1f, .06f)), lordFill = Box(Fill("Fill", lordPlate), Color.white);
+            foreach (float x in new[] { .33f, .66f }) Box(Rect("Notch", lordPlate, new Vector2(x, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(5f, 28f)), Ink);
+            F.Set(hudRoot.gameObject.AddComponent<LordBar>(), "context", context, "director", director, "group", lordGroup, "title", lordName, "fill", lordFill, "trail", lordTrail);
+
             // ---- Pages ----
             var curtain = Page("Curtain", top, Color.black);
             curtain.blocksRaycasts = curtain.interactable = false;
+            var low = new Vector2(.5f, 0f);
             RectTransform cardRoot = Fill("ChapterCard", top);
             var card = cardRoot.gameObject.AddComponent<CanvasGroup>();
-            RectTransform band = Rect("Band", cardRoot, mid, mid, new Vector2(0f, 40f), new Vector2(3000f, 420f));
-            Box(band, new Color(.02f, .01f, .01f, .72f));
-            TMP_Text numeral = Text(Rect("Numeral", cardRoot, mid, mid, new Vector2(0f, 190f), new Vector2(800f, 70f)), "I", 52f, Brass, TextAlignmentOptions.Center, true);
-            TMP_Text title = Text(Rect("Title", cardRoot, mid, mid, new Vector2(0f, 90f), new Vector2(1600f, 150f)), "", 124f, new Color(1f, .82f, .5f), TextAlignmentOptions.Center, true);
-            TMP_Text epigraph = Text(Rect("Epigraph", cardRoot, mid, mid, new Vector2(0f, -60f), new Vector2(1400f, 120f)), "", 38f, Cream, TextAlignmentOptions.Center, true);
+            Box(Fill("Back", cardRoot), Color.black);
+            RawImage cardPainting = Painting("Painting", cardRoot);
+            RectTransform band = Rect("Band", cardRoot, new Vector2(.5f, 0f), new Vector2(.5f, 0f), Vector2.zero, new Vector2(3000f, 430f));
+            Box(band, new Color(.02f, .01f, .01f, .66f));
+            TMP_Text numeral = Text(Rect("Numeral", cardRoot, low, mid, new Vector2(0f, 385f), new Vector2(800f, 70f)), "I", 52f, Brass, TextAlignmentOptions.Center, true);
+            TMP_Text title = Text(Rect("Title", cardRoot, low, mid, new Vector2(0f, 285f), new Vector2(1600f, 150f)), "", 124f, new Color(1f, .82f, .5f), TextAlignmentOptions.Center, true);
+            TMP_Text epigraph = Text(Rect("Epigraph", cardRoot, low, mid, new Vector2(0f, 140f), new Vector2(1400f, 120f)), "", 38f, Cream, TextAlignmentOptions.Center, true);
 
             var shade = new Color(.02f, .008f, .008f, .86f);
             CanvasGroup pause = Page("Pause", top, shade), death = Page("Death", top, new Color(.12f, .008f, .005f, .9f)), report = Page("Report", top, shade);
@@ -246,7 +267,17 @@ namespace SonKandil.Journey.EditorTools
             TMP_Text reportText = Text(Rect("Numbers", report.transform, mid, mid, new Vector2(0f, 60f), new Vector2(1000f, 300f)), "", 50f, Cream, TextAlignmentOptions.Center, true);
             Button next = Press("Yola devam", report.transform, new Vector2(0f, -210f), out TMP_Text nextLabel);
 
-            F.Set(canvasGo.AddComponent<JourneyMenus>(), "director", director, "hud", hudGroup, "card", card, "pausePage", pause, "deathPage", death, "reportPage", report, "curtain", curtain,
+            CanvasGroup epilogue = Page("Epilogue", top, Color.black);
+            RawImage closing = Painting("Painting", epilogue.transform);
+            Box(Rect("Band", epilogue.transform, low, low, Vector2.zero, new Vector2(3000f, 400f)), new Color(.02f, .01f, .01f, .62f));
+            TMP_Text epilogueText = Text(Rect("Words", epilogue.transform, low, mid, new Vector2(0f, 262f), new Vector2(1600f, 220f)), "", 44f, Cream, TextAlignmentOptions.Center, true);
+            Button end = Press("Kervansaraya dön", epilogue.transform, Vector2.zero, out _);
+            var endRect = (RectTransform)end.transform;
+            endRect.anchorMin = endRect.anchorMax = low;
+            endRect.anchoredPosition = new Vector2(0f, 74f);
+            curtain.transform.SetAsLastSibling();
+
+            F.Set(canvasGo.AddComponent<JourneyMenus>(), "epiloguePage", epilogue, "epilogueText", epilogueText, "cardPainting", cardPainting, "epiloguePainting", closing, "end", end, "director", director, "hud", hudGroup, "card", card, "pausePage", pause, "deathPage", death, "reportPage", report, "curtain", curtain,
                 "cardNumeral", numeral, "cardTitle", title, "cardEpigraph", epigraph, "reportTitle", reportTitle, "reportText", reportText, "continueLabel", nextLabel,
                 "resume", resume, "leave", leave, "rise", rise, "leaveAfterDeath", leaveDead, "next", next);
 
