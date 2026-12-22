@@ -6,9 +6,47 @@ Batuhan Tunç
 
 Keep the last *kandil* (oil lamp) burning for five nights at an Anatolian caravanserai. Travelers follow its light across the steppe, and creatures from folklore hunt them on the road. Leave the ramparts to escort stragglers, open the wicket to let them through, and get back to the main gate before the horde breaks it. A brighter flame brings more gold and a larger siege.
 
+## Yolculuk, the journey
+
+The main game. The caravanserai has fallen and Erlik Han has swallowed the sun. The watchman takes the last kandil in his left hand and walks down through three chapters to bring the fire back.
+
+| Chapter | Place | Ends with |
+|---|---|---|
+| I · Kül Bozkırı | Ash steppe, a ruined shrine, the sinkhole | The way down opens |
+| II · Derin Şehir | Underground market, flooded cistern, air shaft, temple | The temple's guard falls |
+| III · Erlik'in Sarayı | Burning lake, iron yard, forge, cells, throne hall | Erlik Han |
+
+The lamp is light, resource and weapon. Its flame shrinks over time and grows with the embers creatures leave behind. A burst of flame tears dark curtains and burns through armour. A badly hurt creature reels with a glowing outline: finish it with the yatağan to recover health.
+
+| Input | In the journey |
+|---|---|
+| WASD / mouse | Move / look |
+| Left Shift / Space | Run / jump (clear Erlik's fire rings) |
+| Left click or Enter | Fire |
+| 1–5 or wheel | Kubur, Alaybozan, Zemberek, Humbara, Yada Taşı, once found |
+| Right click | Burst of flame from the kandil |
+| F | Yatağan |
+| E | Interact |
+| Esc | Pause |
+
+Hearths are checkpoints. Finishing a chapter saves the journey, and the menu then offers *Yolculuğa devam* and *Baştan başla*. Falling again and again at one place softens the blows there.
+
+The original wave defence is still in the menu as *Nöbet* (five nights) and *Sonsuz* (endless). The sections after the run instructions describe it.
+
+### How the journey maps to the 3D rubric
+
+| Criterion | What the journey adds | Main scripts |
+|---|---|---|
+| NPC and enemy behavior | Eight creatures on NavMesh with patrol, search, chase, attack, flinch and reel states. Sight cone, line-of-sight raycast, hearing and calls to nearby allies. Attack tokens keep crowds fair. Erlik Han picks moves by distance and health phase. | `Fiend`, `FiendState`, `FiendData`, `LordMind`, `LordData` |
+| Core loop and game state | Chapter card, play, pause, fall, report and epilogue in one state machine | `JourneyDirector`, `JourneyCarryOver` |
+| Level and environment | Three carved levels with distinct regions, hearth light leading the way and a baked NavMesh each | `LevelAssembler`, `CarvedMeshImporter`, `HallMood` |
+| 3D physics and interaction | Pickups, sliding doors with keys, dark curtains, thrown shells, hazards that return the player to firm ground | `Pickup`, `SlidingDoor`, `ShadowWard`, `ArmShell`, `HurtZone`, `FallGuard` |
+| UI and HUD | Health, flame, ammunition, keys and the boss bar follow events | `JourneyHud`, `LordBar`, `JourneyMenus` |
+| Animation and visual feedback | Rigged 3D arms and weapons with a speed-driven blend tree, sprite creatures with telegraphed poses | `JourneyArms`, `FiendView` |
+
 ## Run
 
-- **Unity** — Open the project root in Unity Hub with **6000.3.11f1**. Open `Assets/_Project/Scenes/Kervansaray.unity` and press **Play**.
+- **Unity** — Open the project root in Unity Hub with **6000.3.11f1**. Open `Assets/_Project/Scenes/Kervansaray.unity`, press **Play** and choose *Yolculuk*.
 - **Windows** — Extract the complete build and run the game executable beside its `_Data` folder.
 
 ## Keyboard and mouse
