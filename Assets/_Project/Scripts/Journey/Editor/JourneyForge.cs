@@ -150,6 +150,24 @@ namespace SonKandil.Journey.EditorTools
             return a;
         }
 
+        public static SonKandil.Core.PreferenceValue LookSpeed() => Asset<SonKandil.Core.PreferenceValue>("Preference_LookSpeed", a =>
+            Set(a, "key", "SonKandil.LookSpeed", "defaultValue", 1f, "min", .2f, "max", 2.5f));
+
+        public static HardshipChoice Hardships()
+        {
+            Hardship Make(string name, string title, string line, float damage, float pause, int extra, float spoils) => Asset<Hardship>("Hardship_" + name, h =>
+            {
+                h.title = title; h.line = line; h.damageTaken = damage; h.attackPause = pause; h.extraAttackers = extra; h.spoils = spoils;
+            });
+            var all = new[]
+            {
+                Make("Cirak", "Çırak", "Yaralar hafif, yaratıklar ağırdan alır.", .55f, 1.35f, -1, 1.35f),
+                Make("Bekci", "Bekçi", "Yol olduğu gibi.", 1f, 1f, 0, 1f),
+                Make("Alp", "Alp", "Daha sert, daha aç, daha kalabalık.", 1.5f, .72f, 2, .8f)
+            };
+            return Asset<HardshipChoice>("HardshipChoice", c => Set(c, "choices", all, "normal", 1));
+        }
+
         /// <summary>When set, existing generated prefabs and data are written again (references to them survive).</summary>
         public static bool Rewrite = true;
         private static bool Missing(string path) => Rewrite || AssetDatabase.LoadAssetAtPath<GameObject>(path) == null;

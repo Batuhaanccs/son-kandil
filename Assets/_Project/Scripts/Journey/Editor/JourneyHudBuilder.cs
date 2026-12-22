@@ -115,6 +115,54 @@ namespace SonKandil.Journey.EditorTools
             return b;
         }
 
+        /// <summary>A named slider with its value on the right.</summary>
+        private static GameObject Dial(string label, Transform parent, Vector2 at, out TMP_Text value)
+        {
+            var mid = new Vector2(.5f, .5f);
+            RectTransform row = Rect(label, parent, mid, mid, at, new Vector2(720f, 60f));
+            Vector2 left = new(0f, .5f), right = new(1f, .5f);
+            Text(Rect("Name", row, left, left, Vector2.zero, new Vector2(270f, 60f)), label, 32f, Cream, TextAlignmentOptions.MidlineLeft, true);
+            value = Text(Rect("Value", row, right, right, Vector2.zero, new Vector2(110f, 60f)), "", 28f, Cream, TextAlignmentOptions.MidlineRight);
+            RectTransform track = Rect("Slider", row, left, left, new Vector2(280f, 0f), new Vector2(320f, 44f));
+            Box(track, Color.clear, true);
+            RectTransform groove = Rect("Groove", track, mid, mid, Vector2.zero, new Vector2(320f, 12f));
+            Box(groove, new Color(.2f, .12f, .08f, 1f));
+            RectTransform fill = Fill("Fill", groove);
+            Box(fill, new Color(1f, .62f, .22f));
+            RectTransform path = Fill("Path", track);
+            path.offsetMin = new Vector2(9f, 0f);
+            path.offsetMax = new Vector2(-9f, 0f);
+            RectTransform knob = Rect("Knob", path, left, mid, Vector2.zero, new Vector2(18f, 0f));
+            Image face = Box(knob, new Color(1f, .87f, .6f), true);
+            var s = track.gameObject.AddComponent<Slider>();
+            s.fillRect = fill;
+            s.handleRect = knob;
+            s.targetGraphic = face;
+            ColorBlock c = s.colors;
+            c.highlightedColor = c.selectedColor = new Color(1f, .72f, .35f);
+            s.colors = c;
+            return track.gameObject;
+        }
+
+        private static void Settings(Transform page, Vector2 at)
+        {
+            var mixer = F.Load<UnityEngine.Audio.AudioMixer>("Assets/_Project/Audio/SonKandil.mixer");
+            int n = 0;
+            Vector2 Next() => at + Vector2.down * (72f * n++);
+            void Volume(string label, string parameter)
+            {
+                GameObject dial = Dial(label, page, Next(), out TMP_Text value);
+                F.Set(dial.AddComponent<SonKandil.UI.VolumeSlider>(), "slider", dial.GetComponent<Slider>(), "mixer", mixer, "parameter", parameter, "valueText", value);
+            }
+            Volume("Ses", "MasterVolume");
+            Volume("Müzik", "MusicVolume");
+            Volume("Efektler", "SfxVolume");
+            GameObject look = Dial("Bakış hızı", page, Next(), out TMP_Text speed);
+            F.Set(look.AddComponent<SonKandil.UI.PreferenceSlider>(), "preference", F.LookSpeed(), "valueText", speed);
+            GameObject sway = Dial("Kamera sarsıntısı", page, Next(), out TMP_Text strength);
+            F.Set(sway.AddComponent<SonKandil.UI.CameraMotionSlider>(), "settings", F.Load<SonKandil.Core.CameraMotion>("Assets/_Project/Data/CameraMotion.asset"), "valueText", strength);
+        }
+
         public static void Build(GameObject rig, JourneyContext context, Arsenal arsenal, Satchel satchel, Yatagan yatagan, Camera view)
         {
             const string fonts = "Assets/_Project/Art/UI/Fonts/";
@@ -264,16 +312,36 @@ namespace SonKandil.Journey.EditorTools
 
             var shade = new Color(.02f, .008f, .008f, .86f);
             CanvasGroup pause = Page("Pause", top, shade), death = Page("Death", top, new Color(.12f, .008f, .005f, .9f)), report = Page("Report", top, shade);
-            Text(Rect("Title", pause.transform, mid, mid, new Vector2(0f, 220f), new Vector2(1200f, 130f)), "Soluklan", 104f, new Color(1f, .82f, .5f), TextAlignmentOptions.Center, true);
-            Button resume = Press("Yola dön", pause.transform, new Vector2(0f, 40f), out _), leave = Press("Kervansaraya dön", pause.transform, new Vector2(0f, -60f), out _);
-            Text(Rect("Keys", pause.transform, mid, mid, new Vector2(0f, -270f), new Vector2(1500f, 170f)),
+            Text(Rect("Title", pause.transform, mid, mid, new Vector2(0f, 340f), new Vector2(1200f, 130f)), "Soluklan", 104f, new Color(1f, .82f, .5f), TextAlignmentOptions.Center, true);
+            Button resume = Press("Yola dön", pause.transform, new Vector2(-430f, 160f), out _), leave = Press("Kervansaraya dön", pause.transform, new Vector2(-430f, -100f), out _);
+            Button hardship = Press("Zorluk", pause.transform, new Vector2(-430f, 60f), out TMP_Text hardshipLabel);
+            TMP_Text hardshipLine = Text(Rect("HardshipLine", pause.transform, mid, mid, new Vector2(-430f, 0f), new Vector2(560f, 44f)), "", 26f, Cream * .8f, TextAlignmentOptions.Center, true);
+            F.Set(hardship.gameObject.AddComponent<HardshipButton>(), "choice", F.Hardships(), "label", hardshipLabel, "line", hardshipLine);
+            Settings(pause.transform, new Vector2(330f, 170f));
+            Text(Rect("Keys", pause.transform, mid, mid, new Vector2(0f, -330f), new Vector2(1500f, 170f)),
                 "WASD yürü   Shift atıl   Boşluk zıpla   Sol tık ateş   Sağ tık alev savur\nF yatağan   1-5 ya da tekerlek silah değiştir", 32f, Cream * .85f, TextAlignmentOptions.Center, true);
             Text(Rect("Title", death.transform, mid, mid, new Vector2(0f, 200f), new Vector2(1400f, 150f)), "Kandil söndü", 124f, new Color(1f, .4f, .25f), TextAlignmentOptions.Center, true);
             Text(Rect("Line", death.transform, mid, mid, new Vector2(0f, 95f), new Vector2(1400f, 60f)), "Ama ocakta hâlâ bir köz var.", 40f, Cream, TextAlignmentOptions.Center, true);
             Button rise = Press("Ocakta uyan", death.transform, new Vector2(0f, -30f), out _), leaveDead = Press("Kervansaraya dön", death.transform, new Vector2(0f, -130f), out _);
-            TMP_Text reportTitle = Text(Rect("Title", report.transform, mid, mid, new Vector2(0f, 280f), new Vector2(1500f, 140f)), "", 108f, new Color(1f, .82f, .5f), TextAlignmentOptions.Center, true);
-            TMP_Text reportText = Text(Rect("Numbers", report.transform, mid, mid, new Vector2(0f, 60f), new Vector2(1000f, 300f)), "", 50f, Cream, TextAlignmentOptions.Center, true);
-            Button next = Press("Yola devam", report.transform, new Vector2(0f, -210f), out TMP_Text nextLabel);
+            TMP_Text reportTitle = Text(Rect("Title", report.transform, mid, mid, new Vector2(0f, 330f), new Vector2(1500f, 140f)), "", 108f, new Color(1f, .82f, .5f), TextAlignmentOptions.Center, true);
+            TMP_Text reportText = Text(Rect("Numbers", report.transform, mid, mid, new Vector2(-230f, 50f), new Vector2(820f, 380f)), "", 46f, Cream, TextAlignmentOptions.MidlineLeft, true);
+            Text(Rect("RankName", report.transform, mid, mid, new Vector2(480f, 170f), new Vector2(500f, 60f)), "Kandilinin ateşi", 40f, Cream * .8f, TextAlignmentOptions.Center, true);
+            TMP_Text rank = Text(Rect("Rank", report.transform, mid, mid, new Vector2(480f, 50f), new Vector2(700f, 220f)), "", 130f, Cream, TextAlignmentOptions.Center, true);
+            AudioSource Voice(string name, string clip, float volume, float pitch)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(flow.transform, false);
+                var a = go.AddComponent<AudioSource>();
+                a.clip = F.Load<AudioClip>("Assets/_Project/Audio/SFX/" + clip);
+                a.playOnAwake = false;
+                a.spatialBlend = 0f;
+                a.volume = volume;
+                a.pitch = pitch;
+                a.outputAudioMixerGroup = F.Mixer("SFX");
+                return a;
+            }
+            AudioSource rowSound = Voice("ReportRow", "Ritual/Wick_Click.wav", .8f, .8f), rankSound = Voice("ReportRank", "Kandil/SFX_Kandil_Ignite.wav", .9f, .9f);
+            Button next = Press("Yola devam", report.transform, new Vector2(0f, -250f), out TMP_Text nextLabel);
 
             CanvasGroup epilogue = Page("Epilogue", top, Color.black);
             RawImage closing = Painting("Painting", epilogue.transform);
@@ -286,7 +354,7 @@ namespace SonKandil.Journey.EditorTools
             curtain.transform.SetAsLastSibling();
 
             F.Set(canvasGo.AddComponent<JourneyMenus>(), "epiloguePage", epilogue, "epilogueText", epilogueText, "cardPainting", cardPainting, "epiloguePainting", closing, "end", end, "director", director, "hud", hudGroup, "card", card, "pausePage", pause, "deathPage", death, "reportPage", report, "curtain", curtain,
-                "cardNumeral", numeral, "cardTitle", title, "cardEpigraph", epigraph, "reportTitle", reportTitle, "reportText", reportText, "continueLabel", nextLabel,
+                "cardNumeral", numeral, "cardTitle", title, "cardEpigraph", epigraph, "reportTitle", reportTitle, "reportText", reportText, "reportRank", rank, "rowSound", rowSound, "rankSound", rankSound, "continueLabel", nextLabel,
                 "resume", resume, "leave", leave, "rise", rise, "leaveAfterDeath", leaveDead, "next", next);
 
             var events = new GameObject("EventSystem");

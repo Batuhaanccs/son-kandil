@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acafbbd19e612f54c9f07541e32fea7b, type: 3}
+  m_Name: Hardship_Cirak
+  m_EditorClassIdentifier: SonKandil.Journey::SonKandil.Journey.Hardship
+  title: "\xC7\u0131rak"
+  line: "Yaralar hafif, yarat\u0131klar a\u011F\u0131rdan al\u0131r."
+  damageTaken: 0.55
+  attackPause: 1.35
+  extraAttackers: -1
+  spoils: 1.35

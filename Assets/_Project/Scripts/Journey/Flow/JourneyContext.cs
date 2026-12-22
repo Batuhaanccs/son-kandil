@@ -33,6 +33,7 @@ namespace SonKandil.Journey
         [SerializeField] private Pickup[] dropPrefabs = Array.Empty<Pickup>();
 
         [Header("Fairness")]
+        [SerializeField] private HardshipChoice hardship;
         [Tooltip("How many creatures may wind up a melee strike / a ranged shot at the same time.")]
         [SerializeField, Min(1)] private int meleeTokens = 3;
         [SerializeField, Min(1)] private int rangedTokens = 3;
@@ -44,6 +45,7 @@ namespace SonKandil.Journey
         public Vector3 PlayerChest => player.position + Vector3.up * 1.15f;
         public Vector3 PlayerVelocity { get; private set; }
         public int Alive => _alive.Count;
+        public HardshipChoice Hardship => hardship;
         public IReadOnlyList<Fiend> Fiends => _alive;
 
         public event Action<Fiend> FiendDied;
@@ -119,7 +121,7 @@ namespace SonKandil.Journey
         {
             HashSet<Fiend> set = ranged ? _rangedHolders : _meleeHolders;
             if (set.Contains(fiend)) return true;
-            if (set.Count >= (ranged ? rangedTokens : meleeTokens)) return false;
+            if (set.Count >= Mathf.Max(1, (ranged ? rangedTokens : meleeTokens) + hardship.Current.extraAttackers)) return false;
             set.Add(fiend);
             return true;
         }
@@ -143,7 +145,7 @@ namespace SonKandil.Journey
         public bool TryGetNeed(out PickupKind kind)
         {
             kind = default;
-            return UnityEngine.Random.value < needDropChance && arsenal.TryGetNeed(out kind);
+            return UnityEngine.Random.value < needDropChance * hardship.Current.spoils && arsenal.TryGetNeed(out kind);
         }
 
         public void DropAmmo(Vector3 from) => DropItem(arsenal.AnyAmmo(), from, true);

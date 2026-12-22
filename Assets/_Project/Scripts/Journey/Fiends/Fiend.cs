@@ -244,7 +244,7 @@ namespace SonKandil.Journey
 
         // ---- Fighting ------------------------------------------------------------------------
 
-        public void StartCooldown() => _nextAttack = Time.time + Move.cooldown * UnityEngine.Random.Range(.8f, 1.25f) / Fervor;
+        public void StartCooldown() => _nextAttack = Time.time + Move.cooldown * UnityEngine.Random.Range(.8f, 1.25f) * Context.Hardship.Current.attackPause / Fervor;
         public void ChooseMove() { if (_chooser != null) Move = _chooser.Next(); }
         public void EndStrikeEarly() => Machine.ChangeState(Chase);
 

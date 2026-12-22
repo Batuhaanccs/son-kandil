@@ -10,10 +10,17 @@ namespace SonKandil.Journey
     {
         [SerializeField] private JourneyDirector director;
         [SerializeField] private CanvasGroup hud, card, pausePage, deathPage, reportPage, epiloguePage, curtain;
-        [SerializeField] private TMP_Text cardNumeral, cardTitle, cardEpigraph, reportTitle, reportText, continueLabel, epilogueText;
+        [SerializeField] private TMP_Text cardNumeral, cardTitle, cardEpigraph, reportTitle, reportText, reportRank, continueLabel, epilogueText;
         [SerializeField] private RawImage cardPainting, epiloguePainting;
         [Tooltip("How far the paintings drift closer while they are shown.")]
         [SerializeField, Range(0, .3f)] private float drift = .08f;
+        [Header("End of a chapter")]
+        [SerializeField, Min(0)] private float rowSeconds = .32f;
+        [SerializeField] private AudioSource rowSound, rankSound;
+        [Tooltip("From the weakest to the best walk.")]
+        [SerializeField] private string[] rankNames = { "Köz", "Kıvılcım", "Alev", "Güneş" };
+        [SerializeField] private Color[] rankColors = { new(.62f, .36f, .3f), new(1f, .5f, .22f), new(1f, .72f, .3f), new(1f, .93f, .62f) };
+        [Space]
         [SerializeField] private Button resume, leave, rise, leaveAfterDeath, next, end;
 
         private void OnEnable()
@@ -51,7 +58,7 @@ namespace SonKandil.Journey
             Show(reportPage, phase == JourneyPhase.Finished);
             hud.alpha = phase is JourneyPhase.Playing ? 1f : phase is JourneyPhase.Opening or JourneyPhase.Epilogue ? 0f : .25f;
             if (phase == JourneyPhase.Opening) StartCoroutine(Opening());
-            if (phase == JourneyPhase.Finished) FillReport();
+            if (phase == JourneyPhase.Finished) StartCoroutine(FillReport());
             if (phase == JourneyPhase.Playing) curtain.alpha = 0f;
             if (phase == JourneyPhase.Epilogue) StartCoroutine(Epilogue());
         }
@@ -99,16 +106,49 @@ namespace SonKandil.Journey
 
         private void Drift(RawImage picture, float k) => picture.rectTransform.localScale = Vector3.one * (1f + drift * Mathf.Clamp01(k));
 
-        private void FillReport()
+        // The numbers are read out one after another; the road onward is open from the start.
+        private IEnumerator FillReport()
         {
             ChapterReport r = director.Report;
             reportTitle.text = director.Title;
-            int m = Mathf.FloorToInt(r.Seconds / 60f), s = Mathf.FloorToInt(r.Seconds % 60f);
-            reportText.text = $"Düşen yaratık   <color=#FFC46B>{r.Kills} / {r.TotalKills}</color>\n" +
-                              $"Gizli yer   <color=#FFC46B>{r.Secrets} / {r.TotalSecrets}</color>\n" +
-                              $"Sönen can   <color=#FFC46B>{r.Deaths}</color>\n" +
-                              $"Süre   <color=#FFC46B>{m}:{s:00}</color>";
-            continueLabel.text = director.HasNext || !string.IsNullOrEmpty(director.Closing) ? "Yola devam" : "Kervansaraya dön";
+            string[] rows =
+            {
+                Row("Düşen yaratık", $"{r.Kills} / {r.TotalKills}"),
+                Row("Gizli yer", $"{r.Secrets} / {r.TotalSecrets}"),
+                Row("Sönen can", r.Deaths.ToString()),
+                Row("Zorluk", r.Hardship),
+                Row("Süre", Clock(r.Seconds) + (r.IsRecord ? "   <size=70%><color=#FF7A3A>en hızlısı</color></size>" : ""))
+            };
+            bool onward = director.HasNext || !string.IsNullOrEmpty(director.Closing);
+            continueLabel.text = onward ? "Yola devam" : "Kervansaraya dön";
+            reportText.text = string.Join("\n", rows);
+            reportText.maxVisibleCharacters = 0;
+            reportRank.text = rankNames[Mathf.Min(r.Rank, rankNames.Length - 1)];
+            reportRank.color = rankColors[Mathf.Min(r.Rank, rankColors.Length - 1)];
+            reportRank.alpha = 0f;
+            reportText.ForceMeshUpdate();
+            TMP_TextInfo info = reportText.textInfo;
+            for (int line = 0; line < info.lineCount; line++)
+            {
+                yield return new WaitForSecondsRealtime(rowSeconds);
+                TMP_LineInfo l = info.lineInfo[line];
+                reportText.maxVisibleCharacters = l.firstCharacterIndex + l.characterCount;
+                rowSound.Play();
+            }
+            yield return new WaitForSecondsRealtime(rowSeconds);
+            reportText.maxVisibleCharacters = int.MaxValue;
+            rankSound.Play();
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime * 5f)
+            {
+                reportRank.alpha = t;
+                reportRank.rectTransform.localScale = Vector3.one * Mathf.Lerp(2.2f, 1f, 1f - (1f - t) * (1f - t));
+                yield return null;
+            }
+            reportRank.alpha = 1f;
+            reportRank.rectTransform.localScale = Vector3.one;
         }
+
+        private static string Row(string name, string value) => $"{name}<pos=52%><color=#FFC46B>{value}</color>";
+        private static string Clock(float seconds) => $"{Mathf.FloorToInt(seconds / 60f)}:{Mathf.FloorToInt(seconds % 60f):00}";
     }
 }

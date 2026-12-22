@@ -1,4 +1,5 @@
-﻿using SonKandil.Input;
+using SonKandil.Core;
+using SonKandil.Input;
 using UnityEngine;
 
 namespace SonKandil.Player
@@ -14,6 +15,8 @@ namespace SonKandil.Player
         [SerializeField] private InputReader input;
         [SerializeField] private PlayerLookSettings settings;
         [SerializeField] private Transform cameraRoot;
+        [Tooltip("The player's own factor on both sensitivities, set in the menus.")]
+        [SerializeField] private PreferenceValue lookSpeed;
 
         private float _pitch;
         private Vector2 _recoil;   // x = pitch (up is negative), y = yaw
@@ -30,7 +33,7 @@ namespace SonKandil.Player
 
         private void Update()
         {
-            Vector2 look = input.Surveying ? Vector2.zero : input.Look * AimSensitivity;
+            Vector2 look = input.Surveying ? Vector2.zero : input.Look * (AimSensitivity * (lookSpeed != null ? lookSpeed.Value : 1f));
             Vector2 delta = input.LookIsDelta
                 ? look * settings.mouseSensitivity
                 : look * (settings.gamepadSensitivity * Time.deltaTime);

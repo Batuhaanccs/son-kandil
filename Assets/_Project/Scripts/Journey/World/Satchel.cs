@@ -25,8 +25,21 @@ namespace SonKandil.Journey
         public event Action<Pickup> Taken;
         public event Action Changed;
 
-        private void OnEnable() => health.Damaged += OnDamaged;
-        private void OnDisable() => health.Damaged -= OnDamaged;
+        private void OnEnable()
+        {
+            health.Damaged += OnDamaged;
+            context.Hardship.Changed += Weigh;
+            Weigh();
+        }
+
+        private void OnDisable()
+        {
+            health.Damaged -= OnDamaged;
+            context.Hardship.Changed -= Weigh;
+        }
+
+        private void Weigh() => health.DamageTakenMultiplier =
+            (Ward > 0 ? 1f - wardAbsorption : 1f) * (1f - _mercy) * context.Hardship.Current.damageTaken;
 
         public bool Has(PickupKind key) => _keys.Contains(key);
 
@@ -71,7 +84,7 @@ namespace SonKandil.Journey
         public void SetWard(int value)
         {
             Ward = Mathf.Clamp(value, 0, maxWard);
-            health.DamageTakenMultiplier = (Ward > 0 ? 1f - wardAbsorption : 1f) * (1f - _mercy);
+            Weigh();
             Changed?.Invoke();
         }
 
