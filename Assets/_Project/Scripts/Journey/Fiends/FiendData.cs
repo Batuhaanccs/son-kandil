@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SonKandil.Journey
 {
-    public enum FiendAttack { Claw, Leap, Bolt, Drum, Charge, Breath }
+    public enum FiendAttack { Claw, Leap, Bolt, Drum, Charge, Breath, Ring, Rain }
 
     /// <summary>Everything that makes one creature different from another. Tuned in the Inspector.</summary>
     [CreateAssetMenu(menuName = "Son Kandil/Journey/Fiend", fileName = "Fiend_")]
@@ -22,6 +22,8 @@ namespace SonKandil.Journey
         [Min(.2f)] public float reelSeconds = 2.4f;
         [Tooltip("Share of frontal bullet damage stopped by armour. Burning or a flank shot ignores it.")]
         [Range(0, .9f)] public float frontArmor;
+        [Tooltip("The armour covers every side; only fire opens it.")]
+        public bool armorAllAround;
 
         [Header("Senses")]
         [Min(1)] public float sightRange = 26f;
@@ -59,6 +61,18 @@ namespace SonKandil.Journey
         [Range(0, 90)] public float boltSpread = 14f;
         [Min(1)] public float boltSpeed = 16f;
         [Range(0, 1)] public float lead = .6f;
+        [Tooltip("Repeats the shot this many times over the strike.")]
+        [Min(1)] public int volleys = 1;
+        [Tooltip("Turns each following volley by this many degrees, so the stream sweeps.")]
+        public float volleySweep;
+
+        [Header("Ground fire")]
+        public ShockRing ring;
+        [Min(1)] public float ringSpeed = 12f;
+        public FireMark mark;
+        [Min(.2f)] public float markDelay = 1f;
+        [Tooltip("Marks of one volley land within this distance of the player; the first is always underfoot.")]
+        [Min(0)] public float markScatter = 6f;
 
         [Header("Drum")]
         public FiendData summon;

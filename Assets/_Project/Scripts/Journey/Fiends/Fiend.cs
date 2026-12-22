@@ -27,6 +27,8 @@ namespace SonKandil.Journey
         [SerializeField] private PooledObject deathEffect;
 
         public FiendData Data { get; private set; }
+        /// <summary>The attack it is about to use: its own, or one a lord has chosen.</summary>
+        public FiendData Move { get; private set; }
         public JourneyContext Context { get; private set; }
         public FiendView View => view;
         public Health Health { get; private set; }
@@ -58,17 +60,19 @@ namespace SonKandil.Journey
         private float _nextAttack, _nextLook, _burnUntil, _burnTick, _fervorUntil, _pain;
         private bool _reeled, _executed;
         private Vector3 _shove;
+        private IMoveChooser _chooser;
 
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
             Health = GetComponent<Health>();
+            TryGetComponent(out _chooser);
         }
 
         public void Initialise(JourneyContext context, FiendData data, bool alerted)
         {
             Context = context;
-            Data = data;
+            Data = Move = data;
             Home = LastKnown = transform.position;
             Health.SetMax(data.maxHealth);
             vision.Range = data.sightRange;
@@ -93,6 +97,8 @@ namespace SonKandil.Journey
             Health.Damaged += OnDamaged;
             Health.Died += OnDied;
             _nextAttack = Time.time + UnityEngine.Random.Range(.3f, 1f);
+            _chooser?.Begin(this);
+            ChooseMove();
             if (alerted)
             {
                 Remember();
@@ -236,7 +242,8 @@ namespace SonKandil.Journey
 
         // ---- Fighting ------------------------------------------------------------------------
 
-        public void StartCooldown() => _nextAttack = Time.time + Data.cooldown * UnityEngine.Random.Range(.8f, 1.25f) / Fervor;
+        public void StartCooldown() => _nextAttack = Time.time + Move.cooldown * UnityEngine.Random.Range(.8f, 1.25f) / Fervor;
+        public void ChooseMove() { if (_chooser != null) Move = _chooser.Next(); }
         public void EndStrikeEarly() => Machine.ChangeState(Chase);
 
         public void HitPlayer(float damage, DamageType type, float push = 0f)
@@ -262,13 +269,18 @@ namespace SonKandil.Journey
             Context.Shake(transform.position, .5f);
             foreach (Fiend f in Context.Fiends)
                 if (f != this && (f.transform.position - transform.position).sqrMagnitude < 18f * 18f) f._fervorUntil = Time.time + 6f;
-            if (Data.summon == null) return;
-            for (int i = 0; i < Data.summonCount && Context.Alive < Data.summonLimit; i++)
+            Call(Move.summon, Move.summonCount, Move.summonLimit);
+        }
+
+        public void Call(FiendData kind, int count, int limit)
+        {
+            if (kind == null) return;
+            for (int i = 0; i < count && Context.Alive < limit; i++)
             {
                 Vector2 r = UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(2.5f, 5f);
                 Vector3 at = GroundNear(transform.position + new Vector3(r.x, 0f, r.y), transform.position);
                 Context.Effect(slamEffect, at, Quaternion.identity);
-                Context.Spawn(Data.summon, at, transform.rotation, true);
+                Context.Spawn(kind, at, transform.rotation, true);
             }
         }
 
@@ -341,7 +353,7 @@ namespace SonKandil.Journey
         public float ArmorAgainst(Vector3 shotDirection)
         {
             if (Data.frontArmor <= 0f || IsBurning || IsReeling) return 0f;
-            return Vector3.Dot(transform.forward, -shotDirection) > .25f ? Data.frontArmor : 0f;
+            return Data.armorAllAround || Vector3.Dot(transform.forward, -shotDirection) > .25f ? Data.frontArmor : 0f;
         }
     }
 }

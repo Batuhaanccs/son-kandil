@@ -8,6 +8,8 @@ namespace SonKandil.Journey
         [SerializeField] private Renderer sprite;
         [SerializeField] private ParticleSystem flames;
         [SerializeField] private ParticleSystem breath;
+        [Tooltip("How much of the drawing a hit washes out. Low for big creatures that are hit without pause.")]
+        [SerializeField, Range(0, 1)] private float flashStrength = .6f;
 
         private static readonly int FrameId = Shader.PropertyToID("_Frame"), FlashId = Shader.PropertyToID("_Flash"),
             DissolveId = Shader.PropertyToID("_Dissolve"), EyeId = Shader.PropertyToID("_EyeBoost");
@@ -81,7 +83,7 @@ namespace SonKandil.Journey
             if (flames != null && flames.isEmitting && (Time.time > _burnUntil || !_me.IsAlive)) flames.Stop();
             sprite.GetPropertyBlock(_block);
             _block.SetFloat(FrameId, frame);
-            _block.SetFloat(FlashId, Mathf.Max(_flash * .6f, pulse));
+            _block.SetFloat(FlashId, Mathf.Max(_flash * flashStrength, pulse));
             _block.SetFloat(DissolveId, _dissolve);
             _block.SetFloat(EyeId, _me.IsAlive ? _me.Fervor > 1f ? 2.2f : 1f : 0f);
             sprite.SetPropertyBlock(_block);

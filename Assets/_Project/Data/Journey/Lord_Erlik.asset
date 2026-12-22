@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adc731612722cd44ca98f8e9715a632c, type: 3}
+  m_Name: Lord_Erlik
+  m_EditorClassIdentifier: SonKandil.Journey::SonKandil.Journey.LordData
+  title: Erlik Han
+  phases:
+  - belowHealth: 1
+    moves:
+    - {fileID: 11400000, guid: 78ad5286460360345be58233366e3210, type: 2}
+    - {fileID: 11400000, guid: c0bc2e754e5b81c479fcfb3af247c1f9, type: 2}
+    - {fileID: 11400000, guid: b0663a78845208541bb6483118405008, type: 2}
+    helper: {fileID: 0}
+    helperCount: 0
+    spoils: 0
+    remedies: 0
+    embers: 0
+    words: "Demirime mermi i\u015Flemez, bek\xE7i. Ate\u015Fin varsa g\xF6ster."
+  - belowHealth: 0.66
+    moves:
+    - {fileID: 11400000, guid: 78ad5286460360345be58233366e3210, type: 2}
+    - {fileID: 11400000, guid: 12a84cef91f1ff14197163aca746547e, type: 2}
+    - {fileID: 11400000, guid: 6c8e8346dff27a5468655d25132c65c1, type: 2}
+    - {fileID: 11400000, guid: b0663a78845208541bb6483118405008, type: 2}
+    helper: {fileID: 11400000, guid: aff448dc8290d0046826f596356bca0c, type: 2}
+    helperCount: 3
+    spoils: 5
+    remedies: 3
+    embers: 12
+    words: "S\xF6nd\xFCr\xFCn \u0131\u015F\u0131klar\u0131!"
+  - belowHealth: 0.33
+    moves:
+    - {fileID: 11400000, guid: 78ad5286460360345be58233366e3210, type: 2}
+    - {fileID: 11400000, guid: 9c8aa1e1039cc2244913c019f136998c, type: 2}
+    - {fileID: 11400000, guid: 12a84cef91f1ff14197163aca746547e, type: 2}
+    - {fileID: 11400000, guid: 6c8e8346dff27a5468655d25132c65c1, type: 2}
+    - {fileID: 11400000, guid: b0663a78845208541bb6483118405008, type: 2}
+    helper: {fileID: 11400000, guid: e2dd247ff261b86469c07747c1bef4b9, type: 2}
+    helperCount: 4
+    spoils: 6
+    remedies: 3
+    embers: 14
+    words: "G\xFCne\u015Fimi yuttum. Seni de yutar\u0131m!"
+  helperLimit: 12
+  kneelSeconds: 1.5
+  roarSeconds: 1.2
+  kneelFrame: 8
+  roarFrame: 7
+  roarRadius: 24
+  roarSpeed: 15
+  roarDamage: 14
+  roarRing: {fileID: 7159220763923530371, guid: 8202de739ea65394099888868fe74f8d, type: 3}
