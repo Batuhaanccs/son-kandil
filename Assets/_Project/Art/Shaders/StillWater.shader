@@ -8,6 +8,7 @@ Shader "SonKandil/Still Water"
         [HDR] _Heat ("Heat (lava)", Color) = (0,0,0,1)
         _Texel ("Texels per metre", Range(4,40)) = 12
         _Flow ("Flow", Range(0,2)) = 0.35
+        [Toggle] _Fall ("Falls down a wall", Float) = 0
     }
     SubShader
     {
@@ -17,6 +18,7 @@ Shader "SonKandil/Still Water"
             Name "ForwardLit"
             Tags { "LightMode"="UniversalForward" }
             Blend SrcAlpha OneMinusSrcAlpha
+            Cull Off
             ZWrite Off
             HLSLPROGRAM
             #pragma vertex Vert
@@ -27,12 +29,12 @@ Shader "SonKandil/Still Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Deep, _Shine, _Heat;
-                float _Texel, _Flow;
+                float _Texel, _Flow, _Fall;
             CBUFFER_END
-            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; };
-            V Vert(float4 p : POSITION)
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; float2 uv : TEXCOORD2; };
+            V Vert(float4 p : POSITION, float2 uv : TEXCOORD0)
             {
-                V o; o.ws = TransformObjectToWorld(p.xyz); o.cs = TransformWorldToHClip(o.ws); o.fog = ComputeFogFactor(o.cs.z); return o;
+                V o; o.ws = TransformObjectToWorld(p.xyz); o.cs = TransformWorldToHClip(o.ws); o.fog = ComputeFogFactor(o.cs.z); o.uv = uv; return o;
             }
             float H(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
             float N(float2 p)
@@ -45,6 +47,17 @@ Shader "SonKandil/Still Water"
             {
                 float2 p = floor(i.ws.xz * _Texel) / _Texel;
                 float t = floor(_Time.y * 10) / 10 * _Flow;
+                if (_Fall > 0.5)
+                {
+                    // Ropes of melt: stretched downwards, ragged at the sides, hottest in the middle.
+                    float2 q = floor(float2(i.ws.x + i.ws.z, i.ws.y) * _Texel) / _Texel;
+                    float ropes = N(float2(q.x * 2.4, q.y * 0.35 + t * 2.2)) * 0.6 + N(float2(q.x * 5.0, q.y * 0.8 + t * 3.4)) * 0.4;
+                    float side = abs(i.uv.x - 0.5) * 2;
+                    clip(1.02 - side - 0.45 * N(float2(q.x * 3.0, q.y * 0.7 + t * 1.7)));
+                    half heat = saturate(ropes * 1.25 - side * 0.35);
+                    half3 melt = _Deep.rgb + _Heat.rgb * (0.10 + heat * heat);
+                    return half4(MixFog(melt, i.fog), 1);
+                }
                 float w = Wave(p, t);
                 float2 slope = float2(Wave(p + float2(0.12, 0), t) - w, Wave(p + float2(0, 0.12), t) - w) * 2.2;
                 float3 n = normalize(float3(-slope.x, 1, -slope.y));

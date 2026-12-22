@@ -74,7 +74,7 @@ Shader "SonKandil/Carved Rock"
             half3 Tri(TEXTURE2D_PARAM(wall, s), TEXTURE2D(ground), float3 p, float3 n, float wallScale, float groundScale)
             {
                 // Hard-edged weights keep texels crisp instead of cross-fading three pictures.
-                float3 w = pow(abs(n), 8); w /= w.x + w.y + w.z;
+                float3 w = pow(abs(n), 20); w /= w.x + w.y + w.z;
                 half3 c = 0;
                 c += SAMPLE_TEXTURE2D(wall, s, p.zy / wallScale).rgb * w.x;
                 c += SAMPLE_TEXTURE2D(wall, s, p.xy / wallScale).rgb * w.z;

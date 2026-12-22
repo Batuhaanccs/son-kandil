@@ -237,7 +237,7 @@ namespace SonKandil.Journey.EditorTools
                         break;
                     case "light": Glow(i, at, Group("Lights")); break;
                     case "panel": Panel(i, at, turn, Group("Murals")); break;
-                    case "water": case "lava": Water(i, at, Group("Water")); break;
+                    case "water": case "lava": case "lavafall": Water(i, at, Group("Water")); break;
                     case "secret": secrets.Add(Zone<SecretPlace>(i, at, turn, Group("Secrets"))); break;
                     case "exit": F.Set(Zone<ChapterExit>(i, at, turn, Group("Flow")), "director", director); break;
                     case "hurt":
@@ -360,11 +360,11 @@ namespace SonKandil.Journey.EditorTools
                 if (texture != null) m.SetTexture("_BaseMap", F.Load<Texture2D>(F.Art + texture + ".png"));
                 else m.SetColor("_BaseColor", slot switch
                 {
-                    "J_Bone" => new Color(.62f, .54f, .4f), "J_Felt" => new Color(.36f, .29f, .22f), "J_Coal" => new Color(.2f, .05f, .02f), _ => new Color(.04f, .035f, .04f)
+                    "J_Bone" => new Color(.62f, .54f, .4f), "J_Felt" => new Color(.36f, .29f, .22f), "J_Coal" => new Color(.2f, .05f, .02f), "J_Soul" => new Color(.05f, .2f, .25f), _ => new Color(.04f, .035f, .04f)
                 });
-                if (slot != "J_Coal") return;
+                if (slot is not ("J_Coal" or "J_Soul")) return;
                 m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", new Color(1f, .3f, .05f) * 3.2f);
+                m.SetColor("_EmissionColor", slot == "J_Coal" ? new Color(1f, .3f, .05f) * 3.2f : new Color(.25f, .85f, 1f) * 2.4f);
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             });
         }
@@ -376,7 +376,7 @@ namespace SonKandil.Journey.EditorTools
             (Vector3 at, float radius, float height)? solid = i.kind switch
             {
                 "balbal" => (new Vector3(0, 1.1f, 0), .4f, 2.4f), "brazier" => (new Vector3(0, .6f, 0), .5f, 1.2f), "torch" => (new Vector3(0, 1f, 0), .12f, 2f),
-                "deadtree" => (new Vector3(0, 1.4f, 0), .3f, 3f), "jars" => (new Vector3(.3f, .45f, .2f), .5f, 1f), _ => null
+                "deadtree" => (new Vector3(0, 1.4f, 0), .3f, 3f), "poplar" => (new Vector3(0, 3f, 0), 1.25f, 8f), "jars" => (new Vector3(.3f, .45f, .2f), .5f, 1f), _ => null
             };
             if (solid is { } c)
             {
@@ -387,7 +387,7 @@ namespace SonKandil.Journey.EditorTools
                 capsule.radius = c.radius * s;
                 capsule.height = c.height * s;
             }
-            if (i.kind is "yurt" or "sarcophagus")
+            if (i.kind is "yurt" or "sarcophagus" or "throne")
                 foreach (MeshFilter f in go.GetComponentsInChildren<MeshFilter>())
                 {
                     f.gameObject.layer = 6;
@@ -458,16 +458,18 @@ namespace SonKandil.Journey.EditorTools
             UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
             quad.name = "Water";
             quad.transform.SetParent(parent, false);
-            quad.transform.SetPositionAndRotation(at, Quaternion.Euler(90f, 0f, 0f));
-            quad.transform.localScale = new Vector3(i.w, i.d, 1f);
-            quad.GetComponent<MeshRenderer>().sharedMaterial = i.type == "lava"
-                ? F.Mat("Lava", "SonKandil/Still Water", m =>
+            bool falls = i.type == "lavafall";
+            quad.transform.SetPositionAndRotation(at, falls ? Quaternion.Euler(0f, i.yaw, 0f) : Quaternion.Euler(90f, 0f, 0f));
+            quad.transform.localScale = new Vector3(i.w, falls ? i.h : i.d, 1f);
+            quad.GetComponent<MeshRenderer>().sharedMaterial = i.type != "water"
+                ? F.Mat(falls ? "LavaFall" : "Lava", "SonKandil/Still Water", m =>
                 {
                     m.SetColor("_Deep", new Color(.09f, .015f, .01f, 1f));
                     m.SetColor("_Shine", new Color(.3f, .08f, .03f));
                     m.SetColor("_Heat", new Color(3.4f, .85f, .12f));
                     m.SetFloat("_Texel", 8f);
-                    m.SetFloat("_Flow", .22f);
+                    m.SetFloat("_Flow", falls ? 1.6f : .22f);
+                    m.SetFloat("_Fall", falls ? 1f : 0f);
                 })
                 : F.Mat("Water", "SonKandil/Still Water", _ => { });
         }
