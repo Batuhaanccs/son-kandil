@@ -211,7 +211,7 @@ namespace SonKandil.Journey.EditorTools
             m.SetFloat("_MaxLight", 1.25f);
             m.SetFloat("_RimStrength", .5f);
             m.SetColor("_RimColor", new Color(1f, .72f, .5f));
-            m.SetColor("_FlashColor", new Color(2.2f, 1.35f, .7f));
+            m.SetColor("_FlashColor", new Color(1.55f, .98f, .55f));
             m.SetFloat("_FlashKeep", .85f);
         }
 

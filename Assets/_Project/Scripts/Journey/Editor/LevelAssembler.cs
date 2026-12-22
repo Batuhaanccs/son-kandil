@@ -128,7 +128,7 @@ namespace SonKandil.Journey.EditorTools
             var arsenal = player.gameObject.AddComponent<Arsenal>();
             F.Set(context, "arsenal", arsenal);
             F.Set(player.gameObject.AddComponent<FallGuard>(), "motor", motor, "health", health);
-            F.Set(arsenal, "input", input, "context", context, "owner", health, "motor", motor, "look", look, "cameraEffects", effects, "viewmodel", viewmodel,
+            F.Set(arsenal, "castCue", F.Cue("SFX_Wick_Click"), "input", input, "context", context, "owner", health, "motor", motor, "look", look, "cameraEffects", effects, "viewmodel", viewmodel,
                 "aim", eye, "arms", order, "lightning", F.Load<GameObject>("Assets/_Project/Prefabs/Effects/FX_Tracer.prefab").GetComponent<TracerEffect>());
             JourneyArms arms = JourneyArmsBuilder.Build(viewmodel, motor, order, lamp, glow);
             var yatagan = player.gameObject.AddComponent<Yatagan>();

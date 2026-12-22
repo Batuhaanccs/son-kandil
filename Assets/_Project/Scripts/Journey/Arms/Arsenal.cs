@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SonKandil.Combat;
+using SonKandil.Core.Audio;
 using SonKandil.Input;
 using SonKandil.Player;
 using UnityEngine;
@@ -32,16 +33,26 @@ namespace SonKandil.Journey
         [SerializeField, Min(0)] private float switchSeconds = .22f;
         [SerializeField] private TracerEffect lightning;
 
+        [Header("Dry")]
+        [Tooltip("With nothing left to fire he casts bullets for the first weapon from the embers of the kandil, up to this many.")]
+        [SerializeField, Min(0)] private int castReserve = 14;
+        [SerializeField, Min(.05f)] private float castSeconds = .4f;
+        [SerializeField, Min(0)] private float castDelay = .8f;
+        [SerializeField] private SoundCue castCue;
+
         private readonly Dictionary<PickupKind, int> _ammo = new();
         private readonly List<Vector3> _points = new();
         private readonly HashSet<Fiend> _chained = new();
         private bool[] _owned;
         private int _current = -1, _previous = -1;
-        private float _nextShot;
+        private float _nextShot, _nextCast;
+        private bool _casting;
 
         public event Action Changed;
         public event Action<ArmData> Fired;
         public event Action<bool> HitConfirmed;
+        /// <summary>Everything ran dry and he began to cast bullets.</summary>
+        public event Action CastBegan;
 
         public ArmData Current => _current >= 0 ? arms[_current] : null;
         public int CurrentIndex => _current;
@@ -82,6 +93,7 @@ namespace SonKandil.Journey
 
         private void Update()
         {
+            CastWhenDry();
             ArmData arm = Current;
             if (arm == null || !owner.IsAlive || !input.AttackHeld || Time.time < _nextShot || Time.time < BusyUntil) return;
             if (AmmoOf(arm.ammo) < arm.ammoPerShot)
@@ -90,6 +102,25 @@ namespace SonKandil.Journey
                 return;
             }
             Fire(arm);
+        }
+
+        /// <summary>No fight can be left without a shot: the first weapon refills slowly once every other one is empty.</summary>
+        private void CastWhenDry()
+        {
+            if (!owner.IsAlive || arms.Length == 0) return;
+            if (!_casting)
+            {
+                for (int i = 0; i < arms.Length; i++) if (Owns(i) && AmmoOf(arms[i].ammo) >= arms[i].ammoPerShot) return;
+                _casting = true;
+                _nextCast = Time.time + castDelay;
+                CastBegan?.Invoke();
+                return;
+            }
+            if (Time.time < _nextCast) return;
+            _nextCast = Time.time + castSeconds;
+            if (AmmoOf(arms[0].ammo) >= castReserve || !AddAmmo(arms[0].ammo, 1)) { _casting = false; return; }
+            context.Play(castCue, aim.position, .5f);
+            if (AmmoOf(Current.ammo) < Current.ammoPerShot) Select(0);
         }
 
         private void Fire(ArmData arm)

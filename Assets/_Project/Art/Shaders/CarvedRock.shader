@@ -15,6 +15,7 @@ Shader "SonKandil/Carved Rock"
         _EmberThreshold ("Ember threshold", Range(0,1)) = 0.13
         _AOPower ("Occlusion strength", Range(0,2)) = 1
         _Ambient ("Extra ambient", Range(0,1)) = 0.0
+        _Broad ("Broad stains and bands", Range(0,1)) = 1
     }
     SubShader
     {
@@ -32,6 +33,7 @@ Shader "SonKandil/Carved Rock"
             half _EmberThreshold;
             half _AOPower;
             half _Ambient;
+            half _Broad;
         CBUFFER_END
         ENDHLSL
 
@@ -71,25 +73,42 @@ Shader "SonKandil/Carved Rock"
                 return o;
             }
 
-            half3 Tri(TEXTURE2D_PARAM(wall, s), TEXTURE2D(ground), float3 p, float3 n, float wallScale, float groundScale)
+            float Hash3(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+            float Noise3(float3 p)
+            {
+                float3 c = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
+                return lerp(lerp(lerp(Hash3(c), Hash3(c + float3(1,0,0)), f.x), lerp(Hash3(c + float3(0,1,0)), Hash3(c + float3(1,1,0)), f.x), f.y),
+                            lerp(lerp(Hash3(c + float3(0,0,1)), Hash3(c + float3(1,0,1)), f.x), lerp(Hash3(c + float3(0,1,1)), Hash3(c + float3(1,1,1)), f.x), f.y), f.z);
+            }
+
+            half3 Tri(TEXTURE2D_PARAM(wall, s), TEXTURE2D(ground), float3 p, float3 n, float wallScale, float groundScale, float bias)
             {
                 // Hard-edged weights keep texels crisp instead of cross-fading three pictures.
                 float3 w = pow(abs(n), 20); w /= w.x + w.y + w.z;
                 half3 c = 0;
-                c += SAMPLE_TEXTURE2D(wall, s, p.zy / wallScale).rgb * w.x;
-                c += SAMPLE_TEXTURE2D(wall, s, p.xy / wallScale).rgb * w.z;
-                c += (n.y > 0 ? SAMPLE_TEXTURE2D(ground, s, p.xz / groundScale).rgb
-                              : SAMPLE_TEXTURE2D(wall, s, p.xz / wallScale).rgb) * w.y;
+                c += SAMPLE_TEXTURE2D_BIAS(wall, s, p.zy / wallScale, bias).rgb * w.x;
+                c += SAMPLE_TEXTURE2D_BIAS(wall, s, p.xy / wallScale, bias).rgb * w.z;
+                c += (n.y > 0 ? SAMPLE_TEXTURE2D_BIAS(ground, s, p.xz / groundScale, bias).rgb
+                              : SAMPLE_TEXTURE2D_BIAS(wall, s, p.xz / wallScale, bias).rgb) * w.y;
                 return c;
             }
 
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normalWS);
-                half3 rock = Tri(TEXTURE2D_ARGS(_WallTex, sampler_WallTex), _FloorTex, i.positionWS, n, _Scale.x, _Scale.y);
-                half3 stone = Tri(TEXTURE2D_ARGS(_MasonryTex, sampler_WallTex), _MasonryFloorTex, i.positionWS, n, _Scale.z, _Scale.w);
+                // Far rock drops its fine grain, so cliffs read as masses and not as static.
+                float far = distance(i.positionWS, _WorldSpaceCameraPos);
+                float bias = smoothstep(18.0, 90.0, far) * 1.6;
+                half3 rock = Tri(TEXTURE2D_ARGS(_WallTex, sampler_WallTex), _FloorTex, i.positionWS, n, _Scale.x, _Scale.y, bias);
+                half3 stone = Tri(TEXTURE2D_ARGS(_MasonryTex, sampler_WallTex), _MasonryFloorTex, i.positionWS, n, _Scale.z, _Scale.w, bias);
                 half blend = step(0.5h, i.color.g + (dot(rock, 0.333h) - 0.35h) * 0.7h);
                 half3 albedo = lerp(rock, stone, blend) * _Tint.rgb;
+                // Broad stains and sediment bands: no wall is one colour from end to end.
+                float broad = Noise3(i.positionWS * float3(0.055, 0.09, 0.055)) * 0.65 + Noise3(i.positionWS * 0.19) * 0.35;
+                float band = Noise3(float3(i.positionWS.x * 0.02, i.positionWS.y * 0.42, i.positionWS.z * 0.02));
+                half shade = lerp(1.0h, 0.55h + 0.75h * smoothstep(0.25, 0.75, broad), _Broad) * lerp(1.0h, 0.80h + 0.36h * band, _Broad * saturate(1.0h - abs(n.y)));
+                albedo *= shade;
+                albedo = lerp(albedo, dot(albedo, half3(0.35h, 0.45h, 0.2h)) * half3(0.92h, 0.96h, 1.16h), _Broad * 0.42h * smoothstep(0.52, 0.22, broad));
                 half ao = pow(saturate(i.color.r), _AOPower);
 
                 InputData d = (InputData)0;

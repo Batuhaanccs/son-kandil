@@ -58,6 +58,7 @@ namespace SonKandil.Journey
             arsenal.Changed += OnArms;
             arsenal.Fired += OnFired;
             arsenal.HitConfirmed += OnHit;
+            arsenal.CastBegan += OnCast;
             satchel.Changed += OnSatchel;
             satchel.Taken += OnTaken;
             yatagan.Finished += OnFinisher;
@@ -75,6 +76,7 @@ namespace SonKandil.Journey
             arsenal.Changed -= OnArms;
             arsenal.Fired -= OnFired;
             arsenal.HitConfirmed -= OnHit;
+            arsenal.CastBegan -= OnCast;
             satchel.Changed -= OnSatchel;
             satchel.Taken -= OnTaken;
             yatagan.Finished -= OnFinisher;
@@ -94,6 +96,12 @@ namespace SonKandil.Journey
         }
 
         // ---- Events ------------------------------------------------------------------------------
+
+        private void OnCast()
+        {
+            pickupText.text = "Mermi bitti. Közden kurşun dökülüyor";
+            _pickupUntil = Time.time + 2.6f;
+        }
 
         private void OnDamaged(DamageInfo info)
         {
