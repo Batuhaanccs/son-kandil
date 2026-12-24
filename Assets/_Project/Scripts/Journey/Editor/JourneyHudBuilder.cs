@@ -399,7 +399,7 @@ namespace SonKandil.Journey.EditorTools
             TMP_Text title = Text(Rect("Title", cardRoot, low, mid, new Vector2(0f, 285f), new Vector2(1600f, 150f)), "", 124f, new Color(1f, .82f, .5f), TextAlignmentOptions.Center, true);
             TMP_Text epigraph = Text(Rect("Epigraph", cardRoot, low, mid, new Vector2(0f, 140f), new Vector2(1400f, 120f)), "", 38f, Cream, TextAlignmentOptions.Center, true);
 
-            var shade = new Color(.02f, .008f, .008f, .86f);
+            var shade = new Color(.02f, .008f, .008f, .99f); // the last chapter ends in blinding light
             CanvasGroup pause = Page("Pause", top, shade), death = Page("Death", top, new Color(.12f, .008f, .005f, .9f)), report = Page("Report", top, shade);
             Text(Rect("Title", pause.transform, mid, mid, new Vector2(0f, 340f), new Vector2(1200f, 130f)), "Soluklan", 104f, new Color(1f, .82f, .5f), TextAlignmentOptions.Center, true);
             Button resume = Press("Yola dön", pause.transform, new Vector2(-430f, 160f), out _), leave = Press("Kervansaraya dön", pause.transform, new Vector2(-430f, -100f), out _);
