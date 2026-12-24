@@ -29,7 +29,7 @@ namespace SonKandil.Journey
         }
 
         private void OnPrepared(Encounter e) => sleeper.SetActive(!e.Started);
-        private void OnRose(LordMind lord) => sleeper.SetActive(false);
+        private void OnRose(Lord lord) => sleeper.SetActive(false);
 
         private void Update()
         {

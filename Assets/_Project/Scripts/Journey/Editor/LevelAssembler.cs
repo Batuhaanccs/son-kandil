@@ -238,7 +238,7 @@ namespace SonKandil.Journey.EditorTools
             var secrets = new List<SecretPlace>();
             Material fog = F.Mat("ShadowWard", "SonKandil/Shadow Ward", _ => { });
 
-            foreach (Item i in plan.items.OrderBy(i => i.type switch { "door" => 0, "forge" or "wolf" or "sleeper" => 2, _ => 1 }))
+            foreach (Item i in plan.items.OrderBy(i => i.type switch { "door" => 0, "forge" or "wolf" or "sleeper" or "serpent" => 2, _ => 1 }))
             {
                 Vector3 at = new(i.x, i.y, i.z);
                 Quaternion turn = Quaternion.Euler(0f, i.yaw, 0f);
@@ -296,6 +296,7 @@ namespace SonKandil.Journey.EditorTools
                     case "pine": ValleyBuilder.Pine(i, at, Group("Pines")); break;
                     case "forge": ValleyBuilder.Furnace(i, at, turn, Group("Forges"), context, fights[i.key]); break;
                     case "sleeper": ValleyBuilder.Sleeper(at, Group("Forges"), context, fights[i.key]); break;
+                    case "serpent": SerpentBuilder.Place(i, at, Group("Evren"), context, fights[i.key]); break;
                     case "wolf": ValleyBuilder.Wolf(i, at, Group("Flow"), context, director, fights); break;
                 }
             }

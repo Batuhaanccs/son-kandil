@@ -59,6 +59,13 @@ namespace SonKandil.Combat
             Changed?.Invoke(Current, maxHealth);
         }
 
+        /// <summary>Puts life at an exact value, e.g. when a fight is taken up where it was left.</summary>
+        public void SetCurrent(float value)
+        {
+            Current = Mathf.Clamp(value, 0f, maxHealth);
+            Changed?.Invoke(Current, maxHealth);
+        }
+
         public void ResetHealth()
         {
             Current = maxHealth;

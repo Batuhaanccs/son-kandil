@@ -191,9 +191,13 @@ namespace SonKandil.Journey
             Fiend next = Nearest(aim.position, w.range, .9f);
             if (next == null)
             {
-                Vector3 end = Physics.Raycast(aim.position, aim.forward, out RaycastHit wall, w.range, 1 << 6) ? wall.point : aim.position + aim.forward * w.range;
-                Arc(from, end);
-                return false;
+                bool met = Physics.Raycast(aim.position, aim.forward, out RaycastHit first, w.range, (1 << 6) | (1 << 8), QueryTriggerInteraction.Ignore);
+                Arc(from, met ? first.point : aim.position + aim.forward * w.range);
+                IDamageable body = met ? first.collider.GetComponentInParent<IDamageable>() : null;
+                if (body == null || !body.CanTakeDamage) return false;
+                context.Effect(w.fleshImpactEffect, first.point, Quaternion.identity);
+                body.TakeDamage(new DamageInfo(w.damage * context.Boons.WeaponDamage, DamageType.Sunlight, first.point, aim.forward, gameObject));
+                return true;
             }
             float damage = w.damage * context.Boons.WeaponDamage;
             for (int i = 0; i < arm.chainJumps && next != null; i++)

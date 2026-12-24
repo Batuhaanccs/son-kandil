@@ -14,15 +14,19 @@ namespace SonKandil.Journey
         [SerializeField, Min(1)] private float lifetime = 14f;
         [SerializeField] private TrailRenderer trail;
 
+        private JourneyContext _context;
         private HandLamp _lamp;
+        private int _attempt;
         private PooledObject _pooled;
         private Vector3 _velocity;
         private float _age, _flame;
 
         private void Awake() => _pooled = GetComponent<PooledObject>();
 
-        public void Launch(HandLamp lamp, float flame)
+        public void Launch(JourneyContext context, HandLamp lamp, float flame)
         {
+            _context = context;
+            _attempt = context.Attempt;
             _lamp = lamp;
             _flame = flame;
             _age = Random.Range(-.15f, 0f);
@@ -35,7 +39,7 @@ namespace SonKandil.Journey
         {
             float dt = Time.deltaTime;
             _age += dt;
-            if (_age > lifetime) { _pooled.Release(); return; }
+            if (_age > lifetime || _attempt != _context.Attempt) { _pooled.Release(); return; }
             Vector3 to = _lamp.transform.position - transform.position;
             if (_age > hangSeconds && to.sqrMagnitude < reach * reach)
             {

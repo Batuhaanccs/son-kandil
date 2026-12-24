@@ -448,6 +448,9 @@ namespace SonKandil.Journey.EditorTools
             Focus(epilogue, end, 1.5f);
             curtain.transform.SetAsLastSibling();
             Tale(top, director, input, Voice("PageBurn", "Kandil/SFX_Kandil_Ignite.wav", .55f, .62f));
+            // Every page shows itself in play; stored open they would cover the level while a scene is being edited.
+            foreach (Transform page in top) if (page != hudRoot && page.TryGetComponent(out CanvasGroup cover)) cover.alpha = 0f;
+            messageGroup.alpha = gotGroup.alpha = hitGroup.alpha = lordGroup.alpha = 0f;
 
             F.Set(canvasGo.AddComponent<JourneyMenus>(), "epiloguePage", epilogue, "epilogueText", epilogueText, "cardPainting", cardPainting, "epiloguePainting", closing, "end", end, "director", director, "hud", hudGroup, "card", card, "pausePage", pause, "deathPage", death, "reportPage", report, "curtain", curtain,
                 "cardNumeral", numeral, "cardTitle", title, "cardEpigraph", epigraph, "reportTitle", reportTitle, "reportText", reportText, "reportRank", rank, "rowSound", rowSound, "rankSound", rankSound, "continueLabel", nextLabel,

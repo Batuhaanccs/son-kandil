@@ -66,6 +66,7 @@ namespace SonKandil.Journey
             yatagan.Finished += OnFinisher;
             director.Told += Say;
             Inscription.Spoken += Say;
+            context.LordFell += OnLordFell;
             SlidingDoor.Refused += OnRefused;
         }
 
@@ -85,6 +86,7 @@ namespace SonKandil.Journey
             yatagan.Finished -= OnFinisher;
             director.Told -= Say;
             Inscription.Spoken -= Say;
+            context.LordFell -= OnLordFell;
             SlidingDoor.Refused -= OnRefused;
         }
 
@@ -202,6 +204,13 @@ namespace SonKandil.Journey
         private void OnFired(ArmData arm) => _kick = Mathf.Min(1.4f, _kick + .35f + arm.viewPunch * .12f);
         private void OnHit(bool critical) => _hit = Mathf.Max(_hit, 1f);
         private void OnRefused(SlidingDoor door) => Say(door.Key == PickupKind.SunKey ? "Bu kapı güneş anahtarı ister" : "Bu kapı kemik anahtar ister");
+
+        /// <summary>The dead do not go on speaking.</summary>
+        private void OnLordFell(Lord lord)
+        {
+            _lines.Clear();
+            _messageUntil = Mathf.Min(_messageUntil, Time.time + .4f);
+        }
 
         public void Say(string text) => Say(text, 3f);
 

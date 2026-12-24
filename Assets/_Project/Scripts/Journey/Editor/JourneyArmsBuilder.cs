@@ -213,6 +213,8 @@ namespace SonKandil.Journey.EditorTools
             var shield = lamp.gameObject.AddComponent<ViewmodelLightShield>();
             Camera hands = viewmodel.transform.root.GetComponentsInChildren<Camera>(true).First(c => c.name == "ViewmodelCamera");
             F.Set(shield, "lamp", glow, "viewmodelCamera", hands);
+            if (!hands.TryGetComponent(out SteadyHands steady)) steady = hands.gameObject.AddComponent<SteadyHands>();
+            F.Set(steady, "head", viewmodel.transform.parent, "picture", hands.transform.parent);
 
             var moves = go.AddComponent<JourneyArms>();
             F.Set(moves, "animator", animator, "lamp", lamp, "blade", Find("Gun_Yatagan").gameObject, "viewmodel", viewmodel);
