@@ -40,6 +40,12 @@ namespace SonKandil.Journey
             Draw();
         }
 
+        /// <summary>The blow it announced will not come. A mark that has burst or serves someone else by now is left alone.</summary>
+        public void Cancel(GameObject owner)
+        {
+            if (isActiveAndEnabled && _owner == owner && _age < _delay) _pooled.Release();
+        }
+
         private void Update()
         {
             if (_attempt != _context.Attempt) { _pooled.Release(); return; }
@@ -49,8 +55,8 @@ namespace SonKandil.Journey
             _context.Play(burstCue, transform.position, .6f);
             _context.Shake(transform.position, .6f);
             Vector3 d = _context.Player.position - transform.position;
-            if (d.y < 3f && d.y > -2f && new Vector2(d.x, d.z).magnitude <= _radius)
-                _context.PlayerHealth.TakeDamage(new DamageInfo(_damage, DamageType.Fire, _context.PlayerChest, Vector3.up, _owner));
+            if (d.y < 3f && d.y > -2f && new Vector2(d.x, d.z).magnitude <= _radius && !_context.IsSheltered(transform.position))
+                _context.HurtPlayer(new DamageInfo(_damage, DamageType.Fire, _context.PlayerChest, Vector3.up, _owner));
             _pooled.Release();
         }
 

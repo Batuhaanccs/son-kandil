@@ -253,7 +253,7 @@ namespace SonKandil.Journey
         public void HitPlayer(float damage, DamageType type, float push = 0f)
         {
             Vector3 dir = (Context.PlayerChest - transform.position).normalized;
-            Context.PlayerHealth.TakeDamage(new DamageInfo(damage, type, Context.PlayerChest, dir, gameObject));
+            Context.HurtPlayer(new DamageInfo(damage, type, Context.PlayerChest, dir, gameObject));
             if (push > 0f && Context.Player.TryGetComponent(out SonKandil.Player.PlayerMotor motor))
                 motor.AddImpulse(new Vector3(dir.x, .35f, dir.z) * push);
         }

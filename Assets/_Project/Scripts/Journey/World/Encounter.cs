@@ -28,6 +28,9 @@ namespace SonKandil.Journey
         [Tooltip("The next wave starts when this many creatures of the fight are left.")]
         [SerializeField, Min(0)] private int nextWaveAt = 2;
         [SerializeField, Min(0)] private float waveDelay = 1.1f;
+        [Tooltip("The fight is not won while this one lives; its last wave keeps coming back.")]
+        [SerializeField] private Lord lord;
+        [SerializeField, Min(0)] private float lordWaveDelay = 9f;
         [SerializeField] private PooledObject arrivalEffect;
         [SerializeField] private SoundCue startCue, clearCue, arrivalCue;
 
@@ -52,6 +55,8 @@ namespace SonKandil.Journey
             }
         }
 
+        private bool LordLives => lord != null && lord.IsAlive;
+        private bool LordFell => lord != null && !lord.IsAlive;
         private readonly HashSet<Fiend> _mine = new();
         private Coroutine _routine;
 
@@ -75,7 +80,7 @@ namespace SonKandil.Journey
 
         private void OnTriggerEnter(Collider other)
         {
-            if (Started || byHand || other.transform != context.Player || !Ready) return;
+            if (Started || byHand || other.transform != context.Player || !context.PlayerHealth.IsAlive || !Ready) return;
             Begin();
         }
 
@@ -99,27 +104,34 @@ namespace SonKandil.Journey
         {
             int last = -1;
             foreach (SpawnPoint p in points) if (!p.asleep) last = Mathf.Max(last, p.wave);
-            for (int wave = 0; wave <= last; wave++)
+            for (int turn = 0; turn <= last || LordLives; turn++)
             {
-                if (wave > 0) yield return new WaitForSeconds(waveDelay);
+                int wave = Mathf.Min(turn, last);
+                float pause = turn == 0 ? 0f : turn > last ? lordWaveDelay : waveDelay;
+                for (float t = 0f; t < pause && !LordFell; t += Time.deltaTime) yield return null;
+                if (LordFell) break;
                 float start = Time.time;
                 var pending = new List<SpawnPoint>();
                 foreach (SpawnPoint p in points) if (!p.asleep && p.wave == wave) pending.Add(p);
                 pending.Sort((a, b) => a.delay.CompareTo(b.delay));
                 foreach (SpawnPoint p in pending)
                 {
-                    while (Time.time - start < p.delay) yield return null;
+                    while (Time.time - start < p.delay && !LordFell) yield return null;
+                    if (LordFell) break;
                     context.Effect(arrivalEffect, p.transform.position + Vector3.up * (.2f + p.fiend.hover), Quaternion.identity);
                     context.Play(arrivalCue, p.transform.position);
                     yield return new WaitForSeconds(.12f);
+                    if (LordFell) break;
                     _mine.Add(context.Spawn(p.fiend, p.transform.position, p.transform.rotation, true));
                 }
                 int threshold = wave == last ? 0 : nextWaveAt;
-                while (_mine.Count > threshold) yield return null;
+                while (_mine.Count > threshold && !LordFell) yield return null;
             }
-            while (_mine.Count > 0) yield return null;
+            // Nobody has to be hunted down after a lord: his death alone opens the way.
+            while (LordLives || lord == null && _mine.Count > 0) yield return null;
             Cleared = true;
             _routine = null;
+            if (lord != null) Slain = points.Length; // his crowd fell with him
             foreach (SlidingDoor d in seals) d.SetOpen(true);
             foreach (SlidingDoor d in rewards) d.SetOpen(true);
             context.Play(clearCue, context.Player.position);
@@ -128,7 +140,7 @@ namespace SonKandil.Journey
 
         private void OnFiendDied(Fiend fiend)
         {
-            if (_mine.Remove(fiend)) Slain++;
+            if (_mine.Remove(fiend)) Slain = Mathf.Min(Slain + 1, points.Length);
         }
     }
 }

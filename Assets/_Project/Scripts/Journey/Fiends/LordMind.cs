@@ -9,7 +9,7 @@ namespace SonKandil.Journey
     /// twice in a row when it has a choice, and changes the fight whenever its health crosses a line.
     /// </summary>
     [RequireComponent(typeof(Fiend))]
-    public sealed class LordMind : MonoBehaviour, IMoveChooser
+    public sealed class LordMind : Lord, IMoveChooser
     {
         [SerializeField] private LordData data;
 
@@ -20,9 +20,12 @@ namespace SonKandil.Journey
 
         public LordData Data => data;
         public int Phase { get; private set; }
-        public float Health => _me.Health.Normalized;
+        public override string Title => data.title;
+        public override float Life => _me.Health.Normalized;
+        public override bool IsAlive => _me.IsAlive;
+        public override string Words(int phase) => data.phases[phase].words;
         /// <summary>Iron turns bullets away until the lamp's fire softens it.</summary>
-        public bool Armored => !_me.IsBurning && !_me.IsReeling;
+        public override bool Armored => !_me.IsBurning && !_me.IsReeling;
         public Fiend Body => _me;
 
         public void Begin(Fiend me)
@@ -54,7 +57,7 @@ namespace SonKandil.Journey
 
         private void OnDamaged(DamageInfo info)
         {
-            if (!_me.IsAlive || Phase + 1 >= data.phases.Length || Health > data.phases[Phase + 1].belowHealth) return;
+            if (!_me.IsAlive || Phase + 1 >= data.phases.Length || Life > data.phases[Phase + 1].belowHealth) return;
             Phase++;
             _me.Machine.ChangeState(_kneel);
         }

@@ -58,8 +58,9 @@ namespace SonKandil.Journey
             Vector3 d = _context.Player.position - transform.position;
             float far = new Vector2(d.x, d.z).magnitude;
             if (d.y > height || d.y < -2f || far < before - halfWidth || far > _radius + halfWidth) return;
-            _hit = true;
-            _context.PlayerHealth.TakeDamage(new DamageInfo(_damage, DamageType.Fire, _context.PlayerChest, d.normalized, _owner));
+            _hit = true; // it passes only once, whether or not stone took the heat
+            if (_context.IsSheltered(transform.position)) return;
+            _context.HurtPlayer(new DamageInfo(_damage, DamageType.Fire, _context.PlayerChest, d.normalized, _owner));
         }
 
         private void Draw()

@@ -29,7 +29,7 @@ namespace SonKandil.Journey
         private Color _fog, _sky, _equator, _ground;
         private float _density, _k = 1f;
         private Mood _from, _to, _now;
-        private LordMind _lord;
+        private Lord _lord;
         private bool _fallen;
 
         private void Awake()
@@ -60,9 +60,9 @@ namespace SonKandil.Journey
             context.LordFell -= OnFell;
         }
 
-        private void OnRose(LordMind lord) { _lord = lord; _fallen = false; Turn(phases.Length > 0 ? phases[0] : Rest); }
-        private void OnTurned(LordMind lord, int phase) { if (phase < phases.Length) Turn(phases[phase]); }
-        private void OnFell(LordMind lord) { _fallen = true; Turn(after); }
+        private void OnRose(Lord lord) { _lord = lord; _fallen = false; Turn(phases.Length > 0 ? phases[0] : Rest); }
+        private void OnTurned(Lord lord, int phase) { if (phase < phases.Length) Turn(phases[phase]); }
+        private void OnFell(Lord lord) { _fallen = true; Turn(after); }
 
         private void Turn(Mood mood)
         {
@@ -74,7 +74,7 @@ namespace SonKandil.Journey
         private void Update()
         {
             // The player fell and the lord went back to his seat: so does the light.
-            if (_lord == null && !_fallen && (_to.strength != 1f || _to.ambient != 1f)) Turn(Rest);
+            if ((_lord == null || !_lord.IsPresent) && !_fallen && (_to.strength != 1f || _to.ambient != 1f)) Turn(Rest);
             if (_k >= 1f) return;
             _k = Mathf.MoveTowards(_k, 1f, Time.deltaTime / seconds);
             float s = Mathf.SmoothStep(0f, 1f, _k);

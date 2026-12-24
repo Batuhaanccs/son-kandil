@@ -14,7 +14,7 @@ namespace SonKandil.Journey
         [SerializeField] private Image fill, trail;
         [SerializeField] private Color iron = new(.55f, .5f, .56f), soft = new(1f, .5f, .14f);
 
-        private LordMind _lord;
+        private Lord _lord;
         private float _pulse, _life, _lost;
 
         private static void Show(Image band, float share) => band.rectTransform.anchorMax = new Vector2(share, 1f);
@@ -34,30 +34,31 @@ namespace SonKandil.Journey
             context.LordFell -= OnFell;
         }
 
-        private void OnRose(LordMind lord)
+        private void OnRose(Lord lord)
         {
             _lord = lord;
-            title.text = lord.Data.title;
+            title.text = lord.Title;
             Show(fill, _life = 0f);
             Show(trail, _lost = 0f);
             Speak(lord, 0);
         }
 
-        private void OnTurned(LordMind lord, int phase) { _pulse = 1f; Speak(lord, phase); }
-        private void OnFell(LordMind lord) => _lord = null;
+        private void OnTurned(Lord lord, int phase) { _pulse = 1f; Speak(lord, phase); }
+        private void OnFell(Lord lord) => _lord = null;
 
-        private void Speak(LordMind lord, int phase)
+        private void Speak(Lord lord, int phase)
         {
-            string words = lord.Data.phases[phase].words;
+            string words = lord.Words(phase);
             if (!string.IsNullOrEmpty(words)) director.Tell(words);
         }
 
         private void Update()
         {
             float dt = Time.deltaTime;
-            group.alpha = Mathf.MoveTowards(group.alpha, _lord != null ? 1f : 0f, dt * 1.6f);
-            if (_lord == null) return;
-            Show(fill, _life = Mathf.MoveTowards(_life, _lord.Health, dt * .9f));
+            bool there = _lord != null && _lord.IsPresent;
+            group.alpha = Mathf.MoveTowards(group.alpha, there ? 1f : 0f, dt * 1.6f);
+            if (!there) return;
+            Show(fill, _life = Mathf.MoveTowards(_life, _lord.Life, dt * .9f));
             Show(trail, _lost = Mathf.Max(_life, Mathf.MoveTowards(_lost, _life, dt * .12f)));
             _pulse = Mathf.MoveTowards(_pulse, 0f, dt);
             Color tone = _lord.Armored ? iron : Color.Lerp(soft, Color.white, .25f + .25f * Mathf.Sin(Time.time * 12f));

@@ -16,7 +16,7 @@ namespace SonKandil.Journey
         private AudioSource[] _tracks;
         private float[] _volumes;
         private int _fights;
-        private LordMind _lord;
+        private Lord _lord;
 
         private void Awake()
         {
@@ -44,11 +44,11 @@ namespace SonKandil.Journey
         private void OnBegan(Encounter e) => _fights++;
         private void OnWon(Encounter e) => _fights = Mathf.Max(0, _fights - 1);
         private void OnPhase(JourneyPhase phase) { if (phase == JourneyPhase.Fallen) _fights = 0; }
-        private void OnLordRose(LordMind mind) => _lord = mind;
-        private void OnLordFell(LordMind mind) => _lord = null;
+        private void OnLordRose(Lord mind) => _lord = mind;
+        private void OnLordFell(Lord mind) => _lord = null;
 
         private AudioSource Wanted =>
-            director.Phase == JourneyPhase.Epilogue ? dawn : _lord != null && _lord.Body.IsAlive ? lord : _fights > 0 ? fight : calm;
+            director.Phase == JourneyPhase.Epilogue ? dawn : _lord != null && _lord.IsPresent && _lord.IsAlive ? lord : _fights > 0 ? fight : calm;
 
         private void Update()
         {

@@ -194,7 +194,7 @@ namespace SonKandil.Journey
         // Someone who leaps into the sinkhole starts the fight in mid-air.
         private IEnumerator RememberOnLanding(Encounter fight)
         {
-            do yield return null; while (!motor.IsGrounded);
+            do yield return null; while (!motor.IsGrounded || Phase == JourneyPhase.Paused);
             _landing = null;
             if (Phase != JourneyPhase.Playing) yield break;
             Remember(motor.transform.position, motor.transform.eulerAngles.y);
@@ -242,7 +242,7 @@ namespace SonKandil.Journey
         public void Tell(string words) => Told?.Invoke(words);
 
         // The last blow deserves a long look.
-        private void OnLordFell(LordMind lord) => StartCoroutine(SlowMoment(.22f, 1.8f));
+        private void OnLordFell(Lord lord) => StartCoroutine(SlowMoment(.22f, 1.8f));
 
         private IEnumerator SlowMoment(float scale, float seconds)
         {

@@ -35,6 +35,7 @@ Shader "SonKandil/Billboard Sprite"
         _Flash ("Flash", Range(0,1)) = 0
         _Dissolve ("Dissolve", Range(0,1)) = 0
         _EyeBoost ("Eye Boost", Float) = 1
+        [Toggle] _Free ("Turned by script, not by the shader", Float) = 0
         [HideInInspector] _Flip ("Mirrored", Float) = 0
         [HideInInspector] _Shard ("Torn Piece (middle, roll, number)", Vector) = (0,0,0,0)
     }
@@ -70,6 +71,7 @@ Shader "SonKandil/Billboard Sprite"
             half _FogEmissionKeep;
             half _RimStrength;
             half _DissolveWidth;
+            half _Free;
         CBUFFER_END
 
         UNITY_INSTANCING_BUFFER_START(PerInstance)
@@ -98,6 +100,7 @@ Shader "SonKandil/Billboard Sprite"
             float3 forward = normalize(toCamera + float3(0, 0, 1e-5));
             float3 right = float3(forward.z, 0, -forward.x);
             normalWS = forward;
+            if (_Free > 0.5) return TransformObjectToWorld(positionOS);
             return originWS + right * positionOS.x * scale.x + float3(0, 1, 0) * positionOS.y * scale.y;
         }
 
@@ -371,6 +374,7 @@ Shader "SonKandil/Billboard Sprite"
                 float3 forward = length(flatDir) > 1e-4 ? normalize(flatDir) : float3(0, 0, 1);
                 float3 right = float3(forward.z, 0, -forward.x);
                 float3 positionWS = originWS + right * input.positionOS.x * scale.x + float3(0, 1, 0) * input.positionOS.y * scale.y;
+                if (_Free > 0.5) positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 positionWS = ApplyShadowBias(positionWS, forward, lightDirWS);
                 o.positionCS = TransformWorldToHClip(positionWS);
                 #if UNITY_REVERSED_Z
