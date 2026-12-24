@@ -209,6 +209,7 @@ namespace SonKandil.Journey.EditorTools
             ParticleSystem.EmissionModule emission = fire.emission;
             emission.rateOverTime = 7f;
             F.Set(lamp, "flameVisual", holder.transform);
+            SunBuilder.Kindling(lamp, lamp.transform.root.GetComponentInChildren<JourneyContext>(true), holder.transform);
 
             var shield = lamp.gameObject.AddComponent<ViewmodelLightShield>();
             Camera hands = viewmodel.transform.root.GetComponentsInChildren<Camera>(true).First(c => c.name == "ViewmodelCamera");

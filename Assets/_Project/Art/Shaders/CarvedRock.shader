@@ -35,6 +35,7 @@ Shader "SonKandil/Carved Rock"
             half _Ambient;
             half _Broad;
         CBUFFER_END
+        #include "Devour.hlsl"
         ENDHLSL
 
         Pass
@@ -50,6 +51,7 @@ Shader "SonKandil/Carved Rock"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _DEVOUR
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
@@ -95,6 +97,10 @@ Shader "SonKandil/Carved Rock"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                #if defined(_DEVOUR)
+                float left = DevourLeft(i.positionWS);
+                clip(left);
+                #endif
                 float3 n = normalize(i.normalWS);
                 // Far rock drops its fine grain, so cliffs read as masses and not as static.
                 float far = distance(i.positionWS, _WorldSpaceCameraPos);
@@ -152,6 +158,9 @@ Shader "SonKandil/Carved Rock"
                 }
                 half pulse = 0.75h + 0.25h * sin(_Time.y * 1.7 + i.positionWS.x * 0.7 + i.positionWS.z * 0.9);
                 color = MixFog(color, i.fog) + _EmberColor.rgb * vein * pulse * ComputeFogIntensity(i.fog);
+                #if defined(_DEVOUR)
+                color = DevourGlow(color, left, i.positionWS);
+                #endif
                 return half4(color, 1);
             }
             ENDHLSL
@@ -166,10 +175,12 @@ Shader "SonKandil/Carved Rock"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #pragma multi_compile_fragment _ _DEVOUR
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection, _LightPosition;
             struct A { float4 p : POSITION; float3 n : NORMAL; };
-            float4 Vert(A v) : SV_POSITION
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; };
+            V Vert(A v)
             {
                 float3 ws = TransformObjectToWorld(v.p.xyz), n = TransformObjectToWorldNormal(v.n);
                 #if _CASTING_PUNCTUAL_LIGHT_SHADOW
@@ -183,9 +194,18 @@ Shader "SonKandil/Carved Rock"
                 #else
                 cs.z = max(cs.z, UNITY_NEAR_CLIP_VALUE);
                 #endif
-                return cs;
+                V o;
+                o.cs = cs;
+                o.ws = ws;
+                return o;
             }
-            half4 Frag() : SV_Target { return 0; }
+            half4 Frag(V i) : SV_Target
+            {
+                #if defined(_DEVOUR)
+                clip(DevourLeft(i.ws));
+                #endif
+                return 0;
+            }
             ENDHLSL
         }
 
@@ -197,8 +217,16 @@ Shader "SonKandil/Carved Rock"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            float4 Vert(float4 p : POSITION) : SV_POSITION { return TransformObjectToHClip(p.xyz); }
-            half4 Frag(float4 p : SV_POSITION) : SV_Target { return p.z; }
+            #pragma multi_compile_fragment _ _DEVOUR
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; };
+            V Vert(float4 p : POSITION) { V o; o.ws = TransformObjectToWorld(p.xyz); o.cs = TransformWorldToHClip(o.ws); return o; }
+            half4 Frag(V i) : SV_Target
+            {
+                #if defined(_DEVOUR)
+                clip(DevourLeft(i.ws));
+                #endif
+                return i.cs.z;
+            }
             ENDHLSL
         }
     }

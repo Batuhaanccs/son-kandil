@@ -26,11 +26,13 @@ Shader "SonKandil/Still Water"
             #pragma multi_compile_fog
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _DEVOUR
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Deep, _Shine, _Heat;
                 float _Texel, _Flow, _Fall;
             CBUFFER_END
+            #include "Devour.hlsl"
             struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; float2 uv : TEXCOORD2; };
             V Vert(float4 p : POSITION, float2 uv : TEXCOORD0)
             {
@@ -45,6 +47,9 @@ Shader "SonKandil/Still Water"
             float Wave(float2 p, float t) { return N(p * 0.9 + t) * 0.6 + N(p * 2.3 - t * 1.4) * 0.4; }
             half4 Frag(V i) : SV_Target
             {
+                #if defined(_DEVOUR)
+                clip(DevourLeft(i.ws));
+                #endif
                 float2 p = floor(i.ws.xz * _Texel) / _Texel;
                 float t = floor(_Time.y * 10) / 10 * _Flow;
                 if (_Fall > 0.5)

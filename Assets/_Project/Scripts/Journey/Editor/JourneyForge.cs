@@ -99,6 +99,7 @@ namespace SonKandil.Journey.EditorTools
                 case Vector2 v2: p.vector2Value = v2; break;
                 case Vector3 v3: p.vector3Value = v3; break;
                 case Color c: p.colorValue = c; break;
+                case Gradient g: p.gradientValue = g; break;
                 default: throw new Exception("Unsupported value for " + p.name);
             }
         }

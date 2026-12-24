@@ -24,7 +24,7 @@ namespace SonKandil.Journey.EditorTools
         [Serializable] public class Meta
         {
             public string name, numeral, title, epigraph, next, mesh, music, calm, fight, bed; public float calmVolume, fightVolume, bedVolume;
-            public RockPlan rock; public SkyPlan sky; public SunPlan sun; public FogPlan fog; public AmbientPlan ambient; public float killY; public int arms; public string painting, closing, closingPainting; public bool snow; public MoodPlan[] moods; public TalePlan[] prologue, ending;
+            public RockPlan rock; public SkyPlan sky; public SunPlan sun; public FogPlan fog; public AmbientPlan ambient; public float killY; public int arms; public string painting, closing, closingPainting; public bool snow, noGift; public MoodPlan[] moods; public TalePlan[] prologue, ending;
         }
         [Serializable] public class TalePlan { public string art, words; }
         [Serializable] public class RockPlan { public string name, wall, floor, masonry, masonryFloor; public float[] scale, tint; }
@@ -312,7 +312,7 @@ namespace SonKandil.Journey.EditorTools
 
             F.Set(director, "numeral", m.numeral, "title", m.title, "epigraph", m.epigraph, "nextScene", m.next ?? "",
                 "painting", Picture(m.painting), "closing", m.closing ?? "", "closingPainting", Picture(m.closingPainting),
-                "encounters", encounters.ToArray(), "hearths", hearths.ToArray(), "secrets", secrets.ToArray());
+                "givesGift", !m.noGift, "encounters", encounters.ToArray(), "hearths", hearths.ToArray(), "secrets", secrets.ToArray());
             F.Set(music, "encounters", encounters.ToArray());
             Tale(director, "prologue", m.prologue);
             Tale(director, "ending", m.ending);
@@ -330,6 +330,11 @@ namespace SonKandil.Journey.EditorTools
                 F.Set(mood, "context", context, "lights", near);
                 Moods(mood, moods);
             }
+
+            // Last, because it needs to know everything that can burn.
+            foreach (Item i in plan.items)
+                if (i.type == "escape")
+                    SunBuilder.Escape(i, Group("Flow"), context, director, music, fights[i.key], Group("Flow").GetComponentInChildren<ChapterExit>(), new[] { Group("Flow") });
 
             // Navigation: only the rock and solid props count; doors carve it at run time.
             foreach (SlidingDoor d in doors.Values) d.gameObject.SetActive(false);
@@ -389,7 +394,7 @@ namespace SonKandil.Journey.EditorTools
             string texture = slot switch
             {
                 "J_Stone" => "t_flag", "J_Tuff" => "t_tuff", "J_Wood" => "t_walnut", "J_Iron" => "t_steel", "J_Brass" => "t_brass",
-                "J_Cloth" => "t_sleeve", "J_Marble" => "t_marble", "J_Root" => "t_root", "J_Tile" => "t_tile", "J_OldBone" => "t_bone", "J_Snow" => "t_snow", _ => null
+                "J_Cloth" => "t_sleeve", "J_Marble" => "t_marble", "J_Root" => "t_root", "J_Tile" => "t_tile", "J_OldBone" => "t_bone", "J_Snow" => "t_snow", "J_Palace" => "t_iron", _ => null
             };
             return F.Mat(slot, "SonKandil/Held Metal", m =>
             {
@@ -417,7 +422,7 @@ namespace SonKandil.Journey.EditorTools
             (Vector3 at, float radius, float height)? solid = i.kind switch
             {
                 "balbal" => (new Vector3(0, 1.1f, 0), .4f, 2.4f), "brazier" => (new Vector3(0, .6f, 0), .5f, 1.2f), "torch" => (new Vector3(0, 1f, 0), .12f, 2f),
-                "deadtree" => (new Vector3(0, 1.4f, 0), .3f, 3f), "poplar" => (new Vector3(0, 3f, 0), 1.25f, 8f), "jars" => (new Vector3(.3f, .45f, .2f), .5f, 1f), _ => null
+                "root" => (new Vector3(0, 5f, 0), 1.3f, 12f), "deadtree" => (new Vector3(0, 1.4f, 0), .3f, 3f), "poplar" => (new Vector3(0, 3f, 0), 1.25f, 8f), "jars" => (new Vector3(.3f, .45f, .2f), .5f, 1f), _ => null
             };
             if (solid is { } c)
             {

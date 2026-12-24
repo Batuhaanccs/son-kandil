@@ -51,6 +51,8 @@ namespace SonKandil.Journey
         [SerializeField, TextArea] private string closing;
         [Tooltip("Scene to load after the report. Empty = the journey ends here.")]
         [SerializeField] private string nextScene;
+        [Tooltip("Off: the road goes on without choosing a boon.")]
+        [SerializeField] private bool givesGift = true;
         [SerializeField] private string menuScene = "Kervansaray";
         [SerializeField, Min(0)] private float openingSeconds = 5f;
         [Tooltip("Each fall since the last checkpoint softens every blow by this share, up to the limit.")]
@@ -171,6 +173,12 @@ namespace SonKandil.Journey
             foreach (Encounter e in encounters) if (e.Cleared) _memory.Won.Add(e);
         }
 
+        /// <summary>A place worth waking up at that is not a hearth.</summary>
+        public void Mark(Vector3 position, float yaw)
+        {
+            if (Phase == JourneyPhase.Playing) Remember(position, yaw);
+        }
+
         private void OnHearthLit(Hearth hearth)
         {
             Remember(hearth.WakePoint.position, hearth.WakePoint.eulerAngles.y);
@@ -265,7 +273,7 @@ namespace SonKandil.Journey
             foreach (SecretPlace s in secrets) if (s.Found) found++;
             Report = new ChapterReport(slain, total, found, secrets.Length, satchel.Relics, _deaths, _seconds,
                 JourneyRecords.Offer(gameObject.scene.name, _seconds), context.Hardship.Current.title);
-            _giftsLeft = found == secrets.Length ? 2 : 1;
+            _giftsLeft = !givesGift ? 0 : found == secrets.Length ? 2 : 1;
             WriteRoad(nextScene);
             Enter(JourneyPhase.Finished);
         }
@@ -295,7 +303,7 @@ namespace SonKandil.Journey
                 if (ending.Length > 0) Tell(ending); else Enter(JourneyPhase.Epilogue);
                 return;
             }
-            if (HasNext && Phase == JourneyPhase.Finished && context.Boons.AnyLeft)
+            if (HasNext && givesGift && Phase == JourneyPhase.Finished && context.Boons.AnyLeft)
             {
                 Enter(JourneyPhase.Gift);
                 GiftsOffered?.Invoke(context.Boons.Offer(3), _giftsLeft);
