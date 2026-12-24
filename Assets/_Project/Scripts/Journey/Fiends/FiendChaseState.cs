@@ -56,7 +56,9 @@ namespace SonKandil.Journey
             // Spread out on approach instead of forming a single file.
             Vector3 side = Vector3.Cross(Vector3.up, (target - Me.transform.position).normalized);
             float bend = Mathf.Clamp((distance - 4f) * .35f, 0f, 4f) * _flank;
-            Me.MoveTo(target + side * bend, Data.chaseSpeed * Me.Fervor);
+            float speed = Data.chaseSpeed * Me.Fervor;
+            // No ground beside the prey: straight at it.
+            if (!Me.MoveTo(target + side * bend, speed)) Me.MoveTo(target, speed);
         }
 
         private void KeepDistance(float distance)
