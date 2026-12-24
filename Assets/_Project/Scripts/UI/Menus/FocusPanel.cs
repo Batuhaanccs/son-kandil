@@ -11,10 +11,12 @@ namespace SonKandil.UI
         [SerializeField] private CanvasGroup group, fade;
         [SerializeField] private RectTransform sheet;
         [SerializeField] private float duration = .12f, slide;
+        [Tooltip("Seconds a page stays open before a button is chosen, so a last jump or shot does not press it.")]
+        [SerializeField, Min(0)] private float settle;
         private readonly List<Button> _buttons = new();
         private Selectable _preferred;
         private bool _opening;
-        private float _elapsed;
+        private float _elapsed, _readyFor;
         private Vector2 _rest;
 
         public void Prefer(Selectable target)
@@ -72,7 +74,11 @@ namespace SonKandil.UI
                 foreach (var button in _buttons)
                     if (Ready(button)) { next = button; break; }
             }
-            if (Ready(next)) events.SetSelectedGameObject(next.gameObject);
+            if (!Ready(next)) { _readyFor = 0f; return; }
+            _readyFor += Time.unscaledDeltaTime;
+            if (_readyFor < settle) return;
+            _readyFor = 0f;
+            events.SetSelectedGameObject(next.gameObject);
         }
     }
 }

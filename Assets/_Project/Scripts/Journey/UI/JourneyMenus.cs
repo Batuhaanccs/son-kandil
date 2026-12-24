@@ -23,6 +23,8 @@ namespace SonKandil.Journey
         [Space]
         [SerializeField] private Button resume, leave, rise, leaveAfterDeath, next, end;
 
+        private Coroutine _filling;
+
         private void OnEnable()
         {
             director.PhaseChanged += OnPhase;
@@ -58,8 +60,9 @@ namespace SonKandil.Journey
             Show(reportPage, phase == JourneyPhase.Finished);
             hud.alpha = phase is JourneyPhase.Playing ? 1f : phase is JourneyPhase.Opening or JourneyPhase.Epilogue or JourneyPhase.Gift or JourneyPhase.Tale ? 0f : .25f;
             if (phase == JourneyPhase.Opening) StartCoroutine(Opening());
-            if (phase == JourneyPhase.Finished) StartCoroutine(FillReport());
-            if (phase == JourneyPhase.Playing) curtain.alpha = 0f;
+            if (_filling != null) { StopCoroutine(_filling); _filling = null; }
+            if (phase == JourneyPhase.Finished) _filling = StartCoroutine(FillReport());
+            if (phase is JourneyPhase.Playing or JourneyPhase.Gift) curtain.alpha = 0f;
             if (phase == JourneyPhase.Epilogue) StartCoroutine(Epilogue());
         }
 

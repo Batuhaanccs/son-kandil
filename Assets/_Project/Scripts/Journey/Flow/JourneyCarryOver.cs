@@ -20,7 +20,7 @@ namespace SonKandil.Journey
             public bool[] owned;
             public int[] kinds, counts;
             public string[] boons;
-            public int current, ward, relics;
+            public int current, ward, relics, gifts;
             public float health;
         }
 
@@ -32,19 +32,24 @@ namespace SonKandil.Journey
         public static int Ward { get; private set; }
         public static int Relics { get; private set; }
         public static string[] Boons { get; private set; }
+        /// <summary>Boons earned in the last chapter that have not been chosen yet.</summary>
+        public static int Gifts { get; private set; }
+        /// <summary>A journey is written down, even if this version cannot open it.</summary>
+        public static bool AnyWritten => PlayerPrefs.HasKey(Key);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Restart() => HasLoad = Visiting = false;
 
         public static void Clear() => HasLoad = false;
 
-        public static void Store((bool[], Dictionary<PickupKind, int>, int) arms, float health, int ward, int relics, string[] boons)
+        public static void Store((bool[], Dictionary<PickupKind, int>, int) arms, float health, int ward, int relics, string[] boons, int gifts)
         {
             Arms = arms;
             Health = health;
             Ward = ward;
             Relics = relics;
             Boons = boons;
+            Gifts = gifts;
             HasLoad = true;
         }
 
@@ -54,7 +59,7 @@ namespace SonKandil.Journey
             if (Visiting) return;
             var page = new Page
             {
-                scene = nextScene, owned = Arms.owned, current = Arms.current, health = Health, ward = Ward, relics = Relics, boons = Boons,
+                scene = nextScene, owned = Arms.owned, current = Arms.current, health = Health, ward = Ward, relics = Relics, boons = Boons, gifts = Gifts,
                 kinds = Arms.ammo.Keys.Select(k => (int)k).ToArray(), counts = Arms.ammo.Values.ToArray()
             };
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(page));
@@ -82,7 +87,7 @@ namespace SonKandil.Journey
             Page p = Read();
             var ammo = new Dictionary<PickupKind, int>();
             for (int i = 0; i < Mathf.Min(p.kinds.Length, p.counts.Length); i++) ammo[(PickupKind)p.kinds[i]] = p.counts[i];
-            Store((p.owned, ammo, p.current), p.health, p.ward, p.relics, p.boons);
+            Store((p.owned, ammo, p.current), p.health, p.ward, p.relics, p.boons, p.gifts);
             return true;
         }
 

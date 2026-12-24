@@ -32,7 +32,7 @@ namespace SonKandil.Journey
         public void Visit(string scene)
         {
             JourneyCarryOver.Clear();
-            JourneyCarryOver.Visiting = JourneyCarryOver.TryPeek(out _); // with no journey waiting, this one becomes it
+            JourneyCarryOver.Visiting = JourneyCarryOver.AnyWritten; // with no journey waiting, this one becomes it
             Load(scene);
         }
 
