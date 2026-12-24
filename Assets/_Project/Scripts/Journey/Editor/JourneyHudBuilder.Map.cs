@@ -31,9 +31,10 @@ namespace SonKandil.Journey.EditorTools
             (string scene, string art, string numeral, string title, float focus)[] road =
             {
                 ("Bolum1", "c_1", "I", "Kül Bozkırı", .26f), ("Bolum2", "c_2", "II", "Derin Şehir", .74f),
-                ("Bolum4", "c_4", "III", "Ergenekon", .47f), ("Bolum3", "c_3", "IV", "Erlik'in Sarayı", .69f)
+                ("Bolum4", "c_4", "III", "Ergenekon", .47f), ("Bolum3", "c_3", "IV", "Erlik'in Sarayı", .69f),
+                ("Bolum5", "c_5", "V", "Şafak", .37f)
             };
-            const float width = 420f, height = 640f, gap = 32f, share = (width / 530f) / (16f / 9f);
+            const float width = 340f, height = 640f, gap = 24f, share = (width - 10f) / 500f / (16f / 9f);
             // The road itself runs behind the cards.
             Box(Rect("Road", page.transform, mid, mid, new Vector2(0f, 20f), new Vector2(road.Length * (width + gap), 6f)), Brass * .55f);
             var cards = new ChapterCard[road.Length];
@@ -49,7 +50,7 @@ namespace SonKandil.Journey.EditorTools
                 RawImage painting = Picture(Rect("Painting", inner, up, up, Vector2.zero, new Vector2(width - 10f, 500f)), r.art, new Rect(r.focus - share * .5f, 0f, share, 1f));
                 Box(Rect("Rule", inner, up, up, new Vector2(0f, -500f), new Vector2(width - 10f, 4f)), Brass);
                 Text(Rect("Numeral", inner, up, up, new Vector2(0f, -14f), new Vector2(200f, 70f)), r.numeral, 54f, new Color(1f, .82f, .5f), TextAlignmentOptions.Center, true);
-                Text(Rect("Title", inner, low, low, new Vector2(0f, 62f), new Vector2(width - 30f, 56f)), r.title, 42f, Cream, TextAlignmentOptions.Center, true);
+                Text(Rect("Title", inner, low, low, new Vector2(0f, 62f), new Vector2(width - 30f, 56f)), r.title, 38f, Cream, TextAlignmentOptions.Center, true);
                 TMP_Text record = Text(Rect("Record", inner, low, low, new Vector2(0f, 20f), new Vector2(width - 30f, 40f)), "", 28f, Cream * .7f, TextAlignmentOptions.Center, true);
                 var button = frame.gameObject.AddComponent<Button>();
                 button.targetGraphic = edge;

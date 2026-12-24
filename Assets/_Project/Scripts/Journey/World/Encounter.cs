@@ -100,6 +100,17 @@ namespace SonKandil.Journey
             _routine = StartCoroutine(Run());
         }
 
+        /// <summary>The night is over: whoever is still here belongs to nobody, and no further wave comes.</summary>
+        public void Yield()
+        {
+            if (Cleared) return;
+            if (_routine != null) StopCoroutine(_routine);
+            _routine = null;
+            _mine.Clear();
+            Started = Cleared = true;
+            Won?.Invoke(this);
+        }
+
         private IEnumerator Run()
         {
             int last = -1;

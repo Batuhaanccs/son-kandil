@@ -116,7 +116,7 @@ namespace SonKandil.Journey
             reportTitle.text = director.Title;
             string[] rows =
             {
-                Row("Düşen yaratık", $"{r.Kills} / {r.TotalKills}"),
+                r.Lost > 0 ? Row("Kurtulan yolcu", $"{r.Freed} / {r.Lost}") : Row("Düşen yaratık", $"{r.Kills} / {r.TotalKills}"),
                 Row("Gizli yer", $"{r.Secrets} / {r.TotalSecrets}"),
                 Row("Sönen can", r.Deaths.ToString()),
                 Row("Zorluk", r.Hardship),

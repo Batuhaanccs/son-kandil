@@ -20,6 +20,8 @@ namespace SonKandil.Journey
 
         /// <summary>The lord's own theme goes on without him while everything comes down.</summary>
         public bool Chase { get; set; }
+        /// <summary>The sun has come up.</summary>
+        public bool Morning { get; set; }
 
         private void Awake()
         {
@@ -51,7 +53,7 @@ namespace SonKandil.Journey
         private void OnLordFell(Lord mind) => _lord = null;
 
         private AudioSource Wanted =>
-            director.Phase == JourneyPhase.Epilogue ? dawn : Chase && director.Phase is not (JourneyPhase.Finished or JourneyPhase.Tale) || _lord != null && _lord.IsPresent && _lord.IsAlive ? lord : _fights > 0 ? fight : calm;
+            director.Phase == JourneyPhase.Epilogue || Morning ? dawn : Chase && director.Phase is not (JourneyPhase.Finished or JourneyPhase.Tale) || _lord != null && _lord.IsPresent && _lord.IsAlive ? lord : _fights > 0 ? fight : calm;
 
         private void Update()
         {
