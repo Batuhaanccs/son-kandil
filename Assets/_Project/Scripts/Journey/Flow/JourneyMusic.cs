@@ -18,6 +18,9 @@ namespace SonKandil.Journey
         private int _fights;
         private Lord _lord;
 
+        /// <summary>The lord's own theme goes on without him while everything comes down.</summary>
+        public bool Chase { get; set; }
+
         private void Awake()
         {
             _tracks = new[] { calm, fight, lord, dawn };
@@ -48,7 +51,7 @@ namespace SonKandil.Journey
         private void OnLordFell(Lord mind) => _lord = null;
 
         private AudioSource Wanted =>
-            director.Phase == JourneyPhase.Epilogue ? dawn : _lord != null && _lord.IsPresent && _lord.IsAlive ? lord : _fights > 0 ? fight : calm;
+            director.Phase == JourneyPhase.Epilogue ? dawn : Chase && director.Phase is not (JourneyPhase.Finished or JourneyPhase.Tale) || _lord != null && _lord.IsPresent && _lord.IsAlive ? lord : _fights > 0 ? fight : calm;
 
         private void Update()
         {

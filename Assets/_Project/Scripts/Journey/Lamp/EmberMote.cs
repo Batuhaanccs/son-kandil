@@ -40,7 +40,7 @@ namespace SonKandil.Journey
             float dt = Time.deltaTime;
             _age += dt;
             if (_age > lifetime || _attempt != _context.Attempt) { _pooled.Release(); return; }
-            Vector3 to = _lamp.transform.position - transform.position;
+            Vector3 to = _lamp.Wick - transform.position;
             if (_age > hangSeconds && to.sqrMagnitude < reach * reach)
             {
                 _velocity = Vector3.MoveTowards(_velocity, to.normalized * (10f + _age * 9f), pull * 2f * dt);

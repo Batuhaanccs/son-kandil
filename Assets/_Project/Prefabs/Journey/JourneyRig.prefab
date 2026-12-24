@@ -5798,6 +5798,8 @@ GameObject:
   - component: {fileID: 1447427093238258841}
   - component: {fileID: 5924721217947741835}
   - component: {fileID: 7989540412845461125}
+  - component: {fileID: 2715184905697044156}
+  - component: {fileID: 2210495808540789160}
   m_Layer: 0
   m_Name: HandLamp
   m_TagString: Untagged
@@ -5902,6 +5904,8 @@ MonoBehaviour:
   owner: {fileID: 5267727509440716772}
   glow: {fileID: 1447427093238258841}
   flameVisual: {fileID: 4769730761385666776}
+  view: {fileID: 8544425427114767859}
+  hands: {fileID: 9084488444504648423}
   maxFlame: 100
   startFlame: 70
   drainPerSecond: 0.55
@@ -5910,6 +5914,12 @@ MonoBehaviour:
   intensity: {x: 5, y: 26}
   shadeWithin: 3.2
   shadedShare: 0.1
+  sunColor: {r: 1, g: 0.84, b: 0.55, a: 1}
+  sunRange: 40
+  sunIntensity: 44
+  sunBurstCooldown: 1.6
+  sunBurstRadius: 17
+  sunBurstDamage: 90
   burstCost: 25
   burstRadius: 10
   burstDamage: 18
@@ -5942,6 +5952,128 @@ MonoBehaviour:
   viewmodelCamera: {fileID: 9084488444504648423}
   share: 0.05
   standIn: {x: -0.05, y: 0.35, z: -0.25}
+--- !u!114 &2715184905697044156
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2268654437786813301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a279465e0c203594c9efb278e7c62caf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.Journey::SonKandil.Journey.SunLamp
+  context: {fileID: 8313118694195606127}
+  lamp: {fileID: 5924721217947741835}
+  fromTheStart: 0
+  radius: 9
+  damage: 24
+  every: 0.3
+  walls:
+    serializedVersion: 2
+    m_Bits: 64
+  halo: {fileID: 850169290581417664}
+  hum: {fileID: 2210495808540789160}
+  humVolume: 0.3
+  burnCue: {fileID: 11400000, guid: 25907db993c9bbe4a81d72d867272330, type: 2}
+--- !u!82 &2210495808540789160
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2268654437786813301}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: -8847882420080418831, guid: 9c88b32a4ec99504683c2ce1c25aa117, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: d5a8e69162eda7a429bb9783a5b20f29, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &2276250512308593589
 GameObject:
   m_ObjectHideFlags: 0
@@ -7672,6 +7804,96 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &2989525691664182528
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4382707370663616855}
+  - component: {fileID: 4663732059049502371}
+  - component: {fileID: 850169290581417664}
+  m_Layer: 13
+  m_Name: Halo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4382707370663616855
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2989525691664182528}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.035, z: 0}
+  m_LocalScale: {x: 0.26, y: 0.26, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4769730761385666776}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &4663732059049502371
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2989525691664182528}
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &850169290581417664
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2989525691664182528}
+  m_Enabled: 0
+  m_CastShadows: 0
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 63a5e98247ebfae4ab4f683fa85e55f6, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &3002075109605628031
 GameObject:
   m_ObjectHideFlags: 0
@@ -9674,6 +9896,7 @@ Transform:
   m_Children:
   - {fileID: 5954973123899104593}
   - {fileID: 34894532957545243}
+  - {fileID: 4382707370663616855}
   m_Father: {fileID: 2277915655818438325}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3784979025983616637
@@ -35223,6 +35446,9 @@ MonoBehaviour:
   meleeTokens: 3
   rangedTokens: 3
   hallReach: 70
+  stone:
+    serializedVersion: 2
+    m_Bits: 64
 --- !u!1 &7727629186370561896
 GameObject:
   m_ObjectHideFlags: 0
@@ -36758,6 +36984,7 @@ MonoBehaviour:
   ending: []
   closing: 
   nextScene: 
+  givesGift: 1
   menuScene: Kervansaray
   openingSeconds: 5
   mercyPerFall: 0.08

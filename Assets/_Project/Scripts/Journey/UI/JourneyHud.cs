@@ -30,7 +30,7 @@ namespace SonKandil.Journey
         [Header("Kandil")]
         [SerializeField] private Image flameFill, flameBurstMark;
         [SerializeField] private RectTransform[] flameNotches = System.Array.Empty<RectTransform>();
-        [SerializeField] private Color flameColor = new(1f, .62f, .2f), flameLow = new(.85f, .16f, .08f);
+        [SerializeField] private Color flameColor = new(1f, .62f, .2f), flameLow = new(.85f, .16f, .08f), sunColor = new(1f, .93f, .62f);
 
         [Header("Weapon")]
         [SerializeField] private TMP_Text ammoText, armText;
@@ -55,6 +55,7 @@ namespace SonKandil.Journey
             context.PlayerHealth.Damaged += OnDamaged;
             context.PlayerHealth.Changed += OnHealthChanged;
             context.Lamp.FlameChanged += OnFlame;
+            context.Lamp.SunChanged += PlaceNotches;
             context.FiendDied += OnKill;
             arsenal.Changed += OnArms;
             arsenal.Fired += OnFired;
@@ -75,6 +76,7 @@ namespace SonKandil.Journey
             context.PlayerHealth.Damaged -= OnDamaged;
             context.PlayerHealth.Changed -= OnHealthChanged;
             context.Lamp.FlameChanged -= OnFlame;
+            context.Lamp.SunChanged -= PlaceNotches;
             context.FiendDied -= OnKill;
             arsenal.Changed -= OnArms;
             arsenal.Fired -= OnFired;
@@ -132,7 +134,7 @@ namespace SonKandil.Journey
             for (int i = 0; i < flameNotches.Length; i++)
             {
                 float at = step * (i + 1);
-                flameNotches[i].gameObject.SetActive(at < .99f);
+                flameNotches[i].gameObject.SetActive(step > 0f && at < .99f); // the sun costs nothing
                 flameNotches[i].anchorMin = flameNotches[i].anchorMax = new Vector2(at, .5f);
             }
             OnFlame(context.Lamp.Flame / context.Lamp.MaxFlame);
@@ -142,7 +144,7 @@ namespace SonKandil.Journey
         {
             flameFill.rectTransform.anchorMax = new Vector2(k, 1f);
             bool ready = context.Lamp.Flame >= context.Lamp.BurstCost;
-            flameFill.color = ready ? flameColor : flameLow;
+            flameFill.color = context.Lamp.Sun >= 1f ? sunColor : ready ? flameColor : flameLow;
             flameBurstMark.enabled = ready;
         }
 

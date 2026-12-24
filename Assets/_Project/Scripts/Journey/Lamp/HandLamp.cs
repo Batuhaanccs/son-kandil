@@ -19,6 +19,8 @@ namespace SonKandil.Journey
         [SerializeField] private Health owner;
         [SerializeField] private Light glow;
         [SerializeField] private Transform flameVisual;
+        [Tooltip("The hands are drawn by a camera of their own; both are needed to know where the flame is seen.")]
+        [SerializeField] private Camera view, hands;
 
         [Header("Flame")]
         [SerializeField, Min(1)] private float maxFlame = 100f;
@@ -30,6 +32,11 @@ namespace SonKandil.Journey
         [Tooltip("Closer to a wall than this the watchman shades the lamp, so stone never turns white.")]
         [SerializeField, Min(.1f)] private float shadeWithin = 3.2f;
         [SerializeField, Range(0, 1)] private float shadedShare = .1f;
+
+        [Header("With the sun in it")]
+        [SerializeField] private Color sunColor = new(1f, .84f, .55f);
+        [SerializeField, Min(0)] private float sunRange = 40f, sunIntensity = 44f;
+        [SerializeField, Min(0)] private float sunBurstCooldown = 1.6f, sunBurstRadius = 17f, sunBurstDamage = 90f;
 
         [Header("Burst")]
         [SerializeField, Min(0)] private float burstCost = 25f;
@@ -44,20 +51,52 @@ namespace SonKandil.Journey
         [SerializeField] private SoundCue burstCue, emptyCue, emberCue;
 
         private static readonly Collider[] Hits = new Collider[96];
-        private float _flame, _ready, _flash, _darkTick, _open = 1f;
+        private readonly System.Collections.Generic.HashSet<Fiend> _struck = new(); // head and body are one creature
+        private float _flame, _ready, _flash, _darkTick, _open = 1f, _sun;
 
         public event Action<float> FlameChanged;
         public event Action Burst;
+        /// <summary>The sun has filled the lamp, or left it.</summary>
+        public event Action SunChanged;
 
         public float Flame => _flame;
         public float Normalized => _flame / maxFlame;
         public float MaxFlame => maxFlame;
-        public float BurstCost => burstCost * context.Boons.BurstCost;
+        public float BurstCost => Sun >= 1f ? 0f : burstCost * context.Boons.BurstCost;
+        /// <summary>How much of the stolen sun burns in the lamp, 0 to 1. A full one never burns down.</summary>
+        public float Sun
+        {
+            get => _sun;
+            set
+            {
+                bool was = _sun >= 1f;
+                _sun = value;
+                if (was != value >= 1f) SunChanged?.Invoke();
+            }
+        }
         public bool CanBurst => _flame >= BurstCost && Time.time >= _ready;
         /// <summary>Safe rooms and cinematics stop the slow burn.</summary>
         public bool Sheltered { get; set; }
 
-        private void Awake() => _flame = startFlame;
+        /// <summary>The point in the world, just before the eyes, where the wick is seen.</summary>
+        public Vector3 Wick
+        {
+            get
+            {
+                if (view == null || hands == null || flameVisual == null) return transform.position;
+                Vector3 seen = hands.WorldToViewportPoint(flameVisual.position);
+                return view.ViewportToWorldPoint(new Vector3(seen.x, seen.y, .8f));
+            }
+        }
+
+        private Color _glowColor;
+
+        private void Awake()
+        {
+            _flame = startFlame;
+            _glowColor = glow.color;
+        }
+
         private void OnEnable() => input.AltFirePressed += TryBurst;
         private void OnDisable() => input.AltFirePressed -= TryBurst;
         private void Start() => FlameChanged?.Invoke(Normalized);
@@ -70,10 +109,12 @@ namespace SonKandil.Journey
             FlameChanged?.Invoke(Normalized);
         }
 
+        public void Flare(float strength) => _flash = Mathf.Max(_flash, strength);
+
         public void Feed(float amount)
         {
             SetFlame(_flame + amount);
-            _flash = Mathf.Max(_flash, .25f);
+            Flare(.25f);
             context.Play(emberCue, transform.position, .6f);
         }
 
@@ -81,7 +122,7 @@ namespace SonKandil.Journey
         {
             float dt = Time.deltaTime;
             if (!owner.IsAlive) return;
-            if (!Sheltered) SetFlame(_flame - drainPerSecond * context.Boons.FlameDrain * dt);
+            if (!Sheltered && Sun <= 0f) SetFlame(_flame - drainPerSecond * context.Boons.FlameDrain * dt);
             if (_flame <= 0f && Time.time >= _darkTick)
             {
                 _darkTick = Time.time + 1f;
@@ -91,9 +132,10 @@ namespace SonKandil.Journey
             // Square root keeps the lamp useful until the last quarter, then it visibly fails.
             float k = Mathf.Sqrt(Normalized);
             float flicker = 1f + (Mathf.PerlinNoise(Time.time * 7f, .3f) - .5f) * Mathf.Lerp(.5f, .14f, k);
-            glow.range = Mathf.Lerp(range.x, range.y, k) * (1f + _flash * .6f);
+            glow.color = Color.Lerp(_glowColor, sunColor, Sun);
+            glow.range = Mathf.Lerp(Mathf.Lerp(range.x, range.y, k), sunRange, Sun) * (1f + _flash * .6f);
             _open = Mathf.Lerp(_open, Openness(), 1f - Mathf.Exp(-10f * dt));
-            glow.intensity = Mathf.Lerp(intensity.x, intensity.y, k) * flicker * (1f + _flash * 4f) * _open;
+            glow.intensity = Mathf.Lerp(Mathf.Lerp(intensity.x, intensity.y, k), sunIntensity, Sun) * flicker * (1f + _flash * 4f) * _open;
             if (flameVisual != null) flameVisual.localScale = Vector3.one * (Mathf.Lerp(.35f, 1.1f, k) * flicker + _flash);
         }
 
@@ -116,14 +158,17 @@ namespace SonKandil.Journey
                 context.Play(emptyCue, transform.position);
                 return;
             }
-            _ready = Time.time + burstCooldown;
+            bool sun = Sun >= 1f;
+            _ready = Time.time + (sun ? sunBurstCooldown : burstCooldown);
             SetFlame(_flame - BurstCost);
             _flash = 1f;
             Vector3 center = owner.transform.position + Vector3.up;
             context.Effect(burstEffect, center, Quaternion.identity);
             context.Play(burstCue, center);
             context.Shake(center, .9f, true);
-            int n = Physics.OverlapSphereNonAlloc(center, burstRadius * context.Boons.BurstRadius, Hits, affected, QueryTriggerInteraction.Collide);
+            float reach = (sun ? sunBurstRadius : burstRadius) * context.Boons.BurstRadius;
+            int n = Physics.OverlapSphereNonAlloc(center, reach, Hits, affected, QueryTriggerInteraction.Collide);
+            _struck.Clear();
             for (int i = 0; i < n; i++)
             {
                 Vector3 at = Hits[i].bounds.center;
@@ -131,12 +176,12 @@ namespace SonKandil.Journey
                 if (Physics.Linecast(center, at, walls, QueryTriggerInteraction.Ignore)) continue;
                 if (Hits[i].TryGetComponent(out ILampReactive reactive)) reactive.OnLampBurst(center);
                 Fiend fiend = Hits[i].GetComponentInParent<Fiend>();
-                if (fiend == null || !fiend.IsAlive || fiend.IsBurning) continue;
+                if (fiend == null || !fiend.IsAlive || fiend.IsBurning && !sun || !_struck.Add(fiend)) continue;
                 Vector3 away = fiend.transform.position - owner.transform.position;
                 away.y = 0f;
                 fiend.Shove(away.normalized, shoveSpeed, .8f);
                 fiend.Ignite(burnSeconds);
-                fiend.Health.TakeDamage(new DamageInfo(burstDamage, DamageType.Fire, at, away.normalized, owner.gameObject));
+                fiend.Health.TakeDamage(new DamageInfo(sun ? sunBurstDamage : burstDamage, DamageType.Fire, at, away.normalized, owner.gameObject));
             }
             Burst?.Invoke();
         }
