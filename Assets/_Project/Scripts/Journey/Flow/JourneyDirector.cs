@@ -74,6 +74,7 @@ namespace SonKandil.Journey
         /// <summary>Boons laid out, and how many may still be taken.</summary>
         public event Action<Boon[], int> GiftsOffered;
         private int _giftsLeft;
+        private bool _owed;
 
         private Coroutine _landing;
         private Memory _memory;
@@ -113,6 +114,15 @@ namespace SonKandil.Journey
                 satchel.Restore(JourneyCarryOver.Ward, JourneyCarryOver.Relics, Array.Empty<PickupKind>());
             }
             foreach (Encounter e in encounters) e.Prepare(false);
+            // The last chapter was left before every boon was chosen: they are laid out again first.
+            _giftsLeft = JourneyCarryOver.HasLoad ? JourneyCarryOver.Gifts : 0;
+            _owed = _giftsLeft > 0 && context.Boons.AnyLeft;
+            if (_owed)
+            {
+                Enter(JourneyPhase.Gift);
+                GiftsOffered?.Invoke(context.Boons.Offer(3), _giftsLeft);
+                while (_owed) yield return null;
+            }
             Remember(motor.transform.position, motor.transform.eulerAngles.y);
             if (prologue.Length > 0)
             {
@@ -256,15 +266,15 @@ namespace SonKandil.Journey
             Report = new ChapterReport(slain, total, found, secrets.Length, satchel.Relics, _deaths, _seconds,
                 JourneyRecords.Offer(gameObject.scene.name, _seconds), context.Hardship.Current.title);
             _giftsLeft = found == secrets.Length ? 2 : 1;
-            WriteRoad();
+            WriteRoad(nextScene);
             Enter(JourneyPhase.Finished);
         }
 
-        private void WriteRoad()
+        private void WriteRoad(string scene)
         {
-            JourneyCarryOver.Store(arsenal.Snapshot(), context.PlayerHealth.Current, satchel.Ward, satchel.Relics, context.Boons.Write());
-            if (!HasNext) JourneyCarryOver.Forget();
-            else if (Application.CanStreamedLevelBeLoaded(nextScene)) JourneyCarryOver.Write(nextScene);
+            JourneyCarryOver.Store(arsenal.Snapshot(), context.PlayerHealth.Current, satchel.Ward, satchel.Relics, context.Boons.Write(), _giftsLeft);
+            if (string.IsNullOrEmpty(scene)) JourneyCarryOver.Forget();
+            else if (Application.CanStreamedLevelBeLoaded(scene)) JourneyCarryOver.Write(scene);
         }
 
         public void TakeGift(Boon boon)
@@ -272,8 +282,9 @@ namespace SonKandil.Journey
             if (Phase != JourneyPhase.Gift || _giftsLeft <= 0) return;
             context.Boons.Take(boon);
             _giftsLeft--;
-            WriteRoad();
+            WriteRoad(_owed ? gameObject.scene.name : nextScene);
             if (_giftsLeft > 0 && context.Boons.AnyLeft) GiftsOffered?.Invoke(context.Boons.Offer(3), _giftsLeft);
+            else if (_owed) _owed = false; // the chapter was waiting for this
             else GoOn();
         }
 

@@ -5954,6 +5954,7 @@ GameObject:
   - component: {fileID: 8078416353174970530}
   - component: {fileID: 373804336190088344}
   - component: {fileID: 2374712775679114876}
+  - component: {fileID: 7503592804007368938}
   m_Layer: 5
   m_Name: Epilogue
   m_TagString: Untagged
@@ -6034,6 +6035,25 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &7503592804007368938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2276250512308593589}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3aea30e55cb849458f52f876d722a19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.FocusPanel
+  first: {fileID: 386398669684462368}
+  group: {fileID: 0}
+  fade: {fileID: 0}
+  sheet: {fileID: 0}
+  duration: 0.12
+  slide: 0
+  settle: 1.5
 --- !u!1 &2305528909637467786
 GameObject:
   m_ObjectHideFlags: 0
@@ -6078,6 +6098,7 @@ GameObject:
   - component: {fileID: 7022041220364160276}
   - component: {fileID: 1523556822477227654}
   - component: {fileID: 7314629842650080479}
+  - component: {fileID: 1293222667241653271}
   m_Layer: 5
   m_Name: Pause
   m_TagString: Untagged
@@ -6165,6 +6186,25 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &1293222667241653271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2313586611430056848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3aea30e55cb849458f52f876d722a19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.FocusPanel
+  first: {fileID: 7517081390203272384}
+  group: {fileID: 0}
+  fade: {fileID: 0}
+  sheet: {fileID: 0}
+  duration: 0.12
+  slide: 0
+  settle: 0.1
 --- !u!1 &2375809748019971928
 GameObject:
   m_ObjectHideFlags: 0
@@ -15174,6 +15214,7 @@ GameObject:
   - component: {fileID: 3676401625729482162}
   - component: {fileID: 7521238048425418248}
   - component: {fileID: 8722710405279798232}
+  - component: {fileID: 1206386086254441941}
   m_Layer: 5
   m_Name: Death
   m_TagString: Untagged
@@ -15254,6 +15295,25 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &1206386086254441941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4144396092540475839}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3aea30e55cb849458f52f876d722a19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.FocusPanel
+  first: {fileID: 755378738048514978}
+  group: {fileID: 0}
+  fade: {fileID: 0}
+  sheet: {fileID: 0}
+  duration: 0.12
+  slide: 0
+  settle: 0.7
 --- !u!1 &4167048137597072219
 GameObject:
   m_ObjectHideFlags: 0
@@ -17242,6 +17302,7 @@ GameObject:
   - component: {fileID: 8144973102013981244}
   - component: {fileID: 3582521198676479426}
   - component: {fileID: 2331687062223335794}
+  - component: {fileID: 8593470044114963770}
   m_Layer: 5
   m_Name: Report
   m_TagString: Untagged
@@ -17323,6 +17384,25 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &8593470044114963770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4760674646216489389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3aea30e55cb849458f52f876d722a19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.FocusPanel
+  first: {fileID: 2796215413631193458}
+  group: {fileID: 0}
+  fade: {fileID: 0}
+  sheet: {fileID: 0}
+  duration: 0.12
+  slide: 0
+  settle: 0.8
 --- !u!1 &4770833423907999570
 GameObject:
   m_ObjectHideFlags: 0
@@ -29718,6 +29798,7 @@ GameObject:
   - component: {fileID: 6781248634103734300}
   - component: {fileID: 8880533251453937036}
   - component: {fileID: 7836892083095973271}
+  - component: {fileID: 2357320740267682952}
   m_Layer: 5
   m_Name: Gift
   m_TagString: Untagged
@@ -29821,6 +29902,25 @@ MonoBehaviour:
   dealSeconds: 0.14
   dealSound: {fileID: 2313582662446236331}
   takeSound: {fileID: 6783179380635290185}
+--- !u!114 &2357320740267682952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5907896971502782369}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3aea30e55cb849458f52f876d722a19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SonKandil.UI::SonKandil.UI.FocusPanel
+  first: {fileID: 3954060643319209690}
+  group: {fileID: 0}
+  fade: {fileID: 0}
+  sheet: {fileID: 0}
+  duration: 0.12
+  slide: 0
+  settle: 0.05
 --- !u!1 &5942674594045423305
 GameObject:
   m_ObjectHideFlags: 0

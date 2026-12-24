@@ -21,6 +21,8 @@ namespace SonKandil.Journey
         [SerializeField, Min(.5f)] private float automaticRange = 4f;
         [SerializeField] private SoundCue moveCue, lockedCue;
         [SerializeField] private NavMeshObstacle obstacle;
+        [Tooltip("Creatures may walk through once the door is this far open.")]
+        [SerializeField, Range(0, 1)] private float clearAt = .75f;
 
         private Vector3 _shut;
         private Quaternion _shutRotation;
@@ -69,7 +71,7 @@ namespace SonKandil.Journey
                 }
             }
             float target = _wantOpen ? 1f : 0f;
-            if (Mathf.Approximately(_open, target)) return;
+            if (_open == target) return; // MoveTowards lands on it exactly
             _open = Mathf.MoveTowards(_open, target, Time.deltaTime / seconds);
             Apply();
         }
@@ -79,7 +81,7 @@ namespace SonKandil.Journey
             float k = _open * _open * (3f - 2f * _open);
             leaf.localPosition = _shut + openOffset * k;
             leaf.localRotation = _shutRotation * Quaternion.Euler(0f, 0f, roll * k);
-            if (obstacle != null) obstacle.enabled = !_wantOpen;
+            if (obstacle != null) obstacle.enabled = _open < clearAt;
         }
     }
 }

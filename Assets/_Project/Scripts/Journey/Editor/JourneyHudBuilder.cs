@@ -185,6 +185,7 @@ namespace SonKandil.Journey.EditorTools
                 cards[i] = frame.gameObject.AddComponent<GiftCard>();
                 F.Set(cards[i], "art", art, "title", title, "effect", effect, "tale", tale, "frame", edge);
             }
+            Focus(page, cards[0].GetComponent<Button>(), .05f);
             F.Set(page.gameObject.AddComponent<GiftPage>(), "director", director, "page", page, "cards", cards, "line", line, "dealSound", deal, "takeSound", take);
         }
 
@@ -225,6 +226,10 @@ namespace SonKandil.Journey.EditorTools
             }
             F.Set(row.gameObject.AddComponent<BoonRow>(), "boons", boons, "pictures", pictures);
         }
+
+        /// <summary>Gives the page a button that keyboard and gamepad start from.</summary>
+        public static void Focus(CanvasGroup page, Selectable first, float settle) =>
+            F.Set(page.gameObject.AddComponent<SonKandil.UI.FocusPanel>(), "first", first, "settle", settle);
 
         private static void Settings(Transform page, Vector2 at)
         {
@@ -437,6 +442,10 @@ namespace SonKandil.Journey.EditorTools
             endRect.anchoredPosition = new Vector2(0f, 74f);
             Gifts(top, director, Voice("GiftDeal", "Ritual/Wick_Catch.wav", .7f, 1f), Voice("GiftTake", "Kandil/SFX_Kandil_Ignite.wav", 1f, 1.1f));
             Carried(hudRoot, context.Boons);
+            Focus(pause, resume, .1f);
+            Focus(death, rise, .7f);
+            Focus(report, next, .8f);
+            Focus(epilogue, end, 1.5f);
             curtain.transform.SetAsLastSibling();
             Tale(top, director, input, Voice("PageBurn", "Kandil/SFX_Kandil_Ignite.wav", .55f, .62f));
 

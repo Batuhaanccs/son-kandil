@@ -8,7 +8,7 @@ namespace SonKandil.Journey
 {
     /// <summary>One boon on the gift page. It rises a little under the pointer.</summary>
     [RequireComponent(typeof(Button), typeof(CanvasGroup))]
-    public sealed class GiftCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
+    public sealed class GiftCard : MonoBehaviour, IPointerEnterHandler, ISelectHandler, IDeselectHandler
     {
         [SerializeField] private RawImage art;
         [SerializeField] private TMP_Text title, effect, tale;
@@ -24,13 +24,15 @@ namespace SonKandil.Journey
         private Boon _boon;
 
         public event Action<Boon> Chosen;
+        /// <summary>Lies on the table and may be taken.</summary>
+        public bool IsDealt => _boon == null || _shown >= 1f;
 
         private void Awake()
         {
             _rect = (RectTransform)transform;
             _group = GetComponent<CanvasGroup>();
             _rest = _rect.anchoredPosition;
-            GetComponent<Button>().onClick.AddListener(() => { if (_boon != null && _shown >= 1f) Chosen?.Invoke(_boon); });
+            GetComponent<Button>().onClick.AddListener(() => { if (_boon != null && IsDealt) Chosen?.Invoke(_boon); });
         }
 
         /// <param name="delay">Seconds before the card is dealt.</param>
@@ -67,8 +69,7 @@ namespace SonKandil.Journey
             frame.color = Color.Lerp(calm, chosen, _lift);
         }
 
-        public void OnPointerEnter(PointerEventData e) => _over = true;
-        public void OnPointerExit(PointerEventData e) => _over = false;
+        public void OnPointerEnter(PointerEventData e) => EventSystem.current.SetSelectedGameObject(gameObject);
         public void OnSelect(BaseEventData e) => _over = true;
         public void OnDeselect(BaseEventData e) => _over = false;
     }

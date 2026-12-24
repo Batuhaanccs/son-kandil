@@ -117,6 +117,8 @@ namespace SonKandil.Journey
                 CastBegan?.Invoke();
                 return;
             }
+            for (int i = 1; i < arms.Length; i++)
+                if (Owns(i) && AmmoOf(arms[i].ammo) >= arms[i].ammoPerShot) { _casting = false; return; }
             if (Time.time < _nextCast) return;
             _nextCast = Time.time + castSeconds;
             if (AmmoOf(arms[0].ammo) >= castReserve || !AddAmmo(arms[0].ammo, 1)) { _casting = false; return; }
@@ -338,6 +340,7 @@ namespace SonKandil.Journey
             // Waking with empty hands would only repeat the defeat.
             for (int i = 0; i < arms.Length; i++)
                 if (Owns(i)) _ammo[arms[i].ammo] = Mathf.Max(AmmoOf(arms[i].ammo), Mathf.CeilToInt(MaxAmmo(arms[i]) * wakeShare));
+            _casting = false;
             _current = -1;
             Select(s.current);
             Changed?.Invoke();

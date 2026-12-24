@@ -35,6 +35,9 @@ namespace SonKandil.Journey
 
         [Header("Biting")]
         [SerializeField, Min(0)] private float huntRange = 16f, biteRange = 1.8f, biteDamage = 26f, biteEvery = 3.2f;
+        [Tooltip("Prey further above or below her than this is out of reach.")]
+        [SerializeField, Min(.1f)] private float biteHeight = 1.6f;
+        [SerializeField] private LayerMask walls = 1 << 6;
 
         [Header("Drawing")]
         [SerializeField, Min(0)] private float framesPerMetre = 1.1f;
@@ -45,9 +48,10 @@ namespace SonKandil.Journey
         private static readonly int FrameId = Shader.PropertyToID("_Frame"), FlipId = Shader.PropertyToID("_Flip"), FlashId = Shader.PropertyToID("_Flash");
 
         private NavMeshAgent _agent;
+        private NavMeshPath _way;
         private MaterialPropertyBlock _block;
         private Fiend _prey;
-        private int _stop;
+        private int _stop, _attempt;
         private float _phase, _nextHowl, _howlUntil, _nextBite, _still, _nextLook;
         private bool _flip, _told;
 
@@ -56,14 +60,39 @@ namespace SonKandil.Journey
             _agent = GetComponent<NavMeshAgent>();
             _agent.speed = runSpeed;
             _agent.updateRotation = false;
+            _way = new NavMeshPath();
             _block = new MaterialPropertyBlock();
         }
 
         private void Update()
         {
             if (Time.deltaTime <= 0f || stops.Length == 0) return;
+            if (_attempt != context.Attempt) ComeBack();
             if (!Hunt()) Lead();
             Draw();
+        }
+
+        /// <summary>The player woke at an earlier hearth: she waits again at the stop nearest to it.</summary>
+        private void ComeBack()
+        {
+            _attempt = context.Attempt;
+            _prey = null;
+            _told = false;
+            _nextLook = 0f;
+            int near = 0;
+            float best = float.MaxValue;
+            for (int i = 0; i < stops.Length; i++)
+            {
+                float d = (stops[i].place.position - context.Player.position).sqrMagnitude;
+                if (d >= best) continue;
+                best = d;
+                near = i;
+            }
+            // Never past a fight that still has to be won.
+            for (int i = 0; i < near; i++)
+                if (stops[i].until != null && !stops[i].until.Cleared) { near = i; break; }
+            _stop = near;
+            if (NavMesh.SamplePosition(stops[near].place.position, out NavMeshHit hit, 4f, NavMesh.AllAreas)) _agent.Warp(hit.position);
         }
 
         // ---- Leading ----------------------------------------------------------------------------
@@ -115,7 +144,8 @@ namespace SonKandil.Journey
             if (_prey == null || !_prey.IsAlive) return false;
             Vector3 toPrey = _prey.transform.position - transform.position;
             Go(_prey.transform.position);
-            if (Flat(toPrey) > biteRange + _agent.radius || Time.time < _nextBite) return true;
+            if (Flat(toPrey) > biteRange + _agent.radius || Mathf.Abs(toPrey.y) > biteHeight || Time.time < _nextBite) return true;
+            if (Physics.Linecast(transform.position + Vector3.up * .8f, _prey.transform.position + Vector3.up * .8f, walls, QueryTriggerInteraction.Ignore)) return true;
             _nextBite = Time.time + biteEvery;
             context.Play(biteCue, transform.position);
             toPrey.y = 0f;
@@ -132,12 +162,16 @@ namespace SonKandil.Journey
             {
                 if (f == null || !f.IsAlive || f.Data.hover > 0f || !f.IsAlert) continue;
                 float d = Flat(f.transform.position - transform.position);
-                if (d >= reach) continue;
+                if (d >= reach || !CanReach(f.transform.position)) continue;
                 reach = d;
                 best = f;
             }
             return best;
         }
+
+        private bool CanReach(Vector3 place) =>
+            _agent.isOnNavMesh && NavMesh.SamplePosition(place, out NavMeshHit hit, 1.5f, NavMesh.AllAreas) &&
+            _agent.CalculatePath(hit.position, _way) && _way.status == NavMeshPathStatus.PathComplete;
 
         // ---- Body -------------------------------------------------------------------------------
 
