@@ -47,7 +47,7 @@ namespace SonKandil.Journey
         [Tooltip("World Z where it starts.")]
         [SerializeField] private float origin = 290f;
         [Tooltip("Distance to the player at which it is slowest / fastest, and those speeds in m/s.")]
-        [SerializeField] private Vector2 distance = new(9f, 34f), pace = new(4f, 10.5f);
+        [SerializeField] private Vector2 distance = new(9f, 34f), pace = new(3.4f, 10.5f);
         [Tooltip("After a fall it starts this far behind the player.")]
         [SerializeField, Min(1)] private float headStart = 27f;
 
@@ -61,11 +61,23 @@ namespace SonKandil.Journey
         private Material _sky;
         private Color _fogBefore;
         private float _densityBefore, _air, _exposure;
-        private int _beat, _attempt;
+        private int _beat;
         private bool _running;
 
-        private void OnEnable() => lordFight.Won += OnLordFell;
-        private void OnDisable() => lordFight.Won -= OnLordFell;
+        private void OnEnable()
+        {
+            lordFight.Won += OnLordFell;
+            director.PhaseChanged += OnPhase;
+            director.Risen += Again;
+        }
+
+        private void OnDisable()
+        {
+            lordFight.Won -= OnLordFell;
+            director.PhaseChanged -= OnPhase;
+            director.Risen -= Again;
+        }
+
         private void Start() => wayUp.SetActive(false);
 
         private void OnDestroy()
@@ -73,10 +85,16 @@ namespace SonKandil.Journey
             if (_sky != null) Destroy(_sky);
         }
 
-        private void OnLordFell(Encounter fight)
+        private void OnLordFell(Encounter fight) => _opening = StartCoroutine(FreeTheSun());
+
+        // Nothing pours into the lamp of a watchman who has fallen.
+        private void OnPhase(JourneyPhase phase)
         {
-            _attempt = context.Attempt;
-            _opening = StartCoroutine(FreeTheSun());
+            if (phase != JourneyPhase.Fallen || _opening == null) return;
+            StopCoroutine(_opening);
+            _opening = null;
+            sun.Close();
+            lamp.PutOut();
         }
 
         private IEnumerator FreeTheSun()
@@ -114,8 +132,7 @@ namespace SonKandil.Journey
 
         private void Update()
         {
-            if (_attempt != context.Attempt) Again();
-            if (!_running || Time.deltaTime <= 0f || !context.PlayerHealth.IsAlive) return;
+            if (!_running || Time.deltaTime <= 0f || director.Phase != JourneyPhase.Playing) return;
             float z = context.Player.position.z, dt = Time.deltaTime;
             fire.Advance(Mathf.Lerp(pace.x, pace.y, Mathf.InverseLerp(distance.x, distance.y, fire.Front - z)) * dt);
             while (_beat < beats.Length && z <= beats[_beat].z) Happen(beats[_beat++]);
@@ -129,22 +146,16 @@ namespace SonKandil.Journey
         /// <summary>The player fell and woke up again.</summary>
         private void Again()
         {
-            _attempt = context.Attempt;
             if (_running)
             {
                 float z = context.Player.position.z;
                 fire.Place(Mathf.Min(origin, z + headStart));
                 _beat = 0;
                 while (_beat < beats.Length && z <= beats[_beat].z + 1f) _beat++;
+                souls.Scatter();
                 Go();
             }
-            else if (lordFight.Cleared)
-            {
-                if (_opening != null) StopCoroutine(_opening);
-                sun.Close();
-                lamp.PutOut();
-                _opening = StartCoroutine(FreeTheSun());
-            }
+            else if (lordFight.Cleared) _opening = StartCoroutine(FreeTheSun());
         }
 
         private void Happen(Beat beat)

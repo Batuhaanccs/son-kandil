@@ -30,7 +30,7 @@ namespace SonKandil.Journey
         private static readonly int AlphaId = Shader.PropertyToID("_Alpha");
         private readonly List<Fiend> _touched = new();
         private MaterialPropertyBlock _block;
-        private float _next, _nextVoice;
+        private float _next, _nextVoice, _share;
 
         public bool IsLit { get; private set; }
         public float Radius => radius;
@@ -55,10 +55,16 @@ namespace SonKandil.Journey
                 _block.SetFloat(AlphaId, k);
                 halo.SetPropertyBlock(_block);
             }
+            _share = k;
+        }
+
+        /// <summary>It hums only while the world moves.</summary>
+        private void Hum()
+        {
             if (hum == null) return;
-            hum.volume = humVolume * k;
-            if (k > 0f && !hum.isPlaying) hum.Play();
-            else if (k <= 0f && hum.isPlaying) hum.Stop();
+            hum.volume = Mathf.MoveTowards(hum.volume, Time.timeScale > 0f ? humVolume * _share : 0f, Time.unscaledDeltaTime * 1.5f);
+            if (hum.volume > 0f && !hum.isPlaying) hum.Play();
+            else if (hum.volume <= 0f && hum.isPlaying) hum.Stop();
         }
 
         public void Kindle()
@@ -78,12 +84,16 @@ namespace SonKandil.Journey
 
         private void Update()
         {
+            Hum();
             if (!IsLit || Time.time < _next || !context.PlayerHealth.IsAlive) return;
             _next = Time.time + every;
             Vector3 light = context.PlayerChest;
             _touched.Clear();
-            foreach (Fiend f in context.Fiends)
+            for (int i = 0; i < context.Fiends.Count; i++)
+            {
+                Fiend f = context.Fiends[i];
                 if (f.IsAlive && (f.Muzzle - light).sqrMagnitude < radius * radius && !Physics.Linecast(light, f.Muzzle, walls, QueryTriggerInteraction.Ignore)) _touched.Add(f);
+            }
             foreach (Fiend f in _touched)
             {
                 if (!f.IsBurning && Time.time > _nextVoice)

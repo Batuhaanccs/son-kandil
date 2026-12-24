@@ -73,6 +73,8 @@ namespace SonKandil.Journey
         /// <summary>The pages being told while the phase is <see cref="JourneyPhase.Tale"/>.</summary>
         public TalePanel[] Telling { get; private set; } = Array.Empty<TalePanel>();
         public event Action<string> Told;
+        /// <summary>The player stands at the last checkpoint again; the world has not moved since.</summary>
+        public event Action Risen;
         /// <summary>Boons laid out, and how many may still be taken.</summary>
         public event Action<Boon[], int> GiftsOffered;
         private int _giftsLeft;
@@ -236,6 +238,7 @@ namespace SonKandil.Journey
             context.Lamp.SetFlame(100f);
             motor.Warp(_memory.Position);
             look.SetYaw(_memory.Yaw);
+            Risen?.Invoke();
             Enter(JourneyPhase.Playing);
             satchel.SetMercy(Mathf.Min(mercyLimit, ++_fallsHere * mercyPerFall));
             if (_memory.Fight != null) _memory.Fight.Begin();
@@ -266,7 +269,7 @@ namespace SonKandil.Journey
 
         public void Finish()
         {
-            if (Phase == JourneyPhase.Finished) return;
+            if (Phase != JourneyPhase.Playing || !context.PlayerHealth.IsAlive) return;
             int total = 0, found = 0;
             int slain = 0;
             foreach (Encounter e in encounters) { total += e.CreatureCount; slain += e.Slain; }

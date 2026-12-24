@@ -92,7 +92,7 @@ namespace SonKandil.Journey
                     f.Health.TakeDamage(new DamageInfo(f.Health.Max * .8f, DamageType.Melee, f.Muzzle, Vector3.down, gameObject));
             }
             Vector3 d = _context.Player.position - at;
-            if (d.y < 2.5f && d.y > -2f && new Vector2(d.x, d.z).magnitude < _radius)
+            if (d.y < 2.5f && d.y > -2f && new Vector2(d.x, d.z).magnitude < _radius && !_context.IsSheltered(at))
                 _context.HurtPlayer(new DamageInfo(_damage, DamageType.Melee, _context.PlayerChest, Vector3.down, gameObject));
         }
     }

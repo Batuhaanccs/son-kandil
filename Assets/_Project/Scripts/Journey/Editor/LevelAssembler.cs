@@ -531,7 +531,7 @@ namespace SonKandil.Journey.EditorTools
                     m.SetFloat("_Fall", falls ? 1f : 0f);
                 })
                 : F.Mat("Water", "SonKandil/Still Water", _ => { });
-            if (i.type != "water") F.Hum(quad, "Ambience/AMB_Lava_Loop.wav", falls ? .9f : .6f, falls ? 5f : Mathf.Max(3f, Mathf.Min(i.w, i.d) * .5f), falls ? 38f : 20f + Mathf.Min(i.w, i.d) * .5f);
+            if (i.type != "water") F.Hum(F.Child(quad, "Voice", Vector3.zero, 0), "Ambience/AMB_Lava_Loop.wav", falls ? .9f : .6f, falls ? 5f : Mathf.Max(3f, Mathf.Min(i.w, i.d) * .5f), falls ? 38f : 20f + Mathf.Min(i.w, i.d) * .5f);
         }
 
         public static void Fire(Transform parent, Vector3 at, float size)

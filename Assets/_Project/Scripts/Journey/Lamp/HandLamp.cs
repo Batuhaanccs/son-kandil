@@ -51,6 +51,7 @@ namespace SonKandil.Journey
         [SerializeField] private SoundCue burstCue, emptyCue, emberCue;
 
         private static readonly Collider[] Hits = new Collider[96];
+        private readonly System.Collections.Generic.HashSet<Fiend> _struck = new(); // head and body are one creature
         private float _flame, _ready, _flash, _darkTick, _open = 1f, _sun;
 
         public event Action<float> FlameChanged;
@@ -167,6 +168,7 @@ namespace SonKandil.Journey
             context.Shake(center, .9f, true);
             float reach = (sun ? sunBurstRadius : burstRadius) * context.Boons.BurstRadius;
             int n = Physics.OverlapSphereNonAlloc(center, reach, Hits, affected, QueryTriggerInteraction.Collide);
+            _struck.Clear();
             for (int i = 0; i < n; i++)
             {
                 Vector3 at = Hits[i].bounds.center;
@@ -174,7 +176,7 @@ namespace SonKandil.Journey
                 if (Physics.Linecast(center, at, walls, QueryTriggerInteraction.Ignore)) continue;
                 if (Hits[i].TryGetComponent(out ILampReactive reactive)) reactive.OnLampBurst(center);
                 Fiend fiend = Hits[i].GetComponentInParent<Fiend>();
-                if (fiend == null || !fiend.IsAlive || fiend.IsBurning && !sun) continue;
+                if (fiend == null || !fiend.IsAlive || fiend.IsBurning && !sun || !_struck.Add(fiend)) continue;
                 Vector3 away = fiend.transform.position - owner.transform.position;
                 away.y = 0f;
                 fiend.Shove(away.normalized, shoveSpeed, .8f);

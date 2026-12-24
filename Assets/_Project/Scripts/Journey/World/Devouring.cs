@@ -126,11 +126,13 @@ namespace SonKandil.Journey
             if (Time.time < _next) return;
             _next = Time.time + every;
             _caught.Clear();
-            foreach (Fiend f in context.Fiends) if (f.transform.position.z > Front - 1f) _caught.Add(f);
+            for (int i = 0; i < context.Fiends.Count; i++) if (context.Fiends[i].transform.position.z > Front - 1f) _caught.Add(context.Fiends[i]);
             foreach (Fiend f in _caught) f.Health.TakeDamage(new DamageInfo(f.Health.Max * 4f, DamageType.Fire, f.Muzzle, Vector3.back, context.Player.gameObject));
-            if (context.Player.position.z < Front - reach || !context.PlayerHealth.IsAlive) return;
-            context.HurtPlayer(new DamageInfo(damage, DamageType.Fire, context.PlayerChest, Vector3.back, gameObject));
-            if (context.Player.TryGetComponent(out PlayerMotor motor)) motor.AddImpulse(new Vector3(0f, .25f, -1f) * push);
+            context.ClearDrops(p => p.z > Front - 1f);
+            if (director.Phase != JourneyPhase.Playing || context.Player.position.z < Front - reach) return;
+            context.HurtPlayer(new DamageInfo(damage, DamageType.Fire, context.PlayerChest, Vector3.back, blaze.gameObject)); // the blaze stands where the line is
+            // Whoever falls stays where they fell: a last push must not carry them out of the chapter.
+            if (context.PlayerHealth.IsAlive && context.Player.TryGetComponent(out PlayerMotor motor)) motor.AddImpulse(new Vector3(0f, .25f, -1f) * push);
         }
     }
 }

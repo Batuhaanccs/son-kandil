@@ -36,12 +36,15 @@ namespace SonKandil.Journey
         /// <param name="on">False lets the lights that are out fade away.</param>
         public void Flow(bool on)
         {
-            if (on && !_flowing && _shown <= 0f)
-            {
-                float at = road.Along(context.Player.position);
-                for (int i = 0; i < count; i++) _souls[i] = New(at + Random.Range(window.x, window.y));
-            }
+            if (on && !_flowing && _shown <= 0f) Scatter();
             _flowing = on;
+        }
+
+        /// <summary>Spreads the lights along the road around the player at once.</summary>
+        public void Scatter()
+        {
+            float at = road.Along(context.Player.position);
+            for (int i = 0; i < count; i++) _souls[i] = New(at + Random.Range(window.x, window.y));
         }
 
         private Soul New(float at) => new()

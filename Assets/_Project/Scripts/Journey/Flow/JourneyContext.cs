@@ -66,7 +66,7 @@ namespace SonKandil.Journey
         public float HallReach => hallReach;
 
         private Vector3 _lastPlayer;
-        private readonly List<Pickup> _spoils = new();
+        private readonly List<Pickup> _spoils = new(), _drops = new();
 
         [Tooltip("Layers a blast on the ground cannot pass.")]
         [SerializeField] private LayerMask stone = 1 << 6;
@@ -172,8 +172,20 @@ namespace SonKandil.Journey
                 if (p.Kind != kind) continue;
                 Pickup item = Instantiate(p, from, Quaternion.identity, transform);
                 item.Toss();
+                _drops.Add(item);
                 if (spoils) _spoils.Add(item);
                 return;
+            }
+        }
+
+        /// <summary>Takes away what creatures dropped at these places.</summary>
+        public void ClearDrops(Predicate<Vector3> where)
+        {
+            for (int i = _drops.Count - 1; i >= 0; i--)
+            {
+                if (_drops[i] != null && !where(_drops[i].transform.position)) continue;
+                if (_drops[i] != null) Destroy(_drops[i].gameObject);
+                _drops.RemoveAt(i);
             }
         }
 
