@@ -54,6 +54,7 @@ namespace SonKandil.Journey
         private int _stop, _attempt;
         private float _phase, _nextHowl, _howlUntil, _nextBite, _still, _nextLook;
         private bool _flip, _told;
+        private Transform _call;
 
         private void Awake()
         {
@@ -97,8 +98,21 @@ namespace SonKandil.Journey
 
         // ---- Leading ----------------------------------------------------------------------------
 
+        /// <summary>Leaves her round for good and waits at this place.</summary>
+        public void Call(Transform place)
+        {
+            _call = place;
+            _howlUntil = Time.time + howlSeconds;
+            context.Play(howlCue, transform.position);
+        }
+
         private void Lead()
         {
+            if (_call != null)
+            {
+                if (Time.time > _howlUntil) Go(_call.position);
+                return;
+            }
             // Stops whose fight is already won are behind her.
             while (_stop < stops.Length - 1 && stops[_stop].until != null && stops[_stop].until.Cleared) Advance();
             Stop stop = stops[_stop];

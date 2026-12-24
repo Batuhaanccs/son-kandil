@@ -336,6 +336,8 @@ namespace SonKandil.Journey.EditorTools
                 if (i.type == "escape")
                     SunBuilder.Escape(i, Group("Flow"), context, director, music, fights[i.key], Group("Flow").GetComponentInChildren<ChapterExit>(), new[] { Group("Flow") });
 
+            if (plan.items.Any(i => i.type == "altar")) DawnBuilder.Build(plan, rig, context, director, music, rock.transform, encounters.First());
+
             // Navigation: only the rock and solid props count; doors carve it at run time.
             foreach (SlidingDoor d in doors.Values) d.gameObject.SetActive(false);
             var surface = level.AddComponent<NavMeshSurface>();
@@ -433,7 +435,7 @@ namespace SonKandil.Journey.EditorTools
                 capsule.radius = c.radius * s;
                 capsule.height = c.height * s;
             }
-            if (i.kind is "yurt" or "sarcophagus" or "throne" or "ribs" or "skull" or "awning")
+            if (i.kind is "yurt" or "sarcophagus" or "throne" or "ribs" or "skull" or "awning" or "cart")
                 foreach (MeshFilter f in go.GetComponentsInChildren<MeshFilter>())
                 {
                     f.gameObject.layer = 6;
@@ -506,7 +508,7 @@ namespace SonKandil.Journey.EditorTools
                 m.SetTexture("_EmissionMap", picture);
                 m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
                 m.EnableKeyword("_EMISSION");
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; // or URP switches the emission off again
                 m.SetColor("_EmissionColor", Color.white * i.s);
             });
         }

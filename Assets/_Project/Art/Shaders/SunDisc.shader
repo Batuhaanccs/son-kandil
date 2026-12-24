@@ -16,6 +16,7 @@ Shader "SonKandil/Sun Disc"
         _Grid ("Pixels across", Range(16,256)) = 96
         _Alpha ("Strength", Range(0,1)) = 1
         [Toggle] _Fogged ("Hidden by fog", Float) = 0
+        [Toggle] _Horizon ("Comes up behind the painted mountains", Float) = 0
     }
     SubShader
     {
@@ -33,9 +34,9 @@ Shader "SonKandil/Sun Disc"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Core, _Corona, _Dark;
-                float _Size, _Crack, _Reach, _Rays, _RayPower, _Grid, _Alpha, _Fogged;
+                float _Size, _Crack, _Reach, _Rays, _RayPower, _Grid, _Alpha, _Fogged, _Horizon;
             CBUFFER_END
-            struct Varyings { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; float fog : TEXCOORD1; };
+            struct Varyings { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; float fog : TEXCOORD1; float3 way : TEXCOORD2; };
 
             Varyings Vert(float4 p : POSITION, float2 uv : TEXCOORD0)
             {
@@ -44,7 +45,9 @@ Shader "SonKandil/Sun Disc"
                 float width = length(float3(UNITY_MATRIX_M._m00, UNITY_MATRIX_M._m10, UNITY_MATRIX_M._m20));
                 float height = length(float3(UNITY_MATRIX_M._m01, UNITY_MATRIX_M._m11, UNITY_MATRIX_M._m21));
                 float3 right = UNITY_MATRIX_I_V._m00_m10_m20, up = UNITY_MATRIX_I_V._m01_m11_m21;
-                o.cs = TransformWorldToHClip(middle + right * (p.x * width) + up * (p.y * height));
+                float3 ws = middle + right * (p.x * width) + up * (p.y * height);
+                o.way = ws - GetCameraPositionWS();
+                o.cs = TransformWorldToHClip(ws);
                 o.uv = uv * 2 - 1;
                 o.fog = ComputeFogFactor(o.cs.z);
                 return o;
@@ -71,6 +74,7 @@ Shader "SonKandil/Sun Disc"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                if (_Horizon > 0.5) clip(normalize(i.way).y - 0.038);
                 float t = floor(_Time.y * 12) / 12;
                 float2 q = (floor(i.uv * _Grid * 0.5) + 0.5) / (_Grid * 0.5);
                 float r = length(q), a = atan2(q.y, q.x);

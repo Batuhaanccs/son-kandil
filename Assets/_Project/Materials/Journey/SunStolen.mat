@@ -29,6 +29,7 @@ Material:
     - _Crack: 0
     - _Fogged: 0
     - _Grid: 150
+    - _Horizon: 0
     - _RayPower: 0.8
     - _Rays: 13
     - _Reach: 0.5

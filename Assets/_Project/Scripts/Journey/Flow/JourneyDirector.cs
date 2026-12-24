@@ -73,6 +73,10 @@ namespace SonKandil.Journey
         /// <summary>The pages being told while the phase is <see cref="JourneyPhase.Tale"/>.</summary>
         public TalePanel[] Telling { get; private set; } = Array.Empty<TalePanel>();
         public event Action<string> Told;
+        /// <summary>A question that stays on the screen until it is taken back with null.</summary>
+        public event Action<string> Asked;
+        /// <summary>A short remark that the next one replaces.</summary>
+        public event Action<string> Noted;
         /// <summary>The player stands at the last checkpoint again; the world has not moved since.</summary>
         public event Action Risen;
         /// <summary>Boons laid out, and how many may still be taken.</summary>
@@ -83,7 +87,7 @@ namespace SonKandil.Journey
         private Coroutine _landing;
         private Memory _memory;
         private int _fallsHere;
-        private int _deaths;
+        private int _deaths, _freed, _lost;
         private float _seconds;
 
         private void OnEnable()
@@ -251,6 +255,11 @@ namespace SonKandil.Journey
         }
 
         public void Tell(string words) => Told?.Invoke(words);
+        public void Ask(string question) => Asked?.Invoke(question);
+        public void Note(string words) => Noted?.Invoke(words);
+
+        /// <summary>How many of the lost have found their way back (only the last chapter counts them).</summary>
+        public void CountFreed(int freed, int lost) => (_freed, _lost) = (freed, lost);
 
         // The last blow deserves a long look.
         private void OnLordFell(Lord lord) => StartCoroutine(SlowMoment(.22f, 1.8f));
@@ -275,7 +284,7 @@ namespace SonKandil.Journey
             foreach (Encounter e in encounters) { total += e.CreatureCount; slain += e.Slain; }
             foreach (SecretPlace s in secrets) if (s.Found) found++;
             Report = new ChapterReport(slain, total, found, secrets.Length, satchel.Relics, _deaths, _seconds,
-                JourneyRecords.Offer(gameObject.scene.name, _seconds), context.Hardship.Current.title);
+                JourneyRecords.Offer(gameObject.scene.name, _seconds), context.Hardship.Current.title, _freed, _lost);
             _giftsLeft = !givesGift ? 0 : found == secrets.Length ? 2 : 1;
             WriteRoad(nextScene);
             Enter(JourneyPhase.Finished);

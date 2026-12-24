@@ -36,6 +36,7 @@ Shader "SonKandil/Carved Rock"
             half _Broad;
         CBUFFER_END
         #include "Devour.hlsl"
+        #include "Wake.hlsl"
         ENDHLSL
 
         Pass
@@ -51,7 +52,7 @@ Shader "SonKandil/Carved Rock"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
-            #pragma multi_compile_fragment _ _DEVOUR
+            #pragma multi_compile_fragment _ _DEVOUR _WAKE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
@@ -116,6 +117,20 @@ Shader "SonKandil/Carved Rock"
                 albedo *= shade;
                 albedo = lerp(albedo, dot(albedo, half3(0.35h, 0.45h, 0.2h)) * half3(0.92h, 0.96h, 1.16h), _Broad * 0.42h * smoothstep(0.52, 0.22, broad));
                 half ao = pow(saturate(i.color.r), _AOPower);
+                #if defined(_WAKE)
+                // Ash turns into meadow in ragged patches; paving keeps its stones and only its joints turn green.
+                float wake = WakeAt(i.positionWS);
+                float3 q = floor(i.positionWS * 7.0) / 7.0;
+                float late = DevourNoise(q * 0.42) * 0.5 + DevourNoise(q * 2.1) * 0.22;
+                half grown = smoothstep(late, late + 0.05, wake) * step(0.004, wake);
+                half3 grass = SAMPLE_TEXTURE2D_BIAS(_WakeMeadow, sampler_WallTex, i.positionWS.xz / _WakeMeadowScale, bias).rgb * lerp(1.0h, 1.5h, broad);
+                half level = smoothstep(0.52, 0.74, n.y + (dot(rock, 0.333h) - 0.3h) * 0.3h);
+                half joints = lerp(1.0h, step(dot(stone, 0.333h), lerp(0.050h, 0.082h, broad)), blend);
+                albedo = lerp(albedo, albedo * 1.9h + 0.012h, grown * blend);        // the ash is washed off the paving
+                albedo = lerp(albedo, grass, grown * level * joints);
+                albedo = lerp(albedo, albedo * half3(0.82h, 1.12h, 0.62h), grown * (1.0h - level) * 0.6h);
+                half fresh = grown * (1.0h - smoothstep(0.0, 0.22, wake - late)) * WakeFresh(i.positionWS) * level * saturate(grass.g * 5.0h - 0.25h);
+                #endif
 
                 InputData d = (InputData)0;
                 d.positionWS = i.positionWS;
@@ -150,6 +165,9 @@ Shader "SonKandil/Carved Rock"
                 // Ember veins glow in the dark joints of the texture.
                 // "Dark" is measured against the texture's own blurred self, so black ash cracks as finely as pale stone.
                 half vein = 0, hot = smoothstep(0.35h, 0.9h, i.color.b);
+                #if defined(_WAKE)
+                hot *= 1.0h - grown;
+                #endif
                 [branch] if (hot > 0.01h)
                 {
                     half3 around = Tri(TEXTURE2D_ARGS(_WallTex, sampler_WallTex), _FloorTex, i.positionWS, n, _Scale.x, _Scale.y, 6.0);
@@ -158,6 +176,9 @@ Shader "SonKandil/Carved Rock"
                 }
                 half pulse = 0.75h + 0.25h * sin(_Time.y * 1.7 + i.positionWS.x * 0.7 + i.positionWS.z * 0.9);
                 color = MixFog(color, i.fog) + _EmberColor.rgb * vein * pulse * ComputeFogIntensity(i.fog);
+                #if defined(_WAKE)
+                color += half3(0.95h, 0.50h, 0.09h) * fresh;
+                #endif
                 #if defined(_DEVOUR)
                 color = DevourGlow(color, left, i.positionWS);
                 #endif

@@ -43,6 +43,7 @@ Material:
     - _Flip: 0
     - _FogEmissionKeep: 0.85
     - _Frame: 0
+    - _Free: 0
     - _MaxLight: 1.25
     - _MinLight: 0.62
     - _Omit: 0

@@ -48,6 +48,8 @@ namespace SonKandil.Journey
         private readonly Queue<(string text, float seconds)> _lines = new();
         private float _faceUntil, _glanceAt, _messageUntil, _pickupUntil, _hurt, _heal, _hit, _kick, _arrowUntil, _shownHealth;
         private int _mood = Calm;
+        private string _question;
+        private bool _empty;
         private Vector3 _hurtFrom;
 
         private void OnEnable()
@@ -66,7 +68,9 @@ namespace SonKandil.Journey
             satchel.Taken += OnTaken;
             yatagan.Finished += OnFinisher;
             director.Told += Say;
-            Inscription.Spoken += Say;
+            director.Asked += OnAsked;
+            director.Noted += OnNoted;
+            Inscription.Spoken += OnSpoken;
             context.LordFell += OnLordFell;
             SlidingDoor.Refused += OnRefused;
         }
@@ -87,7 +91,9 @@ namespace SonKandil.Journey
             satchel.Taken -= OnTaken;
             yatagan.Finished -= OnFinisher;
             director.Told -= Say;
-            Inscription.Spoken -= Say;
+            director.Asked -= OnAsked;
+            director.Noted -= OnNoted;
+            Inscription.Spoken -= OnSpoken;
             context.LordFell -= OnLordFell;
             SlidingDoor.Refused -= OnRefused;
         }
@@ -150,6 +156,7 @@ namespace SonKandil.Journey
 
         private void OnArms()
         {
+            if (_empty) return;
             ArmData arm = arsenal.Current;
             if (arm == null) return;
             int n = arsenal.CurrentAmmo;
@@ -168,6 +175,7 @@ namespace SonKandil.Journey
 
         private void OnSatchel()
         {
+            if (_empty) return;
             wardGroup.SetActive(satchel.Ward > 0);
             wardText.text = satchel.Ward.ToString();
             sunKey.gameObject.SetActive(satchel.Has(PickupKind.SunKey));
@@ -207,11 +215,41 @@ namespace SonKandil.Journey
         private void OnHit(bool critical) => _hit = Mathf.Max(_hit, 1f);
         private void OnRefused(SlidingDoor door) => Say(door.Key == PickupKind.SunKey ? "Bu kapı güneş anahtarı ister" : "Bu kapı kemik anahtar ister");
 
+        private void OnAsked(string question)
+        {
+            _question = question;
+            _pickupUntil = 0f;
+            if (question != null) pickupText.text = question;
+        }
+
+        private void OnNoted(string words)
+        {
+            if (_question != null) return;
+            pickupText.text = words;
+            _pickupUntil = Time.time + 2.2f;
+        }
+
+        /// <summary>He has put everything down: only words are left on the screen.</summary>
+        public void LayDown()
+        {
+            _empty = true;
+            _lines.Clear();
+            _messageUntil = 0f;
+            foreach (Transform part in messageGroup.transform.parent)
+                if (part != messageGroup.transform && part != pickupGroup.transform) part.gameObject.SetActive(false);
+        }
+
         /// <summary>The dead do not go on speaking.</summary>
         private void OnLordFell(Lord lord)
         {
             _lines.Clear();
             _messageUntil = Mathf.Min(_messageUntil, Time.time + .4f);
+        }
+
+        // Stones have nothing to add once the lamp stands on its hearth.
+        private void OnSpoken(string text, float seconds)
+        {
+            if (!_empty) Say(text, seconds);
         }
 
         public void Say(string text) => Say(text, 3f);
@@ -252,7 +290,7 @@ namespace SonKandil.Journey
             crosshair[2].rectTransform.anchoredPosition = new Vector2(-gap, 0f);
             crosshair[3].rectTransform.anchoredPosition = new Vector2(gap, 0f);
 
-            bool arrow = Time.time < _arrowUntil;
+            bool arrow = !_empty && Time.time < _arrowUntil;
             hurtArrow.gameObject.SetActive(arrow);
             if (arrow)
             {
@@ -267,7 +305,7 @@ namespace SonKandil.Journey
                 _messageUntil = Time.time + seconds + .4f;
             }
             messageGroup.alpha = Mathf.MoveTowards(messageGroup.alpha, Time.time < _messageUntil - .4f ? 1f : 0f, dt * 3.5f);
-            pickupGroup.alpha = Mathf.MoveTowards(pickupGroup.alpha, Time.time < _pickupUntil ? 1f : 0f, dt * 5f);
+            pickupGroup.alpha = Mathf.MoveTowards(pickupGroup.alpha, _question != null || Time.time < _pickupUntil ? 1f : 0f, dt * 5f);
         }
 
         private void UpdateFace()
