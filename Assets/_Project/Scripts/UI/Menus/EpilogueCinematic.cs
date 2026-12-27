@@ -15,7 +15,8 @@ namespace SonKandil.UI
     /// The closing shot after the fifth dawn. Reads who was rescued from the ledger, picks an
     /// ending tier by the share of named travelers saved, then glides over the courtyard while the
     /// tier's lines play and stops at every named traveler's stall: open and lit if they made it,
-    /// covered if the steppe kept them. Ends on the tier's title, then hands back to the win panel.
+    /// covered if the steppe kept them. After the tier's title a painted page tells of the sixth morning,
+    /// which leads into the journey, then hands back to the win panel.
     /// Esc skips. While it plays the cutscene channel is true, so the HUD and input stay off.
     /// </summary>
     public sealed class EpilogueCinematic : MonoBehaviour
@@ -39,6 +40,12 @@ namespace SonKandil.UI
         public CanvasGroup captionGroup, titleGroup;
         public TMP_Text caption, title, subtitle;
         public GameObject skipHint;
+        [Header("The sixth morning")]
+        [Tooltip("Painted page behind the last lines. Optional.")]
+        public CanvasGroup omenPage;
+        [TextArea] public string[] omenLines;
+        [Min(.1f)] public float omenFadeSeconds = 1.4f;
+        [Header("Timing")]
         [Min(1)] public float lineSeconds = 5.6f;
         [Min(1)] public float titleSeconds = 4f;
         [Min(.01f)] public float fadeSeconds = .65f;
@@ -80,6 +87,7 @@ namespace SonKandil.UI
             if (shotCamera) shotCamera.gameObject.SetActive(false);
             if (captionGroup) captionGroup.alpha = 0;
             if (titleGroup) titleGroup.alpha = 0;
+            if (omenPage) omenPage.alpha = 0;
             if (skipHint) skipHint.SetActive(false);
             foreach (var pair in _original)
                 if (pair.Key) pair.Key.SetActive(pair.Value);
@@ -160,8 +168,27 @@ namespace SonKandil.UI
                 title.text = _tier.title;
                 subtitle.text = _tier.subtitle;
                 yield return Shot(titleGroup, titleSeconds, null);
+                yield return SixthMorning();
             }
             Finish();
+        }
+
+        /// <summary>The inn held, but the sun was taken: the painting stays up while its lines are read.</summary>
+        private IEnumerator SixthMorning()
+        {
+            if (!omenPage || omenLines == null) yield break;
+            for (float t = 0; t < omenFadeSeconds && !_skip; t += Time.unscaledDeltaTime)
+            {
+                omenPage.alpha = t / omenFadeSeconds;
+                yield return null;
+            }
+            omenPage.alpha = 1;
+            foreach (string line in omenLines)
+            {
+                if (_skip) yield break;
+                caption.text = line;
+                yield return Shot(captionGroup, lineSeconds, null);
+            }
         }
 
         private IEnumerator Shot(CanvasGroup group, float duration, Action<float> place)

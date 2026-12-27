@@ -3,19 +3,38 @@ using UnityEngine.UI;
 
 namespace SonKandil.UI
 {
-    /// <summary>Solid local backing bounded by the instrument rectangle.</summary>
+    /// <summary>Dark plate behind an instrument with a thin brass frame, the same plate the journey uses.</summary>
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class HudShade : MaskableGraphic
     {
+        [SerializeField] private Color frame = Color.clear;
+        [SerializeField, Min(0)] private float frameWidth = 3f;
+
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
             Rect r = GetPixelAdjustedRect();
-            vh.AddVert(r.min, color, Vector2.zero);
-            vh.AddVert(new Vector2(r.xMin, r.yMax), color, Vector2.zero);
-            vh.AddVert(r.max, color, Vector2.zero);
-            vh.AddVert(new Vector2(r.xMax, r.yMin), color, Vector2.zero);
-            vh.AddTriangle(0, 1, 2);
-            vh.AddTriangle(0, 2, 3);
+            float w = frame.a > 0f ? Mathf.Min(frameWidth, r.width * .5f, r.height * .5f) : 0f;
+            var inner = new Rect(r.x + w, r.y + w, r.width - 2f * w, r.height - 2f * w);
+            Quad(vh, inner, color);
+            if (w <= 0f) return;
+            Color edge = frame;
+            edge.a *= color.a; // both fade together
+            Quad(vh, new Rect(r.x, r.y, r.width, w), edge);
+            Quad(vh, new Rect(r.x, inner.yMax, r.width, w), edge);
+            Quad(vh, new Rect(r.x, inner.y, w, inner.height), edge);
+            Quad(vh, new Rect(inner.xMax, inner.y, w, inner.height), edge);
+        }
+
+        private static void Quad(VertexHelper vh, Rect r, Color c)
+        {
+            int i = vh.currentVertCount;
+            vh.AddVert(r.min, c, Vector2.zero);
+            vh.AddVert(new Vector2(r.xMin, r.yMax), c, Vector2.zero);
+            vh.AddVert(r.max, c, Vector2.zero);
+            vh.AddVert(new Vector2(r.xMax, r.yMin), c, Vector2.zero);
+            vh.AddTriangle(i, i + 1, i + 2);
+            vh.AddTriangle(i, i + 2, i + 3);
         }
     }
 }
