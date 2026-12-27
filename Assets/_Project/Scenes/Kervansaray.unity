@@ -105431,13 +105431,13 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 9db0bc937ccbb684790a0dd02bd2546f, type: 3}
+  m_Texture: {fileID: 2800000, guid: 53c241bf8049fab4f8562a46c4368de8, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0
+    x: 0.25
     y: 0
-    width: 1
-    height: 1
+    width: 0.25
+    height: 0.25
 --- !u!222 &624288294
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -166880,7 +166880,7 @@ MonoBehaviour:
   lowHealthMaxAlpha: 0.38
   pulseSpeed: 4.5
   dashColor: {r: 0.95, g: 0.85, b: 0.65, a: 1}
-  dashMaxAlpha: 0.34
+  dashMaxAlpha: 0.13
   dashDuration: 0.24
 --- !u!114 &1034787248
 MonoBehaviour:
@@ -245034,13 +245034,13 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 53c241bf8049fab4f8562a46c4368de8, type: 3}
+  m_Texture: {fileID: 2800000, guid: 9db0bc937ccbb684790a0dd02bd2546f, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.25
+    x: 0
     y: 0
-    width: 0.25
-    height: 0.25
+    width: 1
+    height: 1
 --- !u!222 &1504926016
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -311072,8 +311072,8 @@ MonoBehaviour:
   weaponChannel: {fileID: 11400000, guid: 73051841e13ce3046aefa014f32ebb64, type: 2}
   slotOrder:
   - {fileID: 11400000, guid: fc2080c5fe3033d42b1bd7ba6ea0048d, type: 2}
-  - {fileID: 11400000, guid: 5496863e69f66ef48aa706b0c1b7c91b, type: 2}
   - {fileID: 11400000, guid: 054682f33f3021e4eb2da615a1387ffb, type: 2}
+  - {fileID: 11400000, guid: 5496863e69f66ef48aa706b0c1b7c91b, type: 2}
   ammoText: {fileID: 164712838}
   weaponNameText: {fileID: 2127042581}
   normalColor: {r: 1, g: 0.93, b: 0.78, a: 1}

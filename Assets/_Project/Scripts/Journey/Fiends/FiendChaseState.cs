@@ -52,10 +52,18 @@ namespace SonKandil.Journey
         private void CloseIn(float distance)
         {
             Vector3 target = Me.SeesPlayer ? Me.Context.Player.position : Me.LastKnown;
+            if (Me.SeesPlayer && distance < Me.Move.minimumRange + .4f)
+            {
+                // Too close to leap or charge: back off for a run-up.
+                Vector3 away = Me.transform.position - target;
+                away.y = 0f;
+                if (away.sqrMagnitude < .01f) away = -Me.transform.forward;
+                if (Me.MoveTo(Me.transform.position + away.normalized * 3f, Data.chaseSpeed * .7f)) return;
+            }
             if (distance < Me.Move.attackRange * .75f && Me.SeesPlayer) { Me.Stop(); return; }
             // Spread out on approach instead of forming a single file.
             Vector3 side = Vector3.Cross(Vector3.up, (target - Me.transform.position).normalized);
-            float bend = Mathf.Clamp((distance - 4f) * .35f, 0f, 4f) * _flank;
+            float bend = Mathf.Clamp((Vector3.Distance(Me.transform.position, target) - 4f) * .35f, 0f, 4f) * _flank;
             float speed = Data.chaseSpeed * Me.Fervor;
             // No ground beside the prey: straight at it.
             if (!Me.MoveTo(target + side * bend, speed)) Me.MoveTo(target, speed);
@@ -75,7 +83,9 @@ namespace SonKandil.Journey
             Vector3 side = Vector3.Cross(Vector3.up, toMe) * _strafe;
             float radial = distance < want * .7f ? 5f : distance > want * 1.25f ? -5f : 0f;
             bool moving = Me.MoveTo(Me.transform.position + toMe * radial + side * 3.5f, Data.chaseSpeed * Me.Fervor * (radial > 0f ? 1f : .7f));
-            if (!moving) _strafeUntil = 0f; // blocked: pick another side next time
+            if (moving) return;
+            _strafeUntil = 0f; // blocked: pick another side next time
+            if (radial < 0f) Me.MoveTo(Me.Context.Player.position, Data.chaseSpeed * Me.Fervor * .7f); // a narrow bridge has no sides
         }
     }
 }

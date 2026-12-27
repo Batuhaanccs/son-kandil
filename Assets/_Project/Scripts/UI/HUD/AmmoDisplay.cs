@@ -66,6 +66,7 @@ namespace SonKandil.UI
             _magazine = -1;
             _flash = 0;
             _recovery = 0;
+            if (noteText != null) noteText.text = string.Empty;
             if (weaponNameText != null) weaponNameText.text = weapon != null ? weapon.displayName : string.Empty;
             RefreshHints();
         }
@@ -98,7 +99,7 @@ namespace SonKandil.UI
             if (state.Recovered && noteText != null)
             {
                 _recovery = recoverySeconds;
-                noteText.text = "+1 fişek";
+                noteText.text = "Fişek geri geldi";
             }
             _magazine = state.Magazine;
             _flash = shot ? shotSeconds : 0;
