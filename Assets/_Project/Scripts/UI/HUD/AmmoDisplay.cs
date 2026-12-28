@@ -2,11 +2,12 @@ using System.Collections.Generic;
 using SonKandil.Combat;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SonKandil.UI
 {
     /// <summary>
-    /// Weapon name, ammo counter, compact RMB alternate-fire hint and unlocked weapon slot strip (1 · 2 · 3).
+    /// Weapon name, ammo counter, compact RMB alternate-fire hint and the pictures of the unlocked weapons.
     /// Only the shot flash runs between events.
     /// </summary>
     public sealed class AmmoDisplay : MonoBehaviour
@@ -24,64 +25,25 @@ namespace SonKandil.UI
         [SerializeField, Min(0)] private float shotSeconds = .09f;
         [SerializeField, Min(.1f)] private float recoverySeconds = .75f;
         [SerializeField] private float numberSize = 64, reloadSize = 36;
-        [SerializeField] private Color altHintColor = new Color32(228, 186, 106, 232);
+        [Header("Around the plate")]
+        [SerializeField] private TMP_Text altHintText;
+        [Tooltip("Short notes such as a recovered cartridge.")]
+        [SerializeField] private TMP_Text noteText;
+        [Tooltip("One picture per weapon, in slot order. Locked weapons stay hidden.")]
+        [SerializeField] private RawImage[] slotIcons;
+        [SerializeField, Range(0, 1)] private float idleSlotAlpha = .42f;
 
         private readonly HashSet<WeaponData> _seenUnlocked = new();
-        private TMP_Text _altHintText;
-        private TMP_Text _slotsText;
         private WeaponData _currentWeapon;
         private int _magazine = -1;
         private float _flash;
         private float _recovery;
-        private string _slotStrip;
 
         private void Awake()
         {
-            if (slotOrder != null)
-            {
-                for (int i = 0; i < slotOrder.Length; i++)
-                    if (slotOrder[i] != null && slotOrder[i].unlockedAtStart) _seenUnlocked.Add(slotOrder[i]);
-            }
-            BuildHintLabels();
-        }
-
-        private void BuildHintLabels()
-        {
-            TMP_FontAsset font = weaponNameText != null ? weaponNameText.font : (ammoText != null ? ammoText.font : null);
-
-            // Alt-fire hint tucked cleanly on the top-left of the weapon panel (aligned opposite WeaponName).
-            var altGo = new GameObject("AltFireHint", typeof(RectTransform), typeof(TextMeshProUGUI));
-            altGo.layer = gameObject.layer;
-            var art = (RectTransform)altGo.transform;
-            art.SetParent(transform, false);
-            art.anchorMin = new Vector2(0f, 1f);
-            art.anchorMax = new Vector2(0f, 1f);
-            art.pivot = new Vector2(0f, 1f);
-            art.anchoredPosition = new Vector2(14f, -12f);
-            art.sizeDelta = new Vector2(215f, 26f);
-            _altHintText = altGo.GetComponent<TextMeshProUGUI>();
-            if (font != null) _altHintText.font = font;
-            _altHintText.fontSize = 16f;
-            _altHintText.alignment = TextAlignmentOptions.Left;
-            _altHintText.color = altHintColor;
-            _altHintText.raycastTarget = false;
-
-            // Compact slot strip (1 · 2 · 3) seated along the left-bottom edge of the weapon card.
-            var slotsGo = new GameObject("WeaponSlots", typeof(RectTransform), typeof(TextMeshProUGUI));
-            slotsGo.layer = gameObject.layer;
-            var srt = (RectTransform)slotsGo.transform;
-            srt.SetParent(transform, false);
-            srt.anchorMin = new Vector2(0f, 0f);
-            srt.anchorMax = new Vector2(0f, 0f);
-            srt.pivot = new Vector2(0f, 0f);
-            srt.anchoredPosition = new Vector2(14f, 10f);
-            srt.sizeDelta = new Vector2(210f, 24f);
-            _slotsText = slotsGo.GetComponent<TextMeshProUGUI>();
-            if (font != null) _slotsText.font = font;
-            _slotsText.fontSize = 18f;
-            _slotsText.alignment = TextAlignmentOptions.Left;
-            _slotsText.color = normalColor;
-            _slotsText.raycastTarget = false;
+            if (slotOrder == null) return;
+            foreach (WeaponData weapon in slotOrder)
+                if (weapon != null && weapon.unlockedAtStart) _seenUnlocked.Add(weapon);
         }
 
         private void OnEnable()
@@ -104,56 +66,40 @@ namespace SonKandil.UI
             _magazine = -1;
             _flash = 0;
             _recovery = 0;
+            if (noteText != null) noteText.text = string.Empty;
             if (weaponNameText != null) weaponNameText.text = weapon != null ? weapon.displayName : string.Empty;
             RefreshHints();
         }
 
         private void RefreshHints()
         {
-            if (_altHintText != null)
+            if (altHintText != null) altHintText.text = AltFireHint(_currentWeapon);
+            if (slotIcons == null || slotOrder == null) return;
+            for (int i = 0; i < slotIcons.Length && i < slotOrder.Length; i++)
             {
-                if (_currentWeapon == null) _altHintText.text = string.Empty;
-                else if (_currentWeapon.altFireMode == WeaponAltFireMode.RapidFan)
-                    _altHintText.text = "[Sağ Tık] Seri Horoz";
-                else if (_currentWeapon.altFireMode == WeaponAltFireMode.DoubleShock)
-                    _altHintText.text = "[Sağ Tık] Çift Namlu";
-                else if (_currentWeapon.pellets == 1 && _currentWeapon.range >= 90f)
-                    _altHintText.text = "[Sağ Tık] 3× Dürbün";
-                else
-                    _altHintText.text = string.Empty;
+                WeaponData weapon = slotOrder[i];
+                bool held = weapon != null && weapon == _currentWeapon;
+                slotIcons[i].gameObject.SetActive(held || _seenUnlocked.Contains(weapon));
+                slotIcons[i].color = new Color(1f, 1f, 1f, held ? 1f : idleSlotAlpha);
             }
+        }
 
-            if (_slotsText != null)
-            {
-                if (slotOrder == null || slotOrder.Length == 0)
-                {
-                    _slotsText.text = string.Empty;
-                    return;
-                }
-                var sb = new System.Text.StringBuilder(64);
-                for (int i = 0; i < slotOrder.Length; i++)
-                {
-                    if (i > 0) sb.Append("  ");
-                    WeaponData w = slotOrder[i];
-                    bool active = w != null && w == _currentWeapon;
-                    bool unlocked = w != null && (w.unlockedAtStart || _seenUnlocked.Contains(w));
-                    if (active) sb.Append($"<color=#FFD269><b>[{i + 1}]</b></color>");
-                    else if (unlocked) sb.Append($"<color=#CBBBA0>{i + 1}</color>");
-                    else sb.Append($"<color=#5A4F44>{i + 1}</color>");
-                }
-                _slotStrip = sb.ToString();
-                _slotsText.text = _slotStrip;
-            }
+        private static string AltFireHint(WeaponData weapon)
+        {
+            if (weapon == null) return string.Empty;
+            if (weapon.altFireMode == WeaponAltFireMode.RapidFan) return "[Sağ Tık] Seri Horoz";
+            if (weapon.altFireMode == WeaponAltFireMode.DoubleShock) return "[Sağ Tık] Çift Namlu";
+            return weapon.pellets == 1 && weapon.range >= 90f ? "[Sağ Tık] 3× Dürbün" : string.Empty;
         }
 
         private void OnAmmo(AmmoState state)
         {
             if (ammoText == null) return;
             bool shot = !state.Reloading && (state.Magazine < _magazine || state.Recovered);
-            if (state.Recovered && _slotsText != null)
+            if (state.Recovered && noteText != null)
             {
                 _recovery = recoverySeconds;
-                _slotsText.text = _slotStrip + "   <color=#A9E7A0>+1 fişek</color>";
+                noteText.text = "Fişek geri geldi";
             }
             _magazine = state.Magazine;
             _flash = shot ? shotSeconds : 0;
@@ -175,7 +121,7 @@ namespace SonKandil.UI
             if (_recovery > 0f)
             {
                 _recovery -= Time.deltaTime;
-                if (_recovery <= 0f) _slotsText.text = _slotStrip;
+                if (_recovery <= 0f) noteText.text = string.Empty;
             }
             if (_flash <= 0) return;
             _flash -= Time.deltaTime;

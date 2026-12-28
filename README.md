@@ -4,50 +4,61 @@ Batuhan Tunç
 
 **CSE 4213 Game Programming · Final project · 3D track · Unity 6.3 LTS (6000.3.11f1)**
 
-Keep the last *kandil* (oil lamp) burning for five nights at an Anatolian caravanserai. Travelers follow its light across the steppe, and creatures from folklore hunt them on the road. Leave the ramparts to escort stragglers, open the wicket to let them through, and get back to the main gate before the horde breaks it. A brighter flame brings more gold and a larger siege.
+The last *kandil* (oil lamp) of an Anatolian caravanserai must not go out. The game tells one story in two parts:
+
+1. **Nöbet, the watch.** Keep the lamp burning for five nights. Travelers follow its light across the steppe and creatures from folklore hunt them on the road. Escort them in, defend the gate and rebuild the bazaar with the people you save.
+2. **Yolculuk, the journey.** The inn holds, but on the sixth morning the sun does not rise. The watchman takes the last kandil down from its post and walks into the underworld to bring the morning back.
+
+Winning the watch leads straight into the journey. Both parts can also be started from the main menu, and *Sonsuz* continues the watch without end. The two share the same instruments on screen, the same arms and the same lamp.
 
 ## Yolculuk, the journey
 
-The main game. The caravanserai has fallen and Erlik Han has swallowed the sun. The watchman takes the last kandil in his left hand and walks through four chapters to bring the fire back.
+![Ulu Kayın at sunrise, its branches full of lamps](docs/images/journey-5-dawn.jpg)
+
+On the sixth morning the sun does not rise: Erlik Han has stolen it. The watchman takes the last kandil in his left hand, walks down into the underworld and carries the morning back up, through five chapters.
 
 | Chapter | Place | Ends with |
 |---|---|---|
-| I · Kül Bozkırı | Ash steppe, a ruined shrine, the sinkhole | The way down opens |
+| I · Kül Bozkırı | Ash steppe, a ruined shrine, the sinkhole | Evren, the serpent that turns the sky |
 | II · Derin Şehir | Underground market, flooded cistern, air shaft, temple | The temple's guard falls |
 | III · Ergenekon | Snow valley, frozen lake, three cold forges, the iron gate | Tepegöz |
-| IV · Erlik'in Sarayı | Burning lake, iron yard, forge, cells, throne hall | Erlik Han |
+| IV · Erlik'in Sarayı | Burning lake, iron yard, forge, cells, throne hall | Erlik Han, then the run out of the burning palace |
+| V · Şafak | The dead steppe of chapter I, waking up | The kandil is set down and the sun rises |
 
 The lamp is light, resource and weapon. Its flame shrinks over time and grows with the embers creatures leave behind. A burst of flame tears dark curtains and burns through armour. In Ergenekon it relights the forges that melt a way through the mountain. A badly hurt creature reels with a glowing outline: finish it with the yatağan to recover health.
+
+When Erlik falls, the black sun cracks and pours into the kandil. From then on the flame no longer shrinks, a burst costs nothing and every creature the light touches burns. The palace burns away behind the watchman while the freed souls light the road out. In the last chapter the same light wakes the land: ash turns into meadow around him, dead trees blossom, springs fill and lost travellers get their names back.
 
 | Input | In the journey |
 |---|---|
 | WASD / mouse | Move / look |
-| Left Shift / Space | Run / jump (clear Erlik's fire rings) |
+| Left Shift | Dash, hold to run |
+| Space | Jump (clear Erlik's fire rings) |
 | Left click or Enter | Fire |
 | 1–5 or wheel | Kubur, Alaybozan, Zemberek, Humbara, Yada Taşı, once found |
 | Right click | Burst of flame from the kandil |
 | F | Yatağan |
-| E | Interact |
+| E | Set the kandil down at the end of the journey |
 | Esc | Pause |
 
-Hearths are checkpoints. Finishing a chapter saves the journey, and the menu then offers *Yolculuğa devam* and *Baştan başla*. *Yol* opens the chapter map, where any chapter can be walked on its own without touching a saved journey. Falling again and again at one place softens the blows there.
+Hearths are checkpoints. Finishing a chapter saves the journey, and the menu then offers *Yolculuğa devam* and *Baştan başla*. After each of the first three chapters the ancestors offer three gifts: take one, or two if every hidden place was found. *Yol* opens the chapter map, where any chapter can be walked on its own without touching a saved journey. Falling again and again at one place softens the blows there.
 
-The original wave defence is still in the menu as *Nöbet* (five nights) and *Sonsuz* (endless). The sections after the run instructions describe it.
+| | |
+|---|---|
+| ![The watchman on the ash steppe](docs/images/journey-1-steppe.jpg) | ![The flooded cistern of the deep city](docs/images/journey-2-city.jpg) |
+| ![A relit forge in the snow of Ergenekon](docs/images/journey-3-ergenekon.jpg) | ![The stolen sun pours into the kandil](docs/images/journey-4-palace.jpg) |
 
-### How the journey maps to the 3D rubric
+### How the last two chapters work
 
-| Criterion | What the journey adds | Main scripts |
-|---|---|---|
-| NPC and enemy behavior | Eight creatures on NavMesh with patrol, search, chase, attack, flinch and reel states. Sight cone, line-of-sight raycast, hearing and calls to nearby allies. Attack tokens keep crowds fair. Tepegöz and Erlik Han pick moves by distance and health phase. The wolf Bozkurt leads the way and bites. | `Fiend`, `FiendState`, `FiendData`, `LordMind`, `LordData`, `WolfGuide` |
-| Core loop and game state | Chapter card, play, pause, fall, report and epilogue in one state machine | `JourneyDirector`, `JourneyCarryOver` |
-| Level and environment | Four carved levels with distinct regions, hearth light leading the way and a baked NavMesh each | `LevelAssembler`, `CarvedMeshImporter`, `HallMood` |
-| 3D physics and interaction | Pickups, sliding doors with keys, forges and a melting gate, dark curtains, thrown shells, hazards that return the player to firm ground | `Pickup`, `SlidingDoor`, `Forge`, `MoltenGate`, `ShadowWard`, `ArmShell`, `HurtZone`, `FallGuard` |
-| UI and HUD | Health, flame, ammunition, keys and the boss bar follow events | `JourneyHud`, `LordBar`, `JourneyMenus` |
-| Animation and visual feedback | Rigged 3D arms and weapons with a speed-driven blend tree, sprite creatures with telegraphed poses | `JourneyArms`, `FiendView` |
+- **The burning palace.** One number, the world Z of the line, is shared with every shader. Rock, furniture and lava clip themselves beyond it and glow just before it. The line moves at 3.4 to 10.5 m/s depending on how far ahead the player is, so it is always heard and can always be outrun.
+- **The waking land.** The lamp paints a 264 × 860 map of the steppe. Ground, plants, springs and lost travellers all read the same map.
+- **The meadow.** Plants are crossed drawings baked into a few dozen large meshes when the chapter opens. The vertex shader unfolds each one when its place wakes.
+- **Ulu Kayın.** The world tree is a single model in which every vertex knows when it is born and where it slides out from. Growing it means raising one number from 0 to 1.
+- **The morning.** The sky blends from a painting of the night to one of the dawn, horizon first, while the moon hands its light over to the sun.
 
 ## Run
 
-- **Unity** — Open the project root in Unity Hub with **6000.3.11f1**. Open `Assets/_Project/Scenes/Kervansaray.unity`, press **Play** and choose *Yolculuk*.
+- **Unity** — Open the project root in Unity Hub with **6000.3.11f1**. Open `Assets/_Project/Scenes/Kervansaray.unity`, press **Play** and choose *Nöbet* or *Yolculuk*.
 - **Windows** — Extract the complete build and run the game executable beside its `_Data` folder.
 
 ## Keyboard and mouse
@@ -121,22 +132,22 @@ Each night comes under an omen that changes its weather, lighting and what every
 
 ## 3D rubric
 
-Points are the rubric weights, out of 100. Script names refer to [Assets/_Project/Scripts](Assets/_Project/Scripts).
+Track: **3D**. Points are the rubric weights, out of 100. Script names refer to [Assets/_Project/Scripts](Assets/_Project/Scripts).
 
 | Criterion | Points | What the game does | Main scripts |
 |---|---:|---|---|
-| NPC and enemy behavior | 25 | NavMesh hunters patrol, investigate sounds, chase and attack. Guards hold posts, engage, retreat and repair. Travelers can follow, flee, cower or seek shelter. Perception combines a sight cone, line-of-sight raycasts and hearing; each night's omen scales sight and hearing range. Movement speed drives walk animation. Karakoncolos use a shared flow field. | `GulyabaniBrain`, `GuardBrain`, `TravelerBrain`, `VisionSensor`, `HearingSensor`, `OmenEventChannel`, `NavAgentMotor`, `HordeManager` |
-| Player control and camera | 15 | Input System drives a CharacterController with acceleration, buffered jumps and slope handling. The Cinemachine viewpoint sits inside the collision capsule. Landing and recoil move the camera. | `InputReader`, `PlayerMotor`, `PlayerLook`, `PlayerCameraEffects` |
-| Core loop and game state | 10 | A central state machine controls menu, preparation, night, dawn and results. Pause freezes play. Restart begins a fresh run. The run closes with an epilogue chosen by the travelers rescued. | `GameStateManager`, `NightDirector`, `GameFlowMenus`, `EpilogueCinematic`, `EndingData` |
-| Level and environment | 10 | One ProBuilder level connects the bazaar, courtyard, ramparts and outer approaches. Lanterns mark the stable and graves. A wave of light spreads from the kandil, twelve wind-animated Seljuk banners respond to omen gusts, and a pre-dawn horizon glow rises in the final 24 seconds of night. Five night omens (fog, gale, blood-moon eclipse, storm with lightning) change the lighting and weather. Baked NavMesh links connect ground and walls. | `DayNightLighting`, `IgnitionWave`, `OmenAtmosphereDriver`, `NightOmen`, `OmenDirector`, `LightningFlash`, `OmenSceneSet` |
-| 3D physics and interaction | 8 | Layer-filtered raycasts select targets. Players operate the wicket, tip the gatehouse boiling pitch cauldron, relight wall torches the wind blows out and throw Rigidbody barrels that can trigger chain explosions. Collider ownership prevents duplicate blast damage. | `PlayerInteractor`, `WicketGate`, `PitchCauldron`, `PitchPool`, `WallTorch`, `PlayerCarry`, `ExplosiveBarrel`, `Hitbox` |
-| UI and HUD | 7 | Events update health, ammunition, weapon slots, dynamic crosshair with reload arc, boss stagger bar and gold. World-space health bars and throttled NPC callouts identify wounded NPCs and living caravanserai dialogue. Focus prompts show how to climb and light the wick. | `HealthBarView`, `AmmoDisplay`, `DynamicCrosshair`, `BossBarView`, `WorldCalloutView`, `CaravanseraiBarks`, `WorldHealthBar`, `FocusPanel` |
-| Animation and visual feedback | 8 | Rigged first-person watchman arms use a speed-driven idle/walk/run Animator blend tree and action clips for weapons, climbing and flint strikes. Kandil Flare shockwaves, boiling pitch shader, micro-hitstop, hit sparks, muzzle flashes and bloom accent impacts and firelight. | `ViewmodelArms`, `ArmsRitual`, `KandilFlare`, `CombatHitstop`, `HitEmbers`, `MuzzleFlash` |
-| Audio | 5 | Music changes with the watch and boss encounter and swells dynamically during Blood Moon eclipse and Tepegöz enrage. Spatial sound locates creatures and crackling fires. Each omen brings its own weather bed, gusts, thunder and torch sounds. Menu sliders control mixer levels. | `AudioService`, `StateAudioLoops`, `HordeAudio`, `KandilAudio`, `VolumeSlider` |
-| Code architecture | 7 | Components share data through ScriptableObjects and communicate through typed events and interfaces. | `WeaponData`, `RunData`, `GameStateEventChannel`, `IInteractable` |
-| Build, stability and performance | 5 | Windows build completed. Spawn checks relocate unreachable horde positions. A 300-creature Editor test measured 11.45 ms median and 13.28 ms p95 main-thread time at 1280×720; a regular night with travelers (36 creatures, 900 frames, ProfilerRecorder) averaged 10.25 ms (13.44 ms p95, 16.99 ms p99). | `FlowFieldManager`, `HordeManager`, `PrefabPool` |
+| NPC and enemy AI | 25 | Every NPC below runs its own state machine on a NavMesh agent. **Journey creatures** (eight kinds): patrol, search, chase, attack, flinch, reel. **Gulyabani**: patrol, stalk, investigate, chase, attack, flee. **Guards**: post, engage, retreat, repair. **Travelers**: approach, follow, flee, cower, seek shelter. Perception combines a view cone, a line-of-sight raycast and hearing, and whoever notices the player calls the others nearby. Attack tokens keep crowds fair. Tepegöz, Erlik Han and the serpent Evren choose moves by distance and health phase. The wolf Bozkurt leads the way and bites. The swarm at the gate follows a shared flow field. | `Fiend`, `FiendPatrolState`, `FiendChaseState`, `VisionSensor`, `HearingSensor`, `GulyabaniBrain`, `GuardBrain`, `TravelerBrain`, `LordMind`, `SerpentLord`, `WolfGuide`, `HordeManager` |
+| Player control and camera | 15 | The Input System drives a CharacterController with acceleration, buffered jumps, coyote time, slopes and a dash. The Cinemachine viewpoint sits inside the collision capsule, so it cannot pass through walls. Landing, recoil and explosions move the camera. | `InputReader`, `PlayerMotor`, `PlayerLook`, `PlayerDash`, `PlayerCameraEffects` |
+| Core loop and game state | 10 | One central state machine per part: menu, preparation, night, dawn, win and lose for the watch; card, play, pause, fall, report and epilogue for the journey. Pause, restart, checkpoints, a saved journey and a chapter map. | `GameStateManager`, `NightDirector`, `GameFlowMenus`, `EpilogueCinematic`, `JourneyDirector`, `JourneyCarryOver` |
+| Level and environment | 10 | The caravanserai is built with ProBuilder: bazaar, courtyard, ramparts and outer approaches. The journey adds five carved levels with distinct regions. Hearths, lanterns and the kandil lead the way, and each level has its own baked NavMesh. Five night omens change light and weather, the palace burns away behind the player and the steppe comes back to life around him. | `DayNightLighting`, `OmenDirector`, `LevelAssembler`, `HallMood`, `Devouring`, `LivingLand` |
+| 3D physics and interaction | 8 | Pickups, keys and sliding doors, a wicket gate, forges that melt a gate, thrown Rigidbody powder barrels with chain explosions, a pitch cauldron, climbing ropes and hazards. Triggers, layers and layer-filtered raycasts decide what can be hit. | `Pickup`, `SlidingDoor`, `Forge`, `PlayerInteractor`, `WicketGate`, `ExplosiveBarrel`, `PitchCauldron`, `HurtZone`, `FallGuard` |
+| UI and HUD | 7 | The watchman's face, health, ammunition, lamp, gold and boss bars follow events. World-space health bars, interaction prompts and NPC callouts. Menus work with the mouse and the keyboard. | `WatchmanFace`, `HealthBarView`, `AmmoDisplay`, `KandilHarView`, `JourneyHud`, `LordBar`, `WorldHealthBar`, `WorldCalloutView` |
+| Animation and visual feedback | 8 | Rigged first-person arms with a speed-driven idle, walk and run blend tree plus action clips for weapons, climbing and flint strikes. Guards use a velocity-driven blend tree. Creatures are sprites whose poses telegraph every blow. Hit sparks, muzzle flashes, camera shake, hit-stop and restrained post-processing. | `ViewmodelArms`, `JourneyArms`, `GuardSpriteView`, `FiendView`, `CombatHitstop`, `WorldTree` |
+| Audio | 5 | Music follows calm, fight, chase and morning. Creatures, fires, springs and the burning palace are spatial sources. Volume sliders for master, music and effects. | `AudioService`, `StateAudioLoops`, `HordeAudio`, `JourneyMusic`, `VolumeSlider` |
+| Code architecture | 7 | Small components, data in ScriptableObjects, typed event channels and interfaces between systems, separate assemblies, one feature per branch. | `FiendData`, `WeaponData`, `RunData`, `GameStateEventChannel`, `IState`, `IInteractable` |
+| Build, stability and performance | 5 | The Windows build runs all six scenes. Frame time was measured in a development build with the Unity Profiler attached, at 1920×1080 on a GTX 1660 Ti: 8.0 ms on average during a night of battle (13.3 ms p99) and 6.2 to 6.4 ms in the five chapters (8.5 ms p99 or better). | `PrefabPool`, `FlowFieldManager`, `HordeManager` |
 
-The ProfilerRecorder figures are Editor measurements, which include the Editor's own overhead; the standalone build runs without it.
+Each figure covers 8 to 14 seconds of continuous play with the camera turning, vertical sync off. A few single frames reached about 50 ms.
 
 ## Architecture
 
