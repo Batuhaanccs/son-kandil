@@ -155,7 +155,7 @@ ScriptableObject assets hold weapon stats, movement settings, NPC tuning and nig
 
 ## Credits
 
-**Original work** — The caravanserai layout, Blender models for the weapons, kandil monument, flint and firesteel, first-person animation clips, and character and creature sprites were made for Son Kandil. The arm mesh, rig and skin are credited below.
+**Made for this project** — The levels, 3D models of the weapons, lamps, props and the world tree, shaders, first-person animation clips, and the 2D drawings of characters, creatures, items and story pages were produced for Son Kandil. The arm mesh, rig and base skin are credited below.
 
 ### Art and interface · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
 
@@ -178,14 +178,14 @@ All three fonts use the [SIL Open Font License 1.1](https://openfontlicense.org/
 
 | Work | Attribution | License | Use and changes |
 |---|---|---|---|
-| [Pirate Pack Vol 1](https://opengameart.org/content/jc-sounds-pirate-pack-vol-1) | JC Sounds | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Gunshots layered for three weapons, sword reversed and sped up for the ramrod, rope pulls filtered and layered. |
-| [Real Foley SFX](https://opengameart.org/content/real-foley-sfx-20-recorded-sounds) | Sound effects by DailySounds (dailysounds.org) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Cocking sound shortened and mixed into reloads. |
-| [2 High Quality Explosions](https://opengameart.org/content/2-high-quality-explosions) | Sounds (c) by Michel Baradari apollo-music.de · qubodup | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Explosion trimmed and levelled for powder barrels. |
-| [Horror Sound Effects Library](https://opengameart.org/content/horror-sound-effects-library) | Little Robot Sound Factory (www.littlerobotsoundfactory.com) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Seven monster clips trimmed and faded for Gulyabani. A laugh lowered and echoed for Erlik Han, a dark drone and water drips layered into the ambience of chapters II and IV. |
+| [Pirate Pack Vol 1](https://opengameart.org/content/jc-sounds-pirate-pack-vol-1) | JC Sounds | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Gunshots layered for three weapons, sword reversed and sped up for the ramrod, rope pulls filtered and layered. In the journey, glass clinks in the cracking sun, sand steps in burning creatures, sand steps and a handled map in growing grass, deck creaks in the burning palace. |
+| [Real Foley SFX](https://opengameart.org/content/real-foley-sfx-20-recorded-sounds) | Sound effects by DailySounds (dailysounds.org) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Cocking sound shortened and mixed into reloads. A page flip layered into growing grass. |
+| [2 High Quality Explosions](https://opengameart.org/content/2-high-quality-explosions) | Sounds (c) by Michel Baradari apollo-music.de · qubodup | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Explosion trimmed and levelled for powder barrels and layered into two voices of Evren. |
+| [Horror Sound Effects Library](https://opengameart.org/content/horror-sound-effects-library) | Little Robot Sound Factory (www.littlerobotsoundfactory.com) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Seven monster clips trimmed and faded for Gulyabani. A laugh lowered and echoed for Erlik Han, a dark drone and water drips layered into the ambience of chapters II and IV, bone cracks layered into the tearing sound of creatures, a gate creak layered into the burning palace. |
 | [Phantom Scream](https://opengameart.org/content/phantom-scream) | VishwaJai | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | First 3.2 seconds faded out for Al Karısı. |
 | [Heated Lands](https://opengameart.org/content/heated-lands-rpg-orchestral-essentials-dungeon-music) | "Heated Lands" Composed by Jonathan Shaw (www.jshaw.co.uk) · InspectorJ | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Night music, file renamed. |
 | [Thunder, Very Close, Rain, 01](https://opengameart.org/content/thunder-very-close-rain-01) | "Thunder, Very Close, Rain, 01.wav" by InspectorJ (www.jshaw.co.uk) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Trimmed, filtered and layered into a close thunder clap. |
-| [Thunder / Lightning Ambience](https://opengameart.org/content/thunder-lightning-ambience-field-recording) | Gregor Quendel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Trimmed, filtered and layered into near and far thunder. |
+| [Thunder / Lightning Ambience](https://opengameart.org/content/thunder-lightning-ambience-field-recording) | Gregor Quendel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Trimmed, filtered and layered into near and far thunder and into the cracking sun. |
 | [Colossal Boss Battle Theme](https://opengameart.org/content/colossal-boss-battle-theme) | Music by Matthew Pablo · [www.matthewpablo.com](https://www.matthewpablo.com/) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Tepegöz and Erlik Han theme, file renamed. |
 | [Shifting Sands of Ma-Kali](https://opengameart.org/content/shifting-sands-of-ma-kali) | Hitctrl | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Fight music of the deep city, file renamed. |
 | [Perpetual Tension](https://opengameart.org/content/perpetual-tension) | Zander Noriega | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Fight music of the iron palace, file renamed. |
@@ -213,8 +213,9 @@ These clips were trimmed, filtered, pitch-adjusted and layered for the hand acti
 - kurt — [Gunshots](https://opengameart.org/content/gunshots)
 - bart — [Steam release sounds](https://opengameart.org/content/steam-release-sounds)
 - qubodup — [Impact](https://opengameart.org/content/impact), [15 vocal male strain/hurt](https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds), [37 hits/punches](https://opengameart.org/content/37-hitspunches)
-- rubberduck — [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2), [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx)
+- rubberduck — [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx), [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2), [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx)
 - artisticdude — [Goblins Sound Pack](https://opengameart.org/content/goblins-sound-pack), [Swishes](https://opengameart.org/content/swishes-sound-pack)
+- CaveboyTup — [Wolf Monster Sound](https://opengameart.org/content/wolf-monster-sound)
 - trazzz123 — [Deep Monster Roar](https://opengameart.org/content/cc0-deep-monster-roar)
 - themightyglider — [Moving Boulder](https://opengameart.org/content/moving-boulder), [Breaking Rock](https://opengameart.org/content/breaking-rock), [Catching fire](https://opengameart.org/content/catching-fire)
 - Thimras — [Battle at sea](https://opengameart.org/content/battle-at-sea)

@@ -171,8 +171,5 @@ $RECYCLE.BIN/
 *.7z
 *.rar
 
-# Kişisel planlama ve yapay zekâ talimat dosyaları (repoya gitmez)
+# Personal notes, kept out of the repository
 /_batuhan/
-/CLAUDE.md
-/CLAUDE.local.md
-/.claude/
